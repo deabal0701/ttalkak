@@ -1,0 +1,11 @@
+# 작업 기록 (최신 날짜 위)
+
+## 2026-07-31
+
+- **docs/02.시스템설계서_v0.2.md 작성 완료**: 검토·확정된 방향을 전면 반영한 개정판. 주요 변경 — ① 단일 VM 아키텍처(Nginx + Node 앱[API+워커 내장] + PostgreSQL + Redis + /data 디스크, Docker Compose 운영) ② 템플릿 시스템 신설(§6: 엔진 1 + template.json 정의, 동적 출력 스키마 합성, 빌드타임 제작 파이프라인, 골든 테스트, 출시 10~15종) ③ 로컬 자산 라이브러리 신설(§7: library_assets 테이블, 태그 매칭, 라이선스 원칙) ④ 프론트 Vue 3 + Vite + Pinia(프리렌더로 SEO) ⑤ 런타임 외부 이미지 API(스톡/FLUX) 제거 ⑥ 백업·복구 체계(§15.3) 신설. 결제 설계는 v1.0 유지(실행 주체만 node-cron으로). 원본 v1.0 문서는 그대로 보존.
+
+- Playwright 로컬 사용 환경 검증 완료: Node v24.14.0 / npm 11.9.0 확인, 스크래치패드에서 `npm i -D playwright`(1.62.1) → Chromium 151 다운로드 → 헤드리스 실행 테스트 통과. 프로젝트에는 아직 package.json이 없어 사용하려면 `npm init -y && npm i -D playwright` 필요. 브라우저 캐시는 `%LOCALAPPDATA%\ms-playwright`(사용자 공유 캐시)에 준비됨.
+- MCP 구성 확인: Playwright MCP 서버는 사용자 전역(`~\.claude.json` 최상위 `mcpServers`)에 `npx @playwright/mcp@latest --isolated`로 등록되어 있음. 프로젝트 범위로 옮기려면 루트에 `.mcp.json` 생성(파일명 앞에 점 필수).
+- Redis 필요성 검토 및 Railway 워커 존재 이유 정리 → [architecture.md](architecture.md)에 반영.
+- 템플릿×스킬 구조 검토 → "엔진 1 + 템플릿 정의 100" 방향 확정, [template-strategy.md](template-strategy.md)에 반영.
+- 메모리 체계 구성: `.claude\memory\`에 인덱스(MEMORY.md) + 내용별 개별 파일 구조로 관리 시작.

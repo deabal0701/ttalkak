@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+build/
+
+# runtime data (자산·업로드·내보내기 — 코드와 분리)
+/data/
+
+# logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Claude Code local settings (개인 설정 — 메모리는 커밋 대상)
+.claude/settings.local.json
