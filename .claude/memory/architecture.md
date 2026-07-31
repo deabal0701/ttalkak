@@ -14,6 +14,12 @@ VM 1대: Nginx → Node 앱(API + BullMQ 워커 내장) + PostgreSQL + Redis + �
 - Redis 용도: BullMQ 큐, 레이트리밋 카운터, (선택) 헬스체크. 진행률은 API·워커가 한 프로세스이므로 메모리 → SSE로 충분
 - 크론(빌링 갱신 등): OS cron 또는 node-cron
 
+## 개발 DB (2026-08-01 사용자 지정)
+
+- **개발 단계 DB는 외부 서버 사용**: `115.68.223.220:5432` — 사용자의 toolbox365 서버, 컨테이너 `pgvector-db`(pgvector/pgvector:pg16). 사용자는 4321 포트를 언급했으나 확인 결과 5432만 열려 있음(docker 매핑 0.0.0.0:5432->5432 일치).
+- 롤/DB명: `ttalkak` / `ttalkak` (DB 소유자 = ttalkak, pgvector 확장 설치, 개발용 CREATEDB 부여). 초기화 스크립트: `deploy/db/init-ttalkak.sql`, 접속 예시: `backend/.env.example`.
+- 운영은 설계서대로 VM 내 PostgreSQL — 이 외부 DB는 개발 단계 한정.
+
 ## 기술 스택 (사용자 숙련 스택 기준)
 
 | 계층 | 선택 | 이유 |

@@ -2,6 +2,9 @@
 
 ## 2026-08-01
 
+- **개발 DB 접속 준비**: 사용자 지정 외부 PostgreSQL(115.68.223.220, pgvector-db 컨테이너 pg16) 사용 결정. TCP 확인 결과 4321 닫힘·**5432 열림** → 5432 기준으로 작성. `deploy/db/init-ttalkak.sql`(롤 ttalkak 생성·DB ttalkak 소유자 지정·pgvector 확장·개발용 CREATEDB, 멱등) + `backend/.env.example`(DATABASE_URL 등) 생성. 비밀번호는 플레이스홀더 — 실행 전 교체 필요.
+
+- **서비스명 확정**: (가칭) SlidePilot → **딸깍 슬라이드 (Ttalkak Slide)**, 줄임말 "딸깍". 후보 40여 개(브랜더블 영문·한국어 정서·아실식 두 글자 축약) 검토 후 사용자가 '딸깍' 선택, "딸깍 슬라이드" 조합 확정. 로마자는 사용자 표기 **ttalkak** 채택(국어의 로마자 표기법 기준은 ttalkkak이나 브랜드용으로 단순화, 'talk' 포함이라는 부수 효과). README·개발계획서·시스템설계서 프로젝트명 갱신 완료. **리스크 2건**: ① 포브로(FOURBRO)의 AI 콘텐츠 에이전트 '딸깍.net'(2026-05 베타, 카드뉴스·상세페이지·랜딩페이지 생성) 존재 — 카테고리 인접이므로 상표(KIPRIS, 9류·42류)·도메인 확인이 출시 전 필수 ② '딸깍' 밈의 자조적 뉘앙스("딸깍충") — 브랜드 톤은 정면 돌파형("딸깍하세요. 나머지는 저희가") 권장.
 - **모노레포 디렉토리 골격 생성**: `frontend/`(Vue — public, src/{assets,components/slide,views,stores,router,composables,api}), `backend/`(Node — src/{api,services,generation,workers,scheduler,lib,config}, prisma, test), `templates/`, `tools/`, `deploy/` — 각 리프에 .gitkeep. 개발계획서 §6.1에 구조 트리·주석 추가, 설계서 §6.1·§15.2의 경로 표기(web/server → frontend/backend)도 일치시킴. package.json 생성은 M1 셋업에서.
 
 - **서버 렌더 검증·웹 vs 앱·MCP 필요성 검토** (사용자 질의): 결론 3가지 — ① 생성 중 화면 검증은 3층 구조: 스키마 constraints(설계됨, §6.3) / **런타임 렌더 린트(신규 제안)** — 워커의 썸네일용 Playwright 세션에서 전 슬라이드 렌더 후 DOM 측정(scrollHeight 오버플로, 경계 이탈, 이미지 로드 실패)으로 검사, 검출 시 fontScale 축소 → 슬라이드 단위 재생성 1~2회. 런타임 픽셀 비교는 금지(LLM 출력 비결정적, 기준 이미지 없음 — 픽셀 비교는 CI 골든 테스트 전용 §6.6) / CI 골든 테스트(설계됨) ② 앱(Electron/Tauri) 전환 불채택 — 산출물 품질은 서버 생성이라 브라우저 무관, fidelity 한계는 PPTX 포맷 자체(폰트 임베드)라 앱도 동일. 앱은 비회원 퍼널·공유 링크·SEO·토스 웹 결제 약화 + 1인 개발 배포 부담. 웹 유지 확정 ③ 프로덕션 서버에 MCP 불필요 — MCP는 AI 클라이언트용 프로토콜, 런타임은 Claude API 구조화 출력 직접 호출(현 설계 그대로). 에이전트 프레임워크도 불필요, 검증→재생성은 워커 반복문으로 충분. Playwright MCP는 개발·템플릿 제작(§6.5) 용도로만 유지. "서버 처리 → 완료 후 다운로드" 흐름은 §8+§13 설계와 일치 확인.
