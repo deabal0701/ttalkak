@@ -7,7 +7,7 @@
 | 문서 | 내용 |
 |---|---|
 | [docs/01.개발계획서.md](docs/01.개발계획서.md) | 시장 분석(Gamma·AiPPT·Genspark·Skywork), 기능 범위, 요금제·단위경제성, 8개월 일정, 위험 관리, KPI |
-| [docs/02.시스템설계서.md](docs/02.시스템설계서.md) | 아키텍처, 화면 설계, 덱 JSON 모델, AI 생성 파이프라인, DB(ERD)·API 명세, 토스페이먼츠 결제 설계, 에디터·테마·내보내기 설계 |
+| [docs/02.시스템설계서_v0.2.md](docs/02.시스템설계서_v0.2.md) | 단일 VM 아키텍처, 화면 설계, 덱 JSON 모델, 템플릿 시스템(엔진 1 + 정의 100), 로컬 자산 라이브러리, AI 생성 파이프라인, DB(ERD)·API 명세, 토스페이먼츠 결제 설계, 에디터·내보내기 설계 |
 
 ## 확정된 전제 (2026-07-30)
 
@@ -18,4 +18,4 @@
 
 ## 기술 스택 요약
 
-Next.js 15 + TypeScript · PostgreSQL(Prisma) · BullMQ + Upstash Redis · Cloudflare R2 · pptxgenjs / Playwright · Vercel + Railway
+Vue 3 + Vite + TypeScript · Node(Fastify) · PostgreSQL(Prisma) · BullMQ + Redis · 로컬 자산 라이브러리 · pptxgenjs / Playwright · 단일 VM (Docker Compose)
