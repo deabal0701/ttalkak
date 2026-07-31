@@ -17,7 +17,7 @@ VM 1대: Nginx → Node 앱(API + BullMQ 워커 내장) + PostgreSQL + Redis + �
 ## 개발 DB (2026-08-01 사용자 지정)
 
 - **개발 단계 DB는 외부 서버 사용**: `115.68.223.220:5432` — 사용자의 toolbox365 서버, 컨테이너 `pgvector-db`(pgvector/pgvector:pg16). 사용자는 4321 포트를 언급했으나 확인 결과 5432만 열려 있음(docker 매핑 0.0.0.0:5432->5432 일치).
-- 롤/DB명: `ttalkak` / `ttalkak` (DB 소유자 = ttalkak, pgvector 0.8.1 설치, 개발용 CREATEDB 부여). 초기화 스크립트: `deploy/db/init-ttalkak.sql`.
+- 롤/DB명: `ttalkak` / `ttalkak` (DB 소유자 = ttalkak, pgvector 0.8.1 설치, 개발용 CREATEDB 부여). 초기화는 서버에서 단계별 SQL로 완료 — 스크립트 파일은 역할을 다해 삭제(이력: 커밋 326a3ad).
 - **2026-08-01 구성·원격 접속 검증 완료** (PostgreSQL 16.11, DDL 권한 확인 — Prisma Migrate 동작 조건 충족). 비밀번호는 커밋되는 파일에 기재하지 않음 — `backend/.env`(git 제외)와 Claude 개인 메모리에 보관.
 - 운영은 설계서대로 VM 내 PostgreSQL — 이 외부 DB는 개발 단계 한정.
 
