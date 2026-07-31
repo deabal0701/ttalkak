@@ -18,4 +18,4 @@
 
 ## 기술 스택 요약
 
-Vue 3 + Vite + TypeScript · Node(Fastify) · PostgreSQL(Prisma) · BullMQ + Redis · 로컬 자산 라이브러리 · pptxgenjs / Playwright · 단일 VM (Docker Compose)
+Vue 3 + Vite (JavaScript, TS 미사용) · Node(Fastify) · PostgreSQL(Prisma) · BullMQ + Redis · 로컬 자산 라이브러리 · pptxgenjs / Playwright · 단일 VM (Docker Compose)

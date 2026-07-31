@@ -18,10 +18,10 @@ VM 1대: Nginx → Node 앱(API + BullMQ 워커 내장) + PostgreSQL + Redis + �
 
 | 계층 | 선택 | 이유 |
 |---|---|---|
-| 프론트 | Vue 3 (또는 Nuxt 3) | 사용자가 Vue 숙련, React/Next.js 아님 |
-| 백엔드 | Node (Express/Fastify) | pptxgenjs·Playwright가 Node 라이브러리 |
+| 프론트 | Vue 3 (3.x 최신) + Vite — **JavaScript, TypeScript 미사용** | 사용자가 Vue 숙련, React/Next.js 아님. TS 미사용은 사용자 지시(2026-08-01) |
+| 백엔드 | Node + Fastify (JavaScript) | pptxgenjs·Playwright가 Node 라이브러리 |
 | DB | PostgreSQL | 사용자 숙련, 추후 pgvector 활용 가능 |
 | 큐 | Redis + BullMQ | 사용자 Redis 숙련, API와 같은 프로세스에 워커 내장 가능 |
 | 스토리지 | 로컬 디스크 + Nginx 정적 서빙 | 백업만 외부(R2/S3) 주기 업로드 권장 |
 
-사용자 스택: Vue.js, Python, Node.js, Java / MySQL, PostgreSQL, Oracle / Redis
+사용자 스택: Vue.js, Python, Node.js, Java / MySQL, PostgreSQL, Oracle / Redis — **TypeScript는 사용하지 않음**
