@@ -2,6 +2,7 @@
 
 ## 2026-07-31
 
+- **Git 저장소 초기화 및 최초 커밋** (`5ab4fc4`, main 브랜치): 문서 전체 + .claude/memory 포함 10개 파일. .gitignore에 node_modules, .env, /data(런타임 자산), .claude/settings.local.json 제외 설정.
 - **docs/02.시스템설계서_v0.2.md 작성 완료**: 검토·확정된 방향을 전면 반영한 개정판. 주요 변경 — ① 단일 VM 아키텍처(Nginx + Node 앱[API+워커 내장] + PostgreSQL + Redis + /data 디스크, Docker Compose 운영) ② 템플릿 시스템 신설(§6: 엔진 1 + template.json 정의, 동적 출력 스키마 합성, 빌드타임 제작 파이프라인, 골든 테스트, 출시 10~15종) ③ 로컬 자산 라이브러리 신설(§7: library_assets 테이블, 태그 매칭, 라이선스 원칙) ④ 프론트 Vue 3 + Vite + Pinia(프리렌더로 SEO) ⑤ 런타임 외부 이미지 API(스톡/FLUX) 제거 ⑥ 백업·복구 체계(§15.3) 신설. 결제 설계는 v1.0 유지(실행 주체만 node-cron으로). 원본 v1.0 문서는 그대로 보존.
 
 - Playwright 로컬 사용 환경 검증 완료: Node v24.14.0 / npm 11.9.0 확인, 스크래치패드에서 `npm i -D playwright`(1.62.1) → Chromium 151 다운로드 → 헤드리스 실행 테스트 통과. 프로젝트에는 아직 package.json이 없어 사용하려면 `npm init -y && npm i -D playwright` 필요. 브라우저 캐시는 `%LOCALAPPDATA%\ms-playwright`(사용자 공유 캐시)에 준비됨.
