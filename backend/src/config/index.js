@@ -40,6 +40,11 @@ const envSchema = z
       .transform((v) => v === 'true'),
     SESSION_SECRET: z.string().default(''),
     BILLING_KEY_ENC_KEY: z.string().default(''),
+    // 세션 쿠키의 Secure 플래그. 미지정이면 production에서만 켠다(기본 동작).
+    // 도메인·TLS가 아직 없어 평문 HTTP(IP 직결)로 임시 운영할 때만 'false'로 내린다 —
+    // Secure가 붙으면 브라우저가 HTTP로는 쿠키를 보내지 않아 로그인이 성립하지 않는다.
+    // TLS를 붙이면 이 값을 지워 기본 동작으로 되돌린다.
+    COOKIE_SECURE: z.enum(['true', 'false']).optional(),
 
     // 소셜 로그인 (미설정 프로바이더는 비활성 — docs/INTEGRATIONS.md)
     OAUTH_GOOGLE_CLIENT_ID: z.string().default(''),
@@ -89,6 +94,11 @@ const envSchema = z
     ...env,
     // 개발·테스트 편의 기본값 (production은 위에서 강제)
     SESSION_SECRET: env.SESSION_SECRET || 'dev-session-secret-32chars-minimum!!',
+    // 미지정 시 production에서만 Secure — 명시값이 있으면 그것을 따른다
+    COOKIE_SECURE:
+      env.COOKIE_SECURE === undefined
+        ? env.NODE_ENV === 'production'
+        : env.COOKIE_SECURE === 'true',
     // 미지정 시 저장소 루트의 data/ (로컬 개발) — 운영은 .env에서 /data 지정
     DATA_DIR: env.DATA_DIR || defaultDataDir(),
     RENDER_BASE_URL: env.RENDER_BASE_URL || env.APP_BASE_URL || 'http://localhost:5173',

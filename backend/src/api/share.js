@@ -133,7 +133,7 @@ export async function shareRoutes(app) {
     reply.setCookie(UNLOCK_COOKIE, ticket, {
       path: '/',
       httpOnly: true,
-      secure: config.NODE_ENV === 'production',
+      secure: config.COOKIE_SECURE,
       sameSite: 'lax',
       signed: true,
       maxAge: shareService.UNLOCK_TTL,

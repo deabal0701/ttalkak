@@ -17,6 +17,16 @@ alias dc='docker compose -f deploy/docker-compose.yml --env-file deploy/.env'
 ## 1. 최초 배포
 
 ```bash
+# 0) 배포 계정 (root로 1회만)
+#    docker 그룹은 사실상 root 동급 권한이다 — 권한 경계가 아니라
+#    SSH 키 분리·감사를 위한 것이고, Actions의 DEPLOY_USER와 같은 계정이다.
+adduser ttalkak
+passwd ttalkak                       # 또는 ~ttalkak/.ssh/authorized_keys에 공개키 등록
+usermod -aG docker ttalkak
+usermod -aG wheel ttalkak            # RHEL·Rocky 계열. Debian·Ubuntu는 sudo 그룹
+install -d -o ttalkak -g ttalkak /srv/ttalkak
+#    이후 명령은 ttalkak 계정으로 실행한다
+
 # 1) 저장소 클론
 git clone <저장소> /srv/ttalkak && cd /srv/ttalkak
 
@@ -29,7 +39,12 @@ vi deploy/.env
 #    최초 1회만 SEED_ON_BOOT="true" (요금제·admin 시드)
 
 # 3) 데이터 디렉토리
+#    **소유자를 반드시 10001로 맞춘다.** 앱 컨테이너는 uid 10001(`app`)로 돌고
+#    이 디렉토리를 바인드 마운트하는데, 호스트 디렉토리 소유권이 이미지의
+#    chown을 덮어쓴다. root 소유로 두면 업로드·내보내기·썸네일·job-state.json
+#    쓰기가 전부 실패한다 (backend/Dockerfile의 `useradd --uid 10001 app`).
 mkdir -p /srv/ttalkak/data/{library,uploads,exports,thumbnails}
+sudo chown -R 10001:10001 /srv/ttalkak/data
 
 # 4) 기동 (이미지 빌드 포함)
 dc up -d --build
@@ -37,6 +52,8 @@ dc up -d --build
 # 5) 확인
 dc ps
 curl -s localhost/healthz | jq
+#    쓰기 권한 확인 — 실패하면 3)의 chown을 다시 본다
+dc exec app sh -c 'touch /data/.write-test && rm /data/.write-test && echo "data 쓰기 OK"'
 ```
 
 기동 후 **`SEED_ON_BOOT`을 다시 `false`로 되돌린다.**

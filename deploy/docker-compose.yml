@@ -67,6 +67,8 @@ services:
       RENDER_BASE_URL: http://nginx
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET을 설정하세요}
       BILLING_KEY_ENC_KEY: ${BILLING_KEY_ENC_KEY:?BILLING_KEY_ENC_KEY를 설정하세요}
+      # 미설정이면 production 기본값(Secure 켬). TLS 없이 IP로 임시 운영할 때만 "false"
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
       # 운영 모드 — 실 키가 준비된 항목만 live로 바꾼다 (docs/INTEGRATIONS.md)
       AI_MODE: ${AI_MODE:-mock}
       TOSS_MODE: ${TOSS_MODE:-mock}

@@ -19,7 +19,7 @@ export const authPlugin = fp(async (app) => {
     reply.setCookie(SESSION_COOKIE, sid, {
       path: '/',
       httpOnly: true,
-      secure: config.NODE_ENV === 'production',
+      secure: config.COOKIE_SECURE,
       sameSite: 'lax',
       signed: true,
       maxAge: SESSION_TTL_SECONDS,

@@ -48,7 +48,7 @@ export async function authRoutes(app) {
     reply.setCookie(OAUTH_STATE_COOKIE, state, {
       path: '/api/auth/oauth',
       httpOnly: true,
-      secure: config.NODE_ENV === 'production',
+      secure: config.COOKIE_SECURE,
       sameSite: 'lax',
       signed: true,
       maxAge: OAUTH_STATE_TTL,
