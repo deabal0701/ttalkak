@@ -21,3 +21,29 @@
 ## 기술 스택 요약
 
 Vue 3 + Vite (JavaScript, TS 미사용) · Node(Fastify) · PostgreSQL(Prisma) · BullMQ + Redis · 로컬 자산 라이브러리 · pptxgenjs / Playwright · 단일 VM (Docker Compose)
+
+## 로컬 개발 실행
+
+요구사항: Node 22+ (권장 24), 개발 DB 접속 정보(`backend/.env` — `.env.example` 참조).
+
+```bash
+# 백엔드 (http://localhost:3000)
+cd backend
+npm install
+cp .env.example .env   # DATABASE_URL 등 실제 값 기입
+npm run dev            # 헬스체크: GET /healthz
+
+# 프론트엔드 (http://localhost:5173 — /api는 백엔드로 프록시)
+cd frontend
+npm install
+npm run dev
+
+# (선택) Redis — 없으면 backend는 QUEUE_MODE=inline으로 동작
+docker compose -f deploy/docker-compose.dev.yml up -d
+```
+
+검증: `npm run lint` / `npm test` (backend·frontend 각각), 외부 키 없이 mock 모드로 전 기능 개발·테스트 가능 (`backend/.env.example`의 운영 모드 참조).
+
+## 구현 진행
+
+구현 루프의 단계·진행 상태는 [.claude/loop/SSOT.md](.claude/loop/SSOT.md), 실행 절차는 [.claude/loop/LOOP.md](.claude/loop/LOOP.md) 참조. 개발주가 직접 해야 하는 외부 연동 작업은 `docs/INTEGRATIONS.md`에 누적 기록된다.

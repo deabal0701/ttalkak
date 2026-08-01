@@ -29,7 +29,7 @@
 
 | 단계 | 이름 | 상태 | 완료일 | 비고 |
 |---|---|---|---|---|
-| S00 | 스캐폴드·개발 기반 | DOING | | 2026-08-01 착수 |
+| S00 | 스캐폴드·개발 기반 | DONE | 2026-08-01 | healthz db:ok(개발 DB)·redis:inline 확인 |
 | S01 | DB 스키마·크레딧 원장 | TODO | | |
 | S02 | 인증·세션 (소셜 스텁 포함) | TODO | | |
 | S03 | 디자인 시스템 구현·셸·랜딩·인증 UI | TODO | | |
@@ -102,14 +102,14 @@
 **목표**: 두 앱이 기동되고 품질 도구가 걸린 개발 기반.
 
 - `backend/`: package.json(ESM), Fastify 앱 골격, config 로더(zod로 env 검증, 모드 변수 §2 포함), pino 로깅, `/healthz`(DB·Redis 상태), ESLint+Prettier(JS)
-- `frontend/`: Vite + Vue 3 + vue-router + Pinia, Tailwind v4, `src/styles/tokens.css`(디자인시스템 §11.2 **전문 그대로**), Pretendard Variable self-host(§11.3), shadcn-vue init(JS 모드), ESLint+Prettier
+- `frontend/`: Vite + Vue 3 + vue-router + Pinia, Tailwind v4, `src/styles/tokens.css`(디자인시스템 §11.2 **전문 그대로**), Pretendard Variable self-host(§11.3), ESLint+Prettier (shadcn-vue 셋업은 S03으로 이동 — §8)
 - `deploy/docker-compose.dev.yml`(redis), `.env.example` 갱신, 루트 README에 로컬 실행 절차
 
 **완료 기준**
-- [ ] `backend` dev 기동 + `/healthz` 200 (DB=개발 DB, Redis=compose 또는 inline 폴백 표시)
-- [ ] `frontend` dev 기동, tokens.css·Pretendard 적용 확인
-- [ ] 양쪽 lint 통과, 샘플 테스트 1개씩 그린
-- [ ] 로컬 실행 절차 README 기록
+- [x] `backend` dev 기동 + `/healthz` 200 (DB=개발 DB, Redis=compose 또는 inline 폴백 표시) — `{"status":"ok","checks":{"db":"ok","redis":"inline"}}` 확인
+- [x] `frontend` dev 기동, tokens.css·Pretendard 적용 확인 — dev 200 응답, 빌드 CSS에 토큰 포함, PretendardVariable.woff2 self-host(2.0MB)
+- [x] 양쪽 lint 통과, 샘플 테스트 1개씩 그린 — backend 6건, frontend 3건
+- [x] 로컬 실행 절차 README 기록
 
 ### S01. DB 스키마·크레딧 원장
 
@@ -372,7 +372,9 @@
 
 > 문서에 없는 선택은 "더 단순한 쪽"을 고르고 여기에 한 줄씩 기록한다.
 
-- (없음)
+- 2026-08-01 (S00) `/healthz`는 pg 드라이버로 SELECT 1 — S01에서 Prisma 싱글턴으로 교체하고 pg 의존성 제거 예정.
+- 2026-08-01 (S00) Pretendard는 dynamic-subset 대신 가변 단일 woff2 self-host (§11.3 선택지 중 단순한 쪽, 필요 시 후속 최적화).
+- 2026-08-01 (S00) 프론트 dev 프록시 `/api` → localhost:3000 — 운영 Nginx 프록시(§2 아키텍처)와 동일한 경로 규약.
 
 ---
 
@@ -388,4 +390,5 @@
 
 | 날짜 | 변경 | 사유 |
 |---|---|---|
+| 2026-08-01 | S00에서 shadcn-vue init을 S03(컴포넌트 도입 시점)으로 이동 | init CLI가 대화형이라 비대화형 환경 리스크 + 컴포넌트를 실제 추가하는 S03에서 components.json을 함께 구성하는 것이 단순 |
 | 2026-08-01 | v1.0 최초 작성 — 단계 S00~S17, 스택 고정, 연동 경계 정의 | 루프 부트스트랩 |

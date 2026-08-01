@@ -1,0 +1,73 @@
+/* 딸깍 슬라이드 앱 토큰 — docs/03.디자인시스템.md §11.2 (문서와 이 파일이 어긋나면 코드가 진실, 같은 커밋에서 문서 갱신) */
+/* 경계 규칙(§2.2): 이 토큰은 슬라이드 캔버스 바깥 전용. 캔버스 내부는 템플릿 토큰(template.json)만 사용한다. */
+
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Pretendard Variable";
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+  src: local("Pretendard Variable"), url("/fonts/PretendardVariable.woff2") format("woff2-variations");
+}
+
+@theme {
+  /* ---- 폰트 ---- */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+
+  /* ---- 팔레트 (Radix light) ---- */
+  --color-indigo-1: #FDFDFE; --color-indigo-2: #F7F9FF; --color-indigo-3: #EDF2FE;
+  --color-indigo-4: #E1E9FF; --color-indigo-5: #D2DEFF; --color-indigo-6: #C1D0FF;
+  --color-indigo-7: #ABBDF9; --color-indigo-8: #8DA4EF; --color-indigo-9: #3E63DD;
+  --color-indigo-10: #3358D4; --color-indigo-11: #3A5BC7; --color-indigo-12: #1F2D5C;
+
+  --color-slate-1: #FCFCFD; --color-slate-2: #F9F9FB; --color-slate-3: #F0F0F3;
+  --color-slate-4: #E8E8EC; --color-slate-5: #E0E1E6; --color-slate-6: #D9D9E0;
+  --color-slate-7: #CDCED6; --color-slate-8: #B9BBC6; --color-slate-9: #8B8D98;
+  --color-slate-10: #80828D; --color-slate-11: #60646C; --color-slate-12: #1C2024;
+
+  --color-success: #46A758; --color-success-text: #2A7E3B;
+  --color-warning: #FFC53D; --color-warning-text: #AB6400;
+  --color-danger:  #E5484D; --color-danger-text:  #CE2C31;
+
+  /* ---- 시맨틱 알리아스 ---- */
+  --color-background: #FFFFFF;
+  --color-foreground: var(--color-slate-12);
+  --color-muted: var(--color-slate-2);
+  --color-muted-foreground: var(--color-slate-11);
+  --color-card: #FFFFFF;
+  --color-border: var(--color-slate-6);
+  --color-input: var(--color-slate-7);
+  --color-primary: var(--color-indigo-9);
+  --color-primary-hover: var(--color-indigo-10);
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: var(--color-slate-3);
+  --color-secondary-foreground: var(--color-slate-12);
+  --color-accent: var(--color-indigo-3);
+  --color-accent-foreground: var(--color-indigo-11);
+  --color-ring: var(--color-indigo-8);
+  --color-destructive: var(--color-danger);
+
+  /* ---- 형태·고도 ---- */
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgb(28 32 36 / 0.06);
+  --shadow-md: 0 4px 12px rgb(28 32 36 / 0.10);
+  --shadow-lg: 0 12px 32px rgb(28 32 36 / 0.16), 0 2px 8px rgb(28 32 36 / 0.08);
+
+  /* ---- 모션 ---- */
+  --duration-fast: 120ms; --duration-base: 200ms; --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 한국어 조판 기본값 */
+body {
+  font-family: var(--font-sans);
+  font-size: 15px; line-height: 1.6;
+  word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 접근성 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
