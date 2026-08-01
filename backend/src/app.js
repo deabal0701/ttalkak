@@ -2,16 +2,24 @@ import Fastify from 'fastify';
 import { healthzRoutes } from './api/healthz.js';
 import { authRoutes } from './api/auth.js';
 import { templateRoutes } from './api/templates.js';
+import { outlineRoutes } from './api/outlines.js';
+import { generationRoutes } from './api/generations.js';
+import { deckRoutes } from './api/decks.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
 import { createKv } from './lib/kv.js';
 import { createMailer } from './lib/mailer.js';
 import { createRateLimiter, closeRateLimitRedis } from './lib/rate-limit.js';
+import { createClaudeService } from './lib/claude.js';
+import { createQueue, createProgressBus } from './lib/queue.js';
 import { createCreditService } from './services/credits.js';
 import { createAuthService } from './services/auth.js';
 import { createOauthService } from './services/oauth.js';
 import { createUserService } from './services/users.js';
+import { createGenerationService } from './services/generation.js';
+import { createOutlineGenerator } from './generation/outline.js';
+import { createComposer } from './generation/compose.js';
 
 export async function buildApp(config, { prisma, mailer } = {}) {
   const app = Fastify({
@@ -29,6 +37,13 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.decorate('templates', loadTemplateRegistry()); // 잘못된 정의는 여기서 기동 실패
   app.decorate('rateLimiters', {
     magicLink: createRateLimiter(config, { keyPrefix: 'rl:ml', points: 5, duration: 60 * 15 }),
+    // 생성류 유저당 분당 10회 / 비회원 아웃라인 IP당 일 3회 (설계서 §10.2)
+    generation: createRateLimiter(config, { keyPrefix: 'rl:gen', points: 10, duration: 60 }),
+    guestOutline: createRateLimiter(config, {
+      keyPrefix: 'rl:guest-outline',
+      points: 3,
+      duration: 60 * 60 * 24,
+    }),
   });
 
   // ---- 서비스 ----
@@ -48,7 +63,36 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.decorate('oauthService', createOauthService(config));
   app.decorate('userService', createUserService({ prisma: app.prisma, credits }));
 
+  // ---- 생성 파이프라인 ----
+  const claude = createClaudeService(config, app.log);
+  app.decorate('claude', claude);
+  app.decorate('generateOutline', createOutlineGenerator({ claude, logger: app.log }));
+  const composeDeck = createComposer({ claude, logger: app.log });
+  const progress = createProgressBus();
+  app.decorate('progress', progress);
+
+  const generationService = createGenerationService({
+    prisma: app.prisma,
+    credits,
+    templates: app.templates,
+    composeDeck,
+    progress,
+    logger: app.log,
+    matchAssets: null, // S07 자산 라이브러리에서 연결
+  });
+  app.decorate('generationService', generationService);
+  app.decorate(
+    'generationQueue',
+    createQueue({
+      name: 'generation',
+      handler: generationService.runJob,
+      config,
+      logger: app.log,
+    })
+  );
+
   app.addHook('onClose', async () => {
+    await app.generationQueue.close();
     await app.kv.close();
     await closeRateLimitRedis();
     await app.prisma.$disconnect();
@@ -59,6 +103,9 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.register(healthzRoutes);
   app.register(authRoutes);
   app.register(templateRoutes);
+  app.register(outlineRoutes);
+  app.register(generationRoutes);
+  app.register(deckRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

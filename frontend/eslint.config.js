@@ -19,4 +19,9 @@ export default [
       'vue/multi-word-component-names': 'off',
     },
   },
+  {
+    // 테스트는 Node 환경에서 실행된다 (vitest)
+    files: ['**/*.test.js'],
+    languageOptions: { globals: { ...globals.node } },
+  },
 ];

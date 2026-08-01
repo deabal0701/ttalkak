@@ -16,6 +16,12 @@ export const router = createRouter({
     { path: '/templates', name: 'templates', component: () => import('@/views/TemplatesView.vue') },
     { path: '/new', name: 'new', component: () => import('@/views/NewView.vue') },
     {
+      path: '/deck/:id',
+      name: 'deck',
+      component: () => import('@/views/DeckView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/dashboard',
       name: 'dashboard',
       component: () => import('@/views/DashboardView.vue'),

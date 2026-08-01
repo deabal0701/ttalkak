@@ -62,6 +62,16 @@ export const authPlugin = fp(async (app) => {
       throw new AppError(ErrorCodes.FORBIDDEN, '접근 권한이 없습니다', 403);
     }
   });
+
+  /** 선택적 인증 — 로그인했으면 req.user를 채우고, 아니면 null. 비회원 허용 경로용. */
+  app.decorate('tryAuth', async (req) => {
+    try {
+      await app.requireAuth(req);
+      return req.user;
+    } catch {
+      return null;
+    }
+  });
 });
 
 /** 리소스 소유권 검사 (설계서 §14 인가) — 소유자 또는 admin만 통과 */
