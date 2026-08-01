@@ -1,13 +1,40 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.js';
 
 // 사이트맵: 설계서 §4.1 — 라우트는 해당 단계에서 추가한다.
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/', name: 'landing', component: () => import('@/views/LandingView.vue') },
+    { path: '/auth', name: 'auth', component: () => import('@/views/AuthView.vue') },
     {
-      path: '/',
-      name: 'landing',
-      component: () => import('@/views/LandingView.vue'),
+      path: '/auth/verify',
+      name: 'auth-verify',
+      component: () => import('@/views/AuthVerifyView.vue'),
     },
+    { path: '/pricing', name: 'pricing', component: () => import('@/views/PricingView.vue') },
+    { path: '/new', name: 'new', component: () => import('@/views/NewView.vue') },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('@/views/DashboardView.vue'),
+      meta: { requiresAuth: true },
+    },
+    { path: '/terms', name: 'terms', component: () => import('@/views/LegalView.vue') },
+    { path: '/privacy', name: 'privacy', component: () => import('@/views/LegalView.vue') },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+  scrollBehavior(to) {
+    if (to.hash) return { el: to.hash, behavior: 'smooth' };
+    return { top: 0 };
+  },
+});
+
+// 인증 가드 — 최초 진입 시 /api/me 1회 조회
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth) return true;
+  const auth = useAuthStore();
+  if (!auth.loaded) await auth.loadMe();
+  if (!auth.isLoggedIn) return { path: '/auth', query: { next: to.fullPath } };
+  return true;
 });

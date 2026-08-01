@@ -16,6 +16,9 @@ build/
 # logs
 *.log
 
+# Playwright MCP 세션 산출물
+.playwright-mcp/
+
 # OS
 Thumbs.db
 .DS_Store
