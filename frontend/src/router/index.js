@@ -24,6 +24,19 @@ export const router = createRouter({
     // 인쇄 전용 (워커 렌더) — 세션 대신 렌더 토큰으로 인증하므로 가드를 걸지 않는다
     { path: '/deck/:id/print', name: 'print', component: () => import('@/views/PrintView.vue') },
     {
+      path: '/deck/:id/present',
+      name: 'present',
+      component: () => import('@/views/PresentView.vue'),
+      meta: { requiresAuth: true },
+    },
+    // 공유 링크 (인증 없음 — 링크 토큰이 곧 권한)
+    { path: '/s/:token', name: 'share', component: () => import('@/views/ShareView.vue') },
+    {
+      path: '/s/:token/present',
+      name: 'share-present',
+      component: () => import('@/views/PresentView.vue'),
+    },
+    {
       path: '/dashboard',
       name: 'dashboard',
       component: () => import('@/views/DashboardView.vue'),

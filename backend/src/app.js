@@ -12,6 +12,7 @@ import { deckRoutes } from './api/decks.js';
 import { assetRoutes } from './api/assets.js';
 import { aiRoutes } from './api/ai.js';
 import { exportRoutes } from './api/exports.js';
+import { shareRoutes } from './api/share.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
@@ -32,6 +33,7 @@ import { createBlockEditor } from './generation/edit.js';
 import { createSlideRegenerator } from './generation/regenerate.js';
 import { createWebRenderer } from './generation/render-web.js';
 import { createExportService } from './services/export.js';
+import { createShareService } from './services/share.js';
 
 export async function buildApp(config, { prisma, mailer } = {}) {
   const app = Fastify({
@@ -56,6 +58,8 @@ export async function buildApp(config, { prisma, mailer } = {}) {
       points: 3,
       duration: 60 * 60 * 24,
     }),
+    // 공유 링크 비밀번호 무차별 대입 방지
+    shareUnlock: createRateLimiter(config, { keyPrefix: 'rl:share', points: 10, duration: 60 * 10 }),
   });
 
   // ---- 서비스 ----
@@ -120,6 +124,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     logger: app.log,
   });
   app.decorate('exportService', exportService);
+  app.decorate('shareService', createShareService({ prisma: app.prisma, kv: app.kv }));
   app.decorate(
     'exportQueue',
     createQueue({
@@ -172,6 +177,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.register(assetRoutes);
   app.register(aiRoutes);
   app.register(exportRoutes);
+  app.register(shareRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

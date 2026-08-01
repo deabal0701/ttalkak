@@ -1,7 +1,7 @@
 <script setup>
 // 에디터 (디자인시스템 §12.4) — 자체 크롬: 상단 56 / 좌 200 / 캔버스 / 우 280. 라이트 고정.
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
-import { useRoute, RouterLink, onBeforeRouteLeave } from 'vue-router';
+import { useRoute, useRouter, RouterLink, onBeforeRouteLeave } from 'vue-router';
 import { toast } from 'vue-sonner';
 import { useDeckStore } from '@/stores/deck.js';
 import SlideEditor from '@/components/slide/SlideEditor.vue';
@@ -9,6 +9,7 @@ import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
 import AiActions from '@/components/editor/AiActions.vue';
 import AssetPicker from '@/components/editor/AssetPicker.vue';
 import ExportModal from '@/components/editor/ExportModal.vue';
+import ShareModal from '@/components/editor/ShareModal.vue';
 import Button from '@/components/ui/Button.vue';
 import Modal from '@/components/ui/Modal.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
@@ -18,6 +19,7 @@ import { useAuthStore } from '@/stores/auth.js';
 import { cn } from '@/lib/utils.js';
 
 const route = useRoute();
+const router = useRouter();
 const deck = useDeckStore();
 const auth = useAuthStore();
 
@@ -29,6 +31,7 @@ const addSlideOpen = ref(false);
 const templateModalOpen = ref(false);
 const creditModalOpen = ref(false);
 const exportModalOpen = ref(false);
+const shareModalOpen = ref(false);
 const notesOpen = ref(false);
 const dragIndex = ref(null);
 const narrow = ref(false);
@@ -166,6 +169,11 @@ async function goExport() {
   await deck.flush(); // 저장 후 내보내야 최신 내용이 파일에 담긴다
   exportModalOpen.value = true;
 }
+
+async function goPresent() {
+  await deck.flush();
+  router.push(`/deck/${deck.id}/present`);
+}
 </script>
 
 <template>
@@ -208,6 +216,10 @@ async function goExport() {
         <Button variant="secondary" size="sm" :disabled="!deck.canUndo" @click="deck.undo()">되돌리기</Button>
         <Button variant="secondary" size="sm" :disabled="!deck.canRedo" @click="deck.redo()">다시 실행</Button>
         <Button variant="secondary" size="sm" @click="templateModalOpen = true">템플릿</Button>
+        <Button variant="secondary" size="sm" @click="goPresent">발표</Button>
+        <Button variant="secondary" size="sm" aria-label="공유" @click="shareModalOpen = true">
+          공유
+        </Button>
         <Button size="sm" @click="goExport">내보내기</Button>
       </div>
     </header>
@@ -457,6 +469,14 @@ async function goExport() {
       :open="exportModalOpen"
       :deck-id="deck.id"
       @update:open="exportModalOpen = $event"
+    />
+
+    <!-- 공유 모달 (§8.5 md) -->
+    <ShareModal
+      v-if="deck.id"
+      :open="shareModalOpen"
+      :deck-id="deck.id"
+      @update:open="shareModalOpen = $event"
     />
 
     <!-- 크레딧 부족 모달 (§8.5 sm) -->
