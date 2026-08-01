@@ -9,6 +9,7 @@ export const MODELS = {
   compose: 'claude-sonnet-5',
   composeHighQuality: 'claude-opus-4-8',
   edit: 'claude-haiku-4-5',
+  summarize: 'claude-sonnet-5', // 문서 업로드 요약 — 장문 입력 (§8.2)
 };
 
 /** 폴백 체인: 기본 모델 실패 시 고품질 모델로 1회 (설계서 §8.2) */

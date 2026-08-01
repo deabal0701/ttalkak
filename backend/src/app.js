@@ -13,6 +13,7 @@ import { assetRoutes } from './api/assets.js';
 import { aiRoutes } from './api/ai.js';
 import { exportRoutes } from './api/exports.js';
 import { shareRoutes } from './api/share.js';
+import { documentRoutes } from './api/documents.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
@@ -34,6 +35,8 @@ import { createSlideRegenerator } from './generation/regenerate.js';
 import { createWebRenderer } from './generation/render-web.js';
 import { createExportService } from './services/export.js';
 import { createShareService } from './services/share.js';
+import { createDocumentService } from './services/documents.js';
+import { createSourceSummarizer } from './generation/summarize.js';
 
 export async function buildApp(config, { prisma, mailer } = {}) {
   const app = Fastify({
@@ -60,6 +63,12 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     }),
     // 공유 링크 비밀번호 무차별 대입 방지
     shareUnlock: createRateLimiter(config, { keyPrefix: 'rl:share', points: 10, duration: 60 * 10 }),
+    // 참고자료 수집은 Sonnet 장문 호출을 유발한다 — 시간당 20회로 원가를 묶는다
+    documentIngest: createRateLimiter(config, {
+      keyPrefix: 'rl:doc',
+      points: 20,
+      duration: 60 * 60,
+    }),
   });
 
   // ---- 서비스 ----
@@ -90,6 +99,15 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   const matchAssets = createAssetMatcher({ prisma: app.prisma, logger: app.log });
   app.decorate('matchAssets', matchAssets);
   app.decorate('editBlock', createBlockEditor({ claude, logger: app.log }));
+  app.decorate(
+    'documentService',
+    createDocumentService({
+      prisma: app.prisma,
+      config,
+      summarizeSource: createSourceSummarizer({ claude, logger: app.log }),
+      logger: app.log,
+    })
+  );
   app.decorate('regenerateSlide', createSlideRegenerator({ claude, logger: app.log }));
 
   const generationService = createGenerationService({
@@ -178,6 +196,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.register(aiRoutes);
   app.register(exportRoutes);
   app.register(shareRoutes);
+  app.register(documentRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

@@ -3,7 +3,7 @@
 // Popover vs 모달 기준(§8.5): 맥락 유지 + 즉시 선택이므로 인라인 패널로 둔다.
 import { ref, watch, onMounted } from 'vue';
 import { toast } from 'vue-sonner';
-import { api } from '@/api/client.js';
+import { api, upload } from '@/api/client.js';
 import { useDeckStore } from '@/stores/deck.js';
 import Input from '@/components/ui/Input.vue';
 import Button from '@/components/ui/Button.vue';
@@ -55,21 +55,13 @@ function pick(asset) {
   toast('이미지를 교체했어요');
 }
 
-async function upload(event) {
+async function onSelectFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
   uploading.value = true;
   try {
-    const form = new FormData();
-    form.append('file', file);
-    const res = await fetch('/api/assets/upload', {
-      method: 'POST',
-      credentials: 'same-origin',
-      body: form,
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json?.error?.message ?? '업로드에 실패했습니다');
-    deck.replaceImage(props.blockIndex, { id: json.data.id, src: json.data.src, source: 'upload' });
+    const data = await upload('/api/assets/upload', file);
+    deck.replaceImage(props.blockIndex, { id: data.id, src: data.src, source: 'upload' });
     toast('업로드한 이미지로 교체했어요');
   } catch (err) {
     toast.error(err.message);
@@ -113,7 +105,7 @@ async function upload(event) {
         type="file"
         accept="image/png,image/jpeg,image/webp,image/gif"
         class="hidden"
-        @change="upload"
+        @change="onSelectFile"
       />
       <Button variant="secondary" size="sm" class="w-full" :loading="uploading" @click="fileInput?.click()">
         내 이미지 업로드

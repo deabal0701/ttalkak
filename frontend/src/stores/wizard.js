@@ -16,6 +16,8 @@ export const useWizardStore = defineStore('wizard', {
     language: 'ko',
     highQuality: false,
     templateId: '',
+    // 참고자료 요약 (계획서 §4.2) — { label, kind, topic, summary, keyPoints, sourceText, chars }
+    source: null,
     outline: [], // [{ title, summary }]
     outlineLoading: false,
     outlineError: '',
@@ -46,6 +48,7 @@ export const useWizardStore = defineStore('wizard', {
             language: this.language,
             templateId: this.templateId,
             outline: this.outline,
+            source: this.source,
           })
         );
       } catch {
@@ -82,6 +85,7 @@ export const useWizardStore = defineStore('wizard', {
             slideCount: this.slideCount,
             tone: this.tone,
             language: this.language,
+            ...(this.source?.sourceText ? { sourceText: this.source.sourceText } : {}),
           },
           (event) => {
             if (event.type === 'slide') this.outline.push(event.slide);

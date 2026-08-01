@@ -14,6 +14,7 @@ import SegmentedControl from '@/components/ds/SegmentedControl.vue';
 import StageProgress from '@/components/ds/StageProgress.vue';
 import CreditBadge from '@/components/ds/CreditBadge.vue';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
+import SourceDropzone from '@/components/wizard/SourceDropzone.vue';
 import { sampleSlide } from '@/components/slide/fixtures.js';
 import { cn } from '@/lib/utils.js';
 
@@ -43,7 +44,23 @@ const selectedTemplate = computed(() =>
   templates.value.find((t) => t.id === wizard.templateId)
 );
 
+// 참고자료 잠금 사유 — 비로그인과 Free는 안내와 다음 행동이 다르다 (계획서 §5.2: Pro 전용)
+const sourceLock = computed(() => {
+  if (!auth.loaded) return 'guest';
+  if (!auth.isLoggedIn) return 'guest';
+  return auth.plan === 'free' ? 'plan' : '';
+});
+
+// 자료를 붙였는데 주제가 비어 있으면 자료에서 뽑은 주제를 채워 준다 (사용자는 그대로 수정 가능).
+function onSourceChange(source) {
+  if (source?.topic && !wizard.topic.trim()) wizard.topic = source.topic;
+}
+
 onMounted(async () => {
+  // /new는 비회원도 들어오는 라우트라 가드가 세션을 조회하지 않는다.
+  // 참고자료 dropzone이 플랜을 알아야 하므로 여기서 한 번 채운다(비회원이면 401 → null).
+  if (!auth.loaded) auth.loadMe();
+
   // 랜딩 히어로 입력값 / 비회원 초안 인계
   const draftTopic = sessionStorage.getItem('ttalkak:draft-topic');
   if (draftTopic) {
@@ -167,9 +184,11 @@ function openDeck() {
             <SegmentedControl v-model="wizard.language" :options="LANG_OPTIONS" />
           </div>
         </div>
-        <p class="text-sm text-muted-foreground">
-          참고자료 업로드(PDF·DOCX)는 곧 제공됩니다.
-        </p>
+        <SourceDropzone
+          v-model="wizard.source"
+          :lock="sourceLock"
+          @update:model-value="onSourceChange"
+        />
       </section>
 
       <!-- Step 2: 아웃라인 -->

@@ -21,14 +21,26 @@ const SECTION_TITLES = [
 ];
 
 /** 아웃라인: 표지 + 목차 + 본문 N + 마무리 */
-export function mockOutline({ topic, slideCount = 12 }) {
+export function mockOutline({ topic, slideCount = 12, sourceText }) {
   const body = Math.max(1, slideCount - 3);
+  // 참고자료가 있으면 그 핵심 항목을 본문 제목으로 쓴다.
+  // mock이 자료를 무시하면 "자료가 아웃라인에 반영되는가"를 테스트로 확인할 수 없다.
+  const fromSource = String(sourceText ?? '')
+    .split('\n')
+    .filter((line) => line.startsWith('- '))
+    .map((line) => line.slice(2).trim())
+    .filter(Boolean);
+
+  const bodyTitles = Array.from({ length: body }, (_, i) =>
+    i < fromSource.length ? fromSource[i] : SECTION_TITLES[i % SECTION_TITLES.length]
+  );
+
   const slides = [
     { title: topic.slice(0, 26), summary: '발표 주제와 목적을 소개합니다.' },
     { title: '목차', summary: '전체 구성을 안내합니다.' },
-    ...Array.from({ length: body }, (_, i) => ({
-      title: SECTION_TITLES[i % SECTION_TITLES.length],
-      summary: `${SECTION_TITLES[i % SECTION_TITLES.length]}에 대한 핵심 내용을 정리합니다.`,
+    ...bodyTitles.map((title) => ({
+      title: title.slice(0, 26),
+      summary: `${title}에 대한 핵심 내용을 정리합니다.`,
     })),
     { title: '감사합니다', summary: '마무리 인사와 문의처를 안내합니다.' },
   ];
@@ -125,4 +137,27 @@ export function mockDeck({ outline, template, topic }) {
   });
 
   return { slides };
+}
+
+/**
+ * 참고자료 요약 mock — 실제 원문에서 파생시켜야 "자료가 반영됐는지"를 테스트로 확인할 수 있다.
+ * (고정 문구만 돌려주면 파이프라인이 자료를 흘려버려도 테스트가 통과해 버린다.)
+ */
+export function mockSummary({ text, label }) {
+  const lines = String(text)
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length >= 4);
+
+  const topic = (lines[0] ?? label ?? '업로드한 자료').slice(0, 40);
+  const body = lines.slice(1);
+  const keyPoints = (body.length ? body : lines)
+    .slice(0, 8)
+    .map((line) => line.replace(/[.。]$/, '').slice(0, 60));
+
+  return {
+    topic,
+    summary: `${topic}에 대한 자료 요약입니다. ${body.slice(0, 3).join(' ')}`.slice(0, 400),
+    keyPoints: keyPoints.length ? keyPoints : [topic],
+  };
 }
