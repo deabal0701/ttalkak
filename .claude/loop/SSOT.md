@@ -36,7 +36,7 @@
 | S04 | 템플릿 시스템 (14 레이아웃 + 10종 정의) | DONE | 2026-08-01 | 10종×14레이아웃, 레지스트리 기동 검증, 갤러리 UI 확인 |
 | S05 | 슬라이드 렌더러 1벌 | DONE | 2026-08-01 | 렌더 랩에서 10종×14레이아웃 렌더 확인, 경계 위반 0건 |
 | S06 | 생성 파이프라인·위저드 | DONE | 2026-08-01 | 브라우저 E2E 완주(주제→아웃라인→템플릿→생성→덱 렌더) |
-| S07 | 자산 라이브러리 | TODO | | |
+| S07 | 자산 라이브러리 | DONE | 2026-08-01 | 80건 시드 등록, 생성 결과에 자산 배치·렌더 확인 |
 | S08 | 문서함·에디터 기본 | TODO | | |
 | S09 | AI 편집·템플릿 전환 | TODO | | |
 | S10 | 내보내기 (PPTX/PDF/썸네일) | TODO | | |
@@ -210,9 +210,9 @@
 - `POST /api/assets/search`(에디터 교체용), `POST /api/assets/upload`(20MB·MIME 검증)
 
 **완료 기준**
-- [ ] 임포터로 시드 등록 재현 가능(멱등)
-- [ ] 생성 파이프라인에 매칭 연결 — mock 덱의 image/icon 블록 전부 배치(폴백 포함)
-- [ ] 검색·업로드 API 테스트 그린
+- [x] 임포터로 시드 등록 재현 가능(멱등) — `npm run assets:import` 재실행 시 갱신만, filePath UNIQUE upsert
+- [x] 생성 파이프라인에 매칭 연결 — 실제 생성 덱에서 image 블록이 자산 배치·브라우저 렌더 확인, 태그 무매칭도 폴백 배치
+- [x] 검색·업로드 API 테스트 그린 — 14건(라이선스 필수 검증·점수 규칙·중복 회피·MIME 거부 포함)
 
 ### S08. 문서함·에디터 기본
 
@@ -373,6 +373,10 @@
 
 > 문서에 없는 선택은 "더 단순한 쪽"을 고르고 여기에 한 줄씩 기록한다.
 
+- 2026-08-01 (S07) **자산 URL 프리픽스는 `/library`** — `/assets`는 Vite 빌드 산출물(`dist/assets`)과 충돌한다(브라우저 검증에서 발견). 디스크 경로는 설계서대로 `/data/library`, 서빙 URL만 `/library`. 업로드는 `/uploads`.
+- 2026-08-01 (S07) 시드 자산: Lucide 아이콘 70종(ISC) + 자체 생성 추상 그래픽 10종(결정적 SVG 생성기). 사진 대량 구축은 개발주 몫(§3). 라이선스·출처는 manifest 필수 필드이며 미기재 시 임포트가 실패한다(§7.3).
+- 2026-08-01 (S07) `tools/`는 자체 node_modules가 없어 외부 의존성을 import할 수 없다(ESM은 파일 위치 기준 해석). 따라서 순수 로직은 `tools/asset-manifest.js`, DB 쓰기 실행기는 `backend/src/scripts/import-assets.js`로 분리. 같은 이유로 `tools/`는 backend eslint 범위 밖(플랫 config가 base path 밖 파일을 거부) — 테스트로 커버한다.
+- 2026-08-01 (S07) `prisma migrate dev`는 비대화형 환경에서 실패한다. 마이그레이션 추가 절차: `prisma migrate diff --from-schema-datasource --to-schema-datamodel --script`로 SQL 생성 → `prisma/migrations/<타임스탬프>_<이름>/migration.sql`에 저장 → `migrate deploy` → `generate`.
 - 2026-08-01 (S06) **설계서 §6.3 보정**: Claude 구조화 출력 JSON Schema는 `maxLength`/`maxItems`/`minimum`을 지원하지 않는다(공식 문서 확인). 따라서 글자수·항목수 제약은 스키마로 강제할 수 없고 ① description·프롬프트 명시 ② 응답 후 `normalizeDeck` 리페어(절삭·슬롯 정합) 2층으로 처리한다. **`layout` enum과 `additionalProperties:false`는 스키마 차원에서 강제**되므로 "없는 레이아웃 생성 불가"는 설계대로 성립.
 - 2026-08-01 (S06) 아웃라인은 스트리밍 구조화 출력 + 중괄호 깊이 스캐너로 완성된 슬라이드만 방출(§12.2 행 단위 등장). 부분 JSON은 파싱 불가라 이 방식이 필요.
 - 2026-08-01 (S06) 큐 어댑터: inline은 동시성 5 인메모리, redis는 BullMQ 동적 import(inline 모드에서 연결 안 만듦). 진행률은 두 모드 공통으로 프로세스 내 EventEmitter → SSE(설계서 §2).

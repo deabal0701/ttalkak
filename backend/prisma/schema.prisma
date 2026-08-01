@@ -78,7 +78,7 @@ model GenerationJob {
 model LibraryAsset {
   id        String   @id @default(uuid()) @db.Uuid
   kind      String // image|icon|illustration
-  filePath  String   @map("file_path") // /data/library/...
+  filePath  String   @unique @map("file_path") // /data/library/... — 임포터 멱등 키
   tags      Json // 영문 키워드 배열
   category  String // business|tech|education|...
   license   String // MIT|CC0|pexels|purchased 등 (§7.3 필수)

@@ -1,10 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import Fastify from 'fastify';
+import fastifyStatic from '@fastify/static';
+import fastifyMultipart from '@fastify/multipart';
 import { healthzRoutes } from './api/healthz.js';
 import { authRoutes } from './api/auth.js';
 import { templateRoutes } from './api/templates.js';
 import { outlineRoutes } from './api/outlines.js';
 import { generationRoutes } from './api/generations.js';
 import { deckRoutes } from './api/decks.js';
+import { assetRoutes } from './api/assets.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
@@ -20,6 +25,7 @@ import { createUserService } from './services/users.js';
 import { createGenerationService } from './services/generation.js';
 import { createOutlineGenerator } from './generation/outline.js';
 import { createComposer } from './generation/compose.js';
+import { createAssetMatcher } from './generation/match-assets.js';
 
 export async function buildApp(config, { prisma, mailer } = {}) {
   const app = Fastify({
@@ -78,7 +84,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     composeDeck,
     progress,
     logger: app.log,
-    matchAssets: null, // S07 자산 라이브러리에서 연결
+    matchAssets: createAssetMatcher({ prisma: app.prisma, logger: app.log }),
   });
   app.decorate('generationService', generationService);
   app.decorate(
@@ -100,12 +106,34 @@ export async function buildApp(config, { prisma, mailer } = {}) {
 
   // ---- 플러그인·라우트 ----
   await app.register(authPlugin);
+  await app.register(fastifyMultipart, { limits: { fileSize: 20 * 1024 * 1024, files: 1 } });
+
+  // 개발 편의 정적 서빙 — 운영은 Nginx가 /library·/uploads를 직접 서빙한다 (설계서 §15).
+  // 프리픽스가 /assets가 아닌 이유: Vite 빌드 산출물(dist/assets)과 충돌하기 때문.
+  if (config.NODE_ENV !== 'production') {
+    const libraryDir = path.join(config.DATA_DIR, 'library');
+    const uploadsDir = path.join(config.DATA_DIR, 'uploads');
+    fs.mkdirSync(libraryDir, { recursive: true });
+    fs.mkdirSync(uploadsDir, { recursive: true });
+    await app.register(fastifyStatic, {
+      root: libraryDir,
+      prefix: '/library/',
+      decorateReply: false,
+    });
+    await app.register(fastifyStatic, {
+      root: uploadsDir,
+      prefix: '/uploads/',
+      decorateReply: false,
+    });
+  }
+
   app.register(healthzRoutes);
   app.register(authRoutes);
   app.register(templateRoutes);
   app.register(outlineRoutes);
   app.register(generationRoutes);
   app.register(deckRoutes);
+  app.register(assetRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

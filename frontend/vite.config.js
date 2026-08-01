@@ -12,8 +12,11 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // 운영에서는 Nginx가 같은 경로를 서빙한다 (설계서 §15) — dev에서는 백엔드로 프록시
     proxy: {
       '/api': { target: 'http://localhost:3000', changeOrigin: false },
+      '/library': { target: 'http://localhost:3000', changeOrigin: false },
+      '/uploads': { target: 'http://localhost:3000', changeOrigin: false },
     },
   },
 });

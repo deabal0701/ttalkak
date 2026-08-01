@@ -10,6 +10,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "lint": "eslint src test prisma/seed.js",
+    "assets:import": "node src/scripts/import-assets.js",
     "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\"",
     "test": "vitest run"
   },
@@ -19,6 +20,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
     "@fastify/cookie": "^11.1.2",
+    "@fastify/multipart": "^10.1.0",
+    "@fastify/static": "^10.1.2",
     "@prisma/client": "^6.19.3",
     "bullmq": "^6.0.3",
     "dotenv": "^17.2.0",
@@ -33,6 +36,7 @@
     "eslint": "^9.30.0",
     "eslint-config-prettier": "^10.1.0",
     "globals": "^16.3.0",
+    "lucide-static": "^1.28.0",
     "pino-pretty": "^13.0.0",
     "prettier": "^3.6.0",
     "prisma": "^6.19.3",

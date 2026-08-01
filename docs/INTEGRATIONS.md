@@ -57,7 +57,20 @@
 - [ ] GitHub Secrets 등록 (배포 SSH 키 등)
 - [ ] 백업 오브젝트 스토리지 (R2/S3)
 
-## 7. 자산 라이브러리 (S07 이후 지속)
+## 7. 자산 라이브러리 (S07 — 시드 완료, 사진은 개발주 몫)
 
-- [ ] 사진 자산 대량 구축 (Pexels/Unsplash 조항 검토 후 다운로드 사전 구축, 또는 유료 스톡 — 설계서 §7.3)
-- [ ] 라이선스·출처 메타데이터와 함께 `tools/import-assets.js`로 등록
+현재 등록된 시드(개발용): **Lucide 아이콘 70종**(ISC) + **자체 제작 추상 그래픽 10종**. 이미지 슬롯은 그래픽으로 폴백되므로 사진이 없어도 생성·렌더가 깨지지 않습니다. 품질 향상을 위한 사진 구축이 남은 작업입니다.
+
+- [ ] 사진 자산 대량 구축 (Pexels/Unsplash 조항 검토 후 다운로드 사전 구축, 또는 유료 스톡 — 설계서 §7.3). 초기 목표 2,000장, 카테고리 균형(비즈니스/기술/교육/의료/추상)
+- [ ] 각 자산의 `license`·`sourceUrl`을 manifest에 기록 — **미기재 시 임포트가 실패합니다**(의도된 안전장치)
+- [ ] unDraw 일러스트 추가 검토 (자체 오픈 라이선스, 템플릿 accent 색 재채색 가능)
+
+**등록 절차**
+```bash
+# 1) data/library/ 아래에 파일 배치 + manifest.json 항목 추가
+#    { "file": "images/growth-01.webp", "kind": "image", "category": "business",
+#      "tags": ["growth","chart"], "license": "Pexels License", "sourceUrl": "https://..." }
+# 2) 등록 (멱등 — 반복 실행 안전)
+cd backend && npm run assets:import
+```
+개발용 시드 재생성은 `node tools/build-asset-seed.js`.

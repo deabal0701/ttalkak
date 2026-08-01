@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 // 운영 모드 변수는 SSOT §2 고정 — 외부 의존은 전부 mock/폴백 모드로 개발·테스트 가능해야 한다.
@@ -9,6 +11,8 @@ const envSchema = z
     DATABASE_URL: z.string().min(1, 'DATABASE_URL이 필요합니다 (.env 참조)'),
     REDIS_URL: z.string().default('redis://localhost:6379'),
     APP_BASE_URL: z.string().default('http://localhost:5173'),
+    // 런타임 데이터 루트 (자산 라이브러리·업로드·내보내기·썸네일) — 운영은 /data
+    DATA_DIR: z.string().default(''),
 
     AI_MODE: z.enum(['mock', 'live']).default('mock'),
     TOSS_MODE: z.enum(['mock', 'live']).default('mock'),
@@ -53,7 +57,13 @@ const envSchema = z
     ...env,
     // 개발·테스트 편의 기본값 (production은 위에서 강제)
     SESSION_SECRET: env.SESSION_SECRET || 'dev-session-secret-32chars-minimum!!',
+    // 미지정 시 저장소 루트의 data/ (로컬 개발) — 운영은 .env에서 /data 지정
+    DATA_DIR: env.DATA_DIR || defaultDataDir(),
   }));
+
+function defaultDataDir() {
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../data');
+}
 
 export function loadConfig(env = process.env) {
   const parsed = envSchema.safeParse(env);
