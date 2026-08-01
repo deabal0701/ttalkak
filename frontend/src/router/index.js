@@ -13,6 +13,7 @@ export const router = createRouter({
       component: () => import('@/views/AuthVerifyView.vue'),
     },
     { path: '/pricing', name: 'pricing', component: () => import('@/views/PricingView.vue') },
+    { path: '/templates', name: 'templates', component: () => import('@/views/TemplatesView.vue') },
     { path: '/new', name: 'new', component: () => import('@/views/NewView.vue') },
     {
       path: '/dashboard',

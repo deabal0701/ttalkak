@@ -15,7 +15,7 @@ const props = defineProps({
 
 const styles = cva(
   'inline-flex items-center justify-center gap-2 rounded-md font-medium select-none ' +
-    'transition-colors duration-fast outline-none ' +
+    'transition-colors duration-120 outline-none ' +
     'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ' +
     'disabled:opacity-50 disabled:cursor-not-allowed',
   {

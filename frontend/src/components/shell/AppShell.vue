@@ -40,7 +40,9 @@ async function logout() {
             >
               문서함
             </RouterLink>
-            <a href="/#templates" class="transition-colors duration-120 hover:text-foreground">템플릿</a>
+            <RouterLink to="/templates" class="transition-colors duration-120 hover:text-foreground">
+              템플릿
+            </RouterLink>
           </nav>
         </div>
         <div class="flex items-center gap-3">

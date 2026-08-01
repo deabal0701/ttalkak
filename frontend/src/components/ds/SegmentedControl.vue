@@ -20,7 +20,7 @@ defineEmits(['update:modelValue']);
       :aria-checked="modelValue === opt.value"
       :class="
         cn(
-          'inline-flex h-8 items-center gap-1 rounded-[6px] px-3 text-sm transition-colors duration-fast outline-none',
+          'inline-flex h-8 items-center gap-1 rounded-[6px] px-3 text-sm transition-colors duration-120 outline-none',
           'focus-visible:ring-2 focus-visible:ring-ring',
           modelValue === opt.value
             ? 'bg-background text-foreground shadow-sm font-medium'

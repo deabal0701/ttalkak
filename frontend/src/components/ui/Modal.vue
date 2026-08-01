@@ -51,7 +51,7 @@ function onOpenChange(value) {
         <header class="flex items-center justify-between px-6 pt-5 pb-1">
           <DialogTitle class="text-xl font-semibold text-foreground">{{ title }}</DialogTitle>
           <DialogClose
-            class="rounded-md p-1 text-muted-foreground transition-colors duration-fast hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring outline-none"
+            class="rounded-md p-1 text-muted-foreground transition-colors duration-120 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring outline-none"
             aria-label="닫기"
           >
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

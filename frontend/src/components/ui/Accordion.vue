@@ -16,11 +16,11 @@ defineProps({
     >
       <AccordionHeader>
         <AccordionTrigger
-          class="group flex w-full items-center justify-between px-5 py-4 text-left text-base font-medium text-foreground outline-none transition-colors duration-fast hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          class="group flex w-full items-center justify-between px-5 py-4 text-left text-base font-medium text-foreground outline-none transition-colors duration-120 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
           {{ item.q }}
           <svg
-            class="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-[state=open]:rotate-180"
+            class="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
           >
             <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />

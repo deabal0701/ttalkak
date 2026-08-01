@@ -31,7 +31,9 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll));
           </RouterLink>
           <nav class="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             <a href="/#how" class="transition-colors duration-120 hover:text-foreground">기능</a>
-            <a href="/#templates" class="transition-colors duration-120 hover:text-foreground">템플릿</a>
+            <RouterLink to="/templates" class="transition-colors duration-120 hover:text-foreground">
+              템플릿
+            </RouterLink>
             <RouterLink to="/pricing" class="transition-colors duration-120 hover:text-foreground">
               요금제
             </RouterLink>

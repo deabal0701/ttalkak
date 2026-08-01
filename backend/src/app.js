@@ -1,7 +1,9 @@
 import Fastify from 'fastify';
 import { healthzRoutes } from './api/healthz.js';
 import { authRoutes } from './api/auth.js';
+import { templateRoutes } from './api/templates.js';
 import { authPlugin } from './plugins/auth.js';
+import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
 import { createKv } from './lib/kv.js';
 import { createMailer } from './lib/mailer.js';
@@ -24,6 +26,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.decorate('config', config);
   app.decorate('prisma', prisma ?? createPrisma(config.DATABASE_URL));
   app.decorate('kv', createKv(config));
+  app.decorate('templates', loadTemplateRegistry()); // 잘못된 정의는 여기서 기동 실패
   app.decorate('rateLimiters', {
     magicLink: createRateLimiter(config, { keyPrefix: 'rl:ml', points: 5, duration: 60 * 15 }),
   });
@@ -55,6 +58,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   await app.register(authPlugin);
   app.register(healthzRoutes);
   app.register(authRoutes);
+  app.register(templateRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

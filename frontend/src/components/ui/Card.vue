@@ -9,7 +9,7 @@ defineProps({ hover: { type: Boolean, default: false } });
     :class="
       cn(
         'rounded-lg border border-border bg-card shadow-sm',
-        hover && 'transition-shadow duration-fast hover:shadow-md'
+        hover && 'transition-shadow duration-120 hover:shadow-md'
       )
     "
   >

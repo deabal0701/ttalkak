@@ -58,7 +58,7 @@ const percent = computed(() =>
     <p v-if="message" class="text-sm text-muted-foreground tabular-nums">{{ message }}</p>
     <div class="h-1.5 w-full overflow-hidden rounded-full bg-secondary" role="progressbar" :aria-valuenow="percent">
       <div
-        class="h-full rounded-full bg-primary transition-[width] duration-base"
+        class="h-full rounded-full bg-primary transition-[width] duration-200"
         :style="{ width: `${percent}%` }"
       />
     </div>

@@ -1,0 +1,670 @@
+{
+  "id": "proposal-warm",
+  "name": "제안서 — 웜 오렌지",
+  "category": "제안서",
+  "version": 1,
+  "tokens": {
+    "colors": {
+      "bg": "#FFFDF9",
+      "primary": "#7C2D12",
+      "accent": "#EA580C",
+      "text": "#292524",
+      "muted": "#78716C"
+    },
+    "fonts": {
+      "heading": "Pretendard",
+      "body": "Pretendard"
+    }
+  },
+  "assetTags": [
+    "warm",
+    "people",
+    "lifestyle",
+    "photo"
+  ],
+  "promptHints": "친근하고 설득력 있는 제안서 톤. 고객 관점의 표현, 사례·후기는 quote 레이아웃 활용.",
+  "layouts": {
+    "title-cover": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "subheading",
+          "type": "subheading"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.08,
+          "y": 0.38,
+          "w": 0.84,
+          "h": 0.18,
+          "fontScale": 2.6
+        },
+        "subheading": {
+          "x": 0.08,
+          "y": 0.58,
+          "w": 0.84,
+          "h": 0.08,
+          "fontScale": 1
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.08,
+          "y": 0.34,
+          "w": 0.12,
+          "h": 0.008,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 30
+        },
+        "subheading": {
+          "maxChars": 40
+        }
+      }
+    },
+    "agenda": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "bullets": {
+          "x": 0.06,
+          "y": 0.26,
+          "w": 0.88,
+          "h": 0.64,
+          "fontScale": 1.2
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 6,
+          "maxCharsPerItem": 30
+        }
+      }
+    },
+    "section-divider": {
+      "slots": [
+        {
+          "name": "divider-title",
+          "type": "divider-title"
+        },
+        {
+          "name": "subheading",
+          "type": "subheading"
+        }
+      ],
+      "boxes": {
+        "divider-title": {
+          "x": 0.08,
+          "y": 0.42,
+          "w": 0.84,
+          "h": 0.14,
+          "fontScale": 2.2
+        },
+        "subheading": {
+          "x": 0.08,
+          "y": 0.58,
+          "w": 0.84,
+          "h": 0.06,
+          "fontScale": 0.9
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.08,
+          "y": 0.38,
+          "w": 0.06,
+          "h": 0.008,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "divider-title": {
+          "maxChars": 24
+        },
+        "subheading": {
+          "maxChars": 30
+        }
+      }
+    },
+    "bullets-full": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "bullets": {
+          "x": 0.06,
+          "y": 0.24,
+          "w": 0.88,
+          "h": 0.66,
+          "fontScale": 1
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 5,
+          "maxCharsPerItem": 48
+        }
+      }
+    },
+    "bullets-image-right": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        },
+        {
+          "name": "image",
+          "type": "image"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "bullets": {
+          "x": 0.06,
+          "y": 0.24,
+          "w": 0.5,
+          "h": 0.66,
+          "fontScale": 1
+        },
+        "image": {
+          "x": 0.6,
+          "y": 0.24,
+          "w": 0.34,
+          "h": 0.66,
+          "fit": "cover",
+          "radius": 12
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 4,
+          "maxCharsPerItem": 40
+        }
+      }
+    },
+    "bullets-image-left": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        },
+        {
+          "name": "image",
+          "type": "image"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "image": {
+          "x": 0.06,
+          "y": 0.24,
+          "w": 0.34,
+          "h": 0.66,
+          "fit": "cover",
+          "radius": 12
+        },
+        "bullets": {
+          "x": 0.44,
+          "y": 0.24,
+          "w": 0.5,
+          "h": 0.66,
+          "fontScale": 1
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 4,
+          "maxCharsPerItem": 40
+        }
+      }
+    },
+    "two-column-bullets": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets-left",
+          "type": "bullets"
+        },
+        {
+          "name": "bullets-right",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "bullets-left": {
+          "x": 0.06,
+          "y": 0.24,
+          "w": 0.42,
+          "h": 0.66,
+          "fontScale": 1
+        },
+        "bullets-right": {
+          "x": 0.52,
+          "y": 0.24,
+          "w": 0.42,
+          "h": 0.66,
+          "fontScale": 1
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets-left": {
+          "maxItems": 4,
+          "maxCharsPerItem": 36
+        },
+        "bullets-right": {
+          "maxItems": 4,
+          "maxCharsPerItem": 36
+        }
+      }
+    },
+    "image-full-caption": {
+      "slots": [
+        {
+          "name": "image",
+          "type": "image"
+        },
+        {
+          "name": "caption",
+          "type": "paragraph"
+        }
+      ],
+      "boxes": {
+        "image": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 0.82,
+          "fit": "cover",
+          "radius": 0
+        },
+        "caption": {
+          "x": 0.06,
+          "y": 0.86,
+          "w": 0.88,
+          "h": 0.1,
+          "fontScale": 1
+        }
+      },
+      "constraints": {
+        "caption": {
+          "maxChars": 60
+        }
+      }
+    },
+    "quote": {
+      "slots": [
+        {
+          "name": "quote",
+          "type": "quote"
+        }
+      ],
+      "boxes": {
+        "quote": {
+          "x": 0.1,
+          "y": 0.34,
+          "w": 0.8,
+          "h": 0.28,
+          "fontScale": 1.8
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.1,
+          "y": 0.3,
+          "w": 0.06,
+          "h": 0.008,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "quote": {
+          "maxChars": 80,
+          "maxCiteChars": 24
+        }
+      }
+    },
+    "big-number": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "number",
+          "type": "heading"
+        },
+        {
+          "name": "caption",
+          "type": "paragraph"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.1,
+          "w": 0.88,
+          "h": 0.1,
+          "fontScale": 1.4
+        },
+        "number": {
+          "x": 0.06,
+          "y": 0.3,
+          "w": 0.88,
+          "h": 0.28,
+          "fontScale": 4.2,
+          "align": "center",
+          "color": "accent"
+        },
+        "caption": {
+          "x": 0.06,
+          "y": 0.62,
+          "w": 0.88,
+          "h": 0.16,
+          "fontScale": 1.1,
+          "align": "center"
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "number": {
+          "maxChars": 12
+        },
+        "caption": {
+          "maxChars": 70
+        }
+      }
+    },
+    "timeline": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "bullets": {
+          "x": 0.06,
+          "y": 0.3,
+          "w": 0.88,
+          "h": 0.55,
+          "fontScale": 1,
+          "variant": "timeline"
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 5,
+          "maxCharsPerItem": 30
+        }
+      }
+    },
+    "comparison": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "label-left",
+          "type": "subheading"
+        },
+        {
+          "name": "bullets-left",
+          "type": "bullets"
+        },
+        {
+          "name": "label-right",
+          "type": "subheading"
+        },
+        {
+          "name": "bullets-right",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "label-left": {
+          "x": 0.06,
+          "y": 0.24,
+          "w": 0.42,
+          "h": 0.07,
+          "fontScale": 1.1,
+          "color": "accent"
+        },
+        "bullets-left": {
+          "x": 0.06,
+          "y": 0.34,
+          "w": 0.42,
+          "h": 0.56,
+          "fontScale": 1
+        },
+        "label-right": {
+          "x": 0.52,
+          "y": 0.24,
+          "w": 0.42,
+          "h": 0.07,
+          "fontScale": 1.1,
+          "color": "accent"
+        },
+        "bullets-right": {
+          "x": 0.52,
+          "y": 0.34,
+          "w": 0.42,
+          "h": 0.56,
+          "fontScale": 1
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "label-left": {
+          "maxChars": 16
+        },
+        "label-right": {
+          "maxChars": 16
+        },
+        "bullets-left": {
+          "maxItems": 4,
+          "maxCharsPerItem": 34
+        },
+        "bullets-right": {
+          "maxItems": 4,
+          "maxCharsPerItem": 34
+        }
+      }
+    },
+    "team-grid": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.06,
+          "y": 0.07,
+          "w": 0.88,
+          "h": 0.12,
+          "fontScale": 1.6
+        },
+        "bullets": {
+          "x": 0.06,
+          "y": 0.26,
+          "w": 0.88,
+          "h": 0.64,
+          "fontScale": 1,
+          "variant": "grid"
+        }
+      },
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 6,
+          "maxCharsPerItem": 30
+        }
+      }
+    },
+    "closing": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "subheading",
+          "type": "subheading"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.1,
+          "y": 0.4,
+          "w": 0.8,
+          "h": 0.14,
+          "fontScale": 2.2,
+          "align": "center"
+        },
+        "subheading": {
+          "x": 0.1,
+          "y": 0.56,
+          "w": 0.8,
+          "h": 0.08,
+          "fontScale": 1,
+          "align": "center"
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.44,
+          "y": 0.36,
+          "w": 0.12,
+          "h": 0.008,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 20
+        },
+        "subheading": {
+          "maxChars": 50
+        }
+      }
+    }
+  }
+}
