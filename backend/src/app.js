@@ -93,14 +93,20 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.decorate('oauthService', createOauthService(config));
   const plans = createPlanService({ prisma: app.prisma });
   app.decorate('planService', plans);
-  app.decorate('userService', createUserService({ prisma: app.prisma, credits, plans }));
-
-  // ---- 결제 (§11) ----
+  // ---- 결제 (§11) — userService(탈퇴)가 구독 해지를 호출하므로 먼저 만든다 ----
   const toss = createTossClient(config, app.log);
   app.decorate('toss', toss);
+  const billing = createBillingService({
+    prisma: app.prisma,
+    credits,
+    toss,
+    config,
+    logger: app.log,
+  });
+  app.decorate('billingService', billing);
   app.decorate(
-    'billingService',
-    createBillingService({ prisma: app.prisma, credits, toss, config, logger: app.log })
+    'userService',
+    createUserService({ prisma: app.prisma, credits, plans, billing, logger: app.log })
   );
 
   // ---- 생성 파이프라인 ----

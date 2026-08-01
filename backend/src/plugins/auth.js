@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fp from 'fastify-plugin';
 import cookie from '@fastify/cookie';
 import { AppError, ErrorCodes } from '../lib/errors.js';
+import { withinGrace } from '../services/users.js';
 
 // 세션 (설계서 §14): sid 쿠키(httpOnly/secure/lax, 서명) + KV 스토어(sess:<sid> → {userId}).
 const SESSION_COOKIE = 'ttalkak_sid';
@@ -49,7 +50,9 @@ export const authPlugin = fp(async (app) => {
       throw new AppError(ErrorCodes.UNAUTHORIZED, '로그인이 필요합니다', 401);
     }
     const user = await app.prisma.user.findUnique({ where: { id: session.userId } });
-    if (!user || user.deletedAt) {
+    // 탈퇴 신청 계정은 유예 기간(30일) 동안 로그인을 유지한다 — 스스로 취소할 수 있어야 한다(§14).
+    // 유예가 지났는데 아직 남아 있다면(삭제 잡 지연 등) 접근을 막는다.
+    if (!user || !withinGrace(user.deletedAt)) {
       await kv.del(`sess:${sid}`);
       throw new AppError(ErrorCodes.UNAUTHORIZED, '로그인이 필요합니다', 401);
     }

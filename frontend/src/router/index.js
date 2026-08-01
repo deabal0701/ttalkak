@@ -13,12 +13,12 @@ export const router = createRouter({
       component: () => import('@/views/AuthVerifyView.vue'),
     },
     { path: '/pricing', name: 'pricing', component: () => import('@/views/PricingView.vue') },
-    // 설정 페이지 전체(프로필·크레딧 내역 탭)는 S14 — 그때까지 결제 탭으로 보낸다
-    { path: '/settings', redirect: '/settings/billing' },
+    // 설정 — 탭은 경로 파라미터(프로필/구독·결제/크레딧 내역)
+    { path: '/settings', redirect: '/settings/profile' },
     {
-      path: '/settings/billing',
-      name: 'settings-billing',
-      component: () => import('@/views/BillingSettingsView.vue'),
+      path: '/settings/:tab(profile|billing|credits)',
+      name: 'settings',
+      component: () => import('@/views/SettingsView.vue'),
       meta: { requiresAuth: true },
     },
     // 토스 카드 등록 콜백 (§11.2) — live 모드에서 successUrl로 지정된다

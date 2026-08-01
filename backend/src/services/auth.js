@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { AppError, ErrorCodes } from '../lib/errors.js';
+import { withinGrace } from './users.js';
 
 // 이메일 매직링크 (설계서 §14): 토큰 15분 단회용. 신규 가입 시 120크레딧(signup_bonus).
 const MAGIC_LINK_TTL_SECONDS = 60 * 15;
@@ -36,10 +37,11 @@ export function createAuthService({ prisma, kv, mailer, credits, config, logger 
   async function findOrCreateUser({ email, authProvider, name = null }) {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
-      if (existing.deletedAt) {
+      // 유예 기간이 남아 있으면 로그인시킨다 — 설정에서 스스로 탈퇴를 취소할 수 있어야 한다(§14).
+      if (!withinGrace(existing.deletedAt)) {
         throw new AppError(
           ErrorCodes.FORBIDDEN,
-          '탈퇴 처리 중인 계정입니다. 고객센터로 문의해 주세요',
+          '탈퇴 처리된 계정입니다. 고객센터로 문의해 주세요',
           403
         );
       }

@@ -83,6 +83,25 @@ export async function authRoutes(app) {
     return { data: await userService.getMe(req.user) };
   });
 
+  /** 프로필 수정 (§12.8) — 이름만. 이메일은 로그인 식별자라 바꾸지 않는다. */
+  app.patch('/api/me', { preHandler: app.requireAuth }, async (req) => {
+    const { name } = parseBody(
+      z.object({ name: z.string().trim().max(40).default('') }),
+      req.body
+    );
+    return { data: { user: await userService.updateProfile(req.user, { name }) } };
+  });
+
+  /** 탈퇴 신청 — 30일 유예 후 완전 삭제 (§14). 삭제 잡은 S15. */
+  app.delete('/api/me', { preHandler: app.requireAuth }, async (req) => {
+    return { data: await userService.requestWithdrawal(req.user) };
+  });
+
+  /** 유예 기간 내 탈퇴 취소 */
+  app.post('/api/me/restore', { preHandler: app.requireAuth }, async (req) => {
+    return { data: await userService.cancelWithdrawal(req.user) };
+  });
+
   /** 크레딧 원장 내역 (설계서 §10.1) — 설정 화면의 사용 내역 테이블이 소비한다 */
   app.get('/api/me/credits', { preHandler: app.requireAuth }, async (req) => {
     const take = Math.min(Number(req.query.limit) || 50, 100);
