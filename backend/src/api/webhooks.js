@@ -1,10 +1,27 @@
 import crypto from 'node:crypto';
 import { Readable } from 'node:stream';
+import { z } from 'zod';
 import { safeEqual } from '../lib/crypto.js';
 
 // 토스 웹훅 (설계서 §11.5).
 // 원칙: 우리 시스템의 진실은 승인 API 응답이고, 웹훅은 **보정 수단**이다.
 // 처리 순서 ① 서명 검증 → ② event_id UNIQUE insert(중복이면 즉시 200) → ③ 상태 반영 → ④ processed.
+
+/** 우리가 실제로 읽는 필드만 타입을 강제하고 나머지는 통과시킨다 */
+const paymentShape = z
+  .object({
+    orderId: z.string().max(200).optional(),
+    status: z.string().max(40).optional(),
+    paymentKey: z.string().max(200).optional(),
+  })
+  .passthrough();
+
+const webhookBodySchema = z
+  .object({
+    eventId: z.string().max(200).optional(),
+    data: paymentShape.optional(),
+  })
+  .merge(paymentShape);
 
 /** 토스는 시크릿으로 서명한 HMAC-SHA256(base64)을 헤더로 보낸다 */
 export function signPayload(rawBody, secret) {
@@ -39,7 +56,14 @@ export async function webhookRoutes(app) {
         }
       }
 
-      const body = req.body ?? {};
+      // 외부에서 들어오는 최고 위험 입력 — 형태를 먼저 좁힌다 (§14 전 API zod 검증).
+      // 토스는 이벤트 종류마다 페이로드가 달라 passthrough로 두되, 우리가 읽는 필드만 타입을 강제한다.
+      const parsed = webhookBodySchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        req.log.warn({ issues: parsed.error.issues }, '토스 웹훅 페이로드 형식 이상 — 무시');
+        return { data: { ignored: true } };
+      }
+      const body = parsed.data;
       // 이벤트 식별자 후보: 토스 페이로드는 이벤트 종류마다 형태가 달라 안전한 폴백을 둔다
       const eventId =
         body.eventId ??

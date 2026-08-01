@@ -31,6 +31,8 @@ const showFreeBanner = computed(
   () => stats.value?.limit && stats.value.count >= stats.value.limit
 );
 const noResultMessage = computed(() => `'${query.value}'에 해당하는 문서가 없어요`);
+// 빈 상태 CTA가 보이는 동안에는 툴바 버튼이 primary를 양보한다 (§12.0)
+const showEmptyCta = computed(() => !loading.value && decks.value.length === 0 && !query.value);
 
 async function fetchDecks({ append = false } = {}) {
   const params = new URLSearchParams({ sort: sort.value, limit: '24' });
@@ -141,8 +143,9 @@ function relativeTime(iso) {
           <option value="updated">최근 수정순</option>
           <option value="title">이름순</option>
         </select>
+        <!-- 빈 상태에서는 EmptyState의 CTA가 그 화면의 primary다 (§12.0) -->
         <RouterLink to="/new">
-          <Button>+ 새 프레젠테이션</Button>
+          <Button :variant="showEmptyCta ? 'secondary' : 'primary'">+ 새 프레젠테이션</Button>
         </RouterLink>
       </div>
     </div>
@@ -162,7 +165,7 @@ function relativeTime(iso) {
     </div>
 
     <!-- 빈 상태 -->
-    <EmptyState v-else-if="decks.length === 0 && !query" message="첫 프레젠테이션을 만들어 보세요">
+    <EmptyState v-else-if="showEmptyCta" message="첫 프레젠테이션을 만들어 보세요">
       <template #action>
         <RouterLink to="/new">
           <Button>첫 덱 만들기</Button>

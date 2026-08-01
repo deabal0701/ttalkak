@@ -48,8 +48,13 @@ async function logout() {
         </div>
         <div class="flex items-center gap-3">
           <CreditBadge :amount="auth.credits" />
+          <!--
+            §12.0 primary 1개 원칙(뷰포트 동시 노출 기준)을 지키기 위해 secondary로 둔다.
+            앱의 모든 화면은 자기 주 액션(문서함 "+ 새 프레젠테이션", 에디터 "내보내기" 등)을
+            갖고 있고, GNB의 이 버튼은 어디서나 따라다니는 보조 진입점이다.
+          -->
           <RouterLink to="/new">
-            <Button size="sm">새로 만들기</Button>
+            <Button variant="secondary" size="sm">새로 만들기</Button>
           </RouterLink>
           <div ref="menuRef" class="relative">
             <button

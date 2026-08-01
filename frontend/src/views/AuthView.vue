@@ -1,9 +1,10 @@
 <script setup>
 // 인증 (디자인시스템 §12.8): 중앙 카드 400px, 소셜 브랜드색(앱 토큰 유일 예외), 매직링크
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { toast } from 'vue-sonner';
 import MarketingShell from '@/components/shell/MarketingShell.vue';
+import { useUiStore } from '@/stores/ui.js';
 import Card from '@/components/ui/Card.vue';
 import Input from '@/components/ui/Input.vue';
 import Button from '@/components/ui/Button.vue';
@@ -12,6 +13,11 @@ import { useAuthStore } from '@/stores/auth.js';
 
 const route = useRoute();
 const auth = useAuthStore();
+const ui = useUiStore();
+
+// 이 화면의 주 액션은 "로그인 링크 받기"다 — GNB CTA는 물러선다 (§12.0)
+onMounted(() => (ui.pageOwnsPrimary = true));
+onUnmounted(() => (ui.pageOwnsPrimary = false));
 
 const email = ref('');
 const sending = ref(false);

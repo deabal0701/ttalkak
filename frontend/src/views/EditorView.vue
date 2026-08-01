@@ -206,7 +206,7 @@ async function goPresent() {
         <button
           v-else
           type="button"
-          class="group flex min-w-0 items-center gap-1 rounded-md px-2 py-1 text-base font-medium text-foreground hover:bg-secondary"
+          class="group flex min-w-0 items-center gap-1 rounded-md px-2 py-1 text-base font-medium text-foreground outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
           @click="titleEditing = true; titleDraft = deck.title"
         >
           <span class="truncate">{{ deck.title }}</span>
@@ -304,7 +304,7 @@ async function goPresent() {
         <div class="shrink-0 border-t border-border bg-background">
           <button
             type="button"
-            class="flex w-full items-center justify-between px-4 py-2 text-sm text-muted-foreground hover:text-foreground"
+            class="flex w-full items-center justify-between px-4 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             @click="notesOpen = !notesOpen"
           >
             발표자 노트

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.js';
+import { applyRouteMeta } from '@/lib/meta.js';
 
 // 사이트맵: 설계서 §4.1 — 라우트는 해당 단계에서 추가한다.
 export const router = createRouter({
@@ -89,3 +90,6 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAdmin && auth.user?.role !== 'admin') return { path: '/dashboard' };
   return true;
 });
+
+// 라우트별 메타·색인 정책 (§4.3 SEO)
+router.afterEach((to) => applyRouteMeta(to));

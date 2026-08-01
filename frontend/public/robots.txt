@@ -1,0 +1,20 @@
+# 딸깍 슬라이드 (설계서 §4.3 SEO)
+# 개인 문서·공유 링크·운영 화면은 색인하지 않는다.
+
+User-agent: *
+Allow: /$
+Allow: /pricing
+Allow: /templates
+Allow: /terms
+Allow: /privacy
+Disallow: /dashboard
+Disallow: /new
+Disallow: /deck/
+Disallow: /s/
+Disallow: /settings
+Disallow: /admin
+Disallow: /billing/
+Disallow: /auth/verify
+Disallow: /api/
+
+Sitemap: https://ttalkak.example/sitemap.xml
