@@ -21,6 +21,9 @@ build/
 # Playwright MCP 세션 산출물
 .playwright-mcp/
 
+# 광고 영상 산출물 (녹화본·음성·완성 mp4 — 대본인 scenes.json만 커밋한다)
+/tools/ad-video/out/
+
 # OS
 Thumbs.db
 .DS_Store

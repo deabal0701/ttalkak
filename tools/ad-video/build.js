@@ -1,0 +1,69 @@
+// 유튜브 광고 영상 빌드 — 대본(scenes.json) → 음성 → 화면 녹화 → 합성.
+// 사용:
+//   node tools/ad-video/build.js                       전체 실행 (기본 변형 모두)
+//   node tools/ad-video/build.js --only tts            음성만 (목소리·속도 고를 때)
+//   node tools/ad-video/build.js --only record         녹화만 (타임라인 갱신)
+//   node tools/ad-video/build.js --only compose        합성만 (자막·BGM 손볼 때, 재촬영 없음)
+//   node tools/ad-video/build.js --variant shorts-9x16 특정 변형만
+//   node tools/ad-video/build.js --provider sapi       오프라인 폴백 음성
+//   node tools/ad-video/build.js --headed              브라우저를 띄워 놓고 촬영 (디버깅)
+import fs from 'node:fs';
+import path from 'node:path';
+import { composeVariant } from './lib/compose.js';
+import { recordTake } from './lib/record.js';
+import { synthesizeScenes } from './lib/tts.js';
+import { AD_DIR, OUT_DIR, ensureDir, parseArgs, readJson, secs } from './lib/util.js';
+
+const args = parseArgs();
+const only = args.only ?? 'all';
+const configFile = path.resolve(args.scenes ?? path.join(AD_DIR, 'scenes.json'));
+const config = readJson(configFile);
+
+const baseUrl = (args['base-url'] ?? config.baseUrl).replace(/\/$/, '');
+const voice = { ...config.voice, ...(args.provider ? { provider: args.provider } : {}) };
+const render = config.render ?? {};
+const outDir = ensureDir(args.out ? path.resolve(args.out) : OUT_DIR);
+
+const variants = config.variants.filter((v) => !args.variant || v.id === args.variant);
+if (!variants.length) throw new Error(`변형을 찾지 못했습니다: ${args.variant}`);
+
+const step = (n, title) => process.stdout.write(`\n[${n}] ${title}\n`);
+
+// ── 1. 음성 ───────────────────────────────────────────────────────────────────
+step(1, `TTS (${voice.provider} / ${voice.voice})`);
+const scenes = await synthesizeScenes(config.scenes, voice, outDir, { force: Boolean(args.force) });
+for (const s of scenes) {
+  process.stdout.write(`  · ${s.id.padEnd(6)} ${secs(s.audioDuration).padStart(7)}${s.cached ? '  (캐시)' : ''}  ${s.narration}\n`);
+}
+const narrationTotal = scenes.reduce((sum, s) => sum + s.audioDuration + (s.hold ?? 0.6), 0);
+process.stdout.write(`  합계 ${secs(narrationTotal)} (hold 포함)\n`);
+if (only === 'tts') process.exit(0);
+
+// ── 2. 녹화 ───────────────────────────────────────────────────────────────────
+const timelineFile = path.join(outDir, 'timeline.json');
+let take;
+if (only === 'compose') {
+  if (!fs.existsSync(timelineFile)) {
+    throw new Error('timeline.json이 없습니다. --only record 를 먼저 실행하세요.');
+  }
+  take = readJson(timelineFile);
+  step(2, '녹화 건너뜀 — 기존 take.webm 사용');
+} else {
+  step(2, `녹화 (${baseUrl} · ${config.capture.width}×${config.capture.height})`);
+  take = await recordTake(scenes, { ...config.capture, storageState: config.capture.storageState ? path.resolve(AD_DIR, config.capture.storageState) : '' }, outDir, {
+    headed: Boolean(args.headed),
+    baseUrl,
+  });
+  process.stdout.write(`  리드인 ${secs(take.leadIn)} · 본편 ${secs(take.scenes.at(-1).end)}\n`);
+}
+if (only === 'record') process.exit(0);
+
+// ── 3. 합성 ───────────────────────────────────────────────────────────────────
+step(3, `합성 (${variants.length}개 변형)`);
+for (const variant of variants) {
+  const result = await composeVariant({ variant, take, scenes, config: render, outDir });
+  process.stdout.write(
+    `  ✓ ${path.relative(process.cwd(), result.file)}  ${secs(result.duration)}  ${variant.label ?? ''}\n`
+  );
+}
+process.stdout.write(`\n완료 — ${path.relative(process.cwd(), outDir)}\n`);

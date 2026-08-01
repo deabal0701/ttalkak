@@ -1,0 +1,110 @@
+{
+  "baseUrl": "http://localhost:5173",
+
+  "capture": {
+    "width": 1920,
+    "height": 1080,
+    "storageState": ""
+  },
+
+  "voice": {
+    "provider": "edge",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+8%",
+    "volume": "+0%",
+    "pitch": "+0Hz"
+  },
+
+  "render": {
+    "fps": 30,
+    "crf": 19,
+    "preset": "medium",
+    "background": "#0B1020",
+    "subtitleFont": "Malgun Gothic",
+    "subtitleScale": 0.05,
+    "subtitleMargin": 0.07,
+    "bgm": "",
+    "bgmGain": 0.1,
+    "narrationGain": 1.0,
+    "syncOffset": 0
+  },
+
+  "variants": [
+    {
+      "id": "ad-30s-16x9",
+      "label": "인스트림 스킵형 (30초)",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "ad-15s-16x9",
+      "label": "논스킵·범퍼용 축약 (약 15초)",
+      "width": 1920,
+      "height": 1080,
+      "scenes": ["s1", "s2", "s6"]
+    },
+    {
+      "id": "shorts-9x16",
+      "label": "숏츠 세로",
+      "width": 1080,
+      "height": 1920,
+      "background": "#0B1020",
+      "crop": "960:1080:480:0",
+      "subtitleScale": 0.055,
+      "subtitleMargin": 0.06
+    }
+  ],
+
+  "scenes": [
+    {
+      "id": "s1",
+      "narration": "발표 자료 하나 만드는 데 반나절씩 쓰고 계신가요?",
+      "hold": 0.5,
+      "actions": [{ "goto": "/" }, { "wait": 0.6 }]
+    },
+    {
+      "id": "s2",
+      "narration": "딸깍 슬라이드는 주제 한 줄이면 충분합니다.",
+      "hold": 0.6,
+      "actions": [
+        { "goto": "/new" },
+        { "wait": 0.4 },
+        { "type": "#topic", "text": "2027년 신제품 출시 전략 보고", "delay": 55 }
+      ]
+    },
+    {
+      "id": "s3",
+      "narration": "분량과 톤만 고르고 다음을 누르세요.",
+      "hold": 0.5,
+      "actions": [
+        { "highlight": "#topic", "duration": 1.2 },
+        { "click": "button:has-text('아웃라인 만들기')", "optional": true }
+      ]
+    },
+    {
+      "id": "s4",
+      "narration": "AI가 아웃라인부터 보여줍니다. 마음에 들지 않으면 여기서 바로 고치세요.",
+      "hold": 0.6,
+      "actions": [
+        { "waitFor": "text=아웃라인을 확인해 주세요", "timeout": 25, "optional": true },
+        { "wait": 1.0 }
+      ]
+    },
+    {
+      "id": "s5",
+      "narration": "템플릿을 고르면 디자인은 끝. 발표에 바로 쓰는 완성본이 나옵니다.",
+      "hold": 0.6,
+      "actions": [{ "goto": "/templates" }, { "wait": 0.5 }, { "scroll": 520, "duration": 1.6 }]
+    },
+    {
+      "id": "s6",
+      "narration": "딸깍 슬라이드. 지금 무료로 시작하세요.",
+      "hold": 1.0,
+      "actions": [
+        { "goto": "/pricing" },
+        { "waitFor": "h2:has-text('Pro')", "timeout": 8, "optional": true },
+        { "wait": 0.6 }
+      ]
+    }
+  ]
+}
