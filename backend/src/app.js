@@ -41,6 +41,15 @@ import { createShareService } from './services/share.js';
 import { createDocumentService } from './services/documents.js';
 import { createPlanService } from './services/plans.js';
 import { createAdminService } from './services/admin.js';
+import { createMaintenanceJobs } from './jobs/maintenance.js';
+import { createDailyReport } from './jobs/report.js';
+import { createScheduler } from './jobs/scheduler.js';
+import {
+  createAuditLog,
+  createErrorReporter,
+  createAnalytics,
+  createNotifier,
+} from './lib/observability.js';
 import { createBillingService } from './services/billing.js';
 import { createTossClient } from './lib/toss.js';
 import { createSourceSummarizer } from './generation/summarize.js';
@@ -56,6 +65,12 @@ export async function buildApp(config, { prisma, mailer } = {}) {
 
   // ---- 인프라 ----
   app.decorate('config', config);
+  // ---- 관측성 (§15.4) — 키가 없으면 no-op 어댑터 ----
+  app.decorate('audit', createAuditLog(app.log));
+  app.decorate('errorReporter', createErrorReporter(config, app.log));
+  app.decorate('analytics', createAnalytics(config, app.log));
+  const notifier = createNotifier(config, app.log);
+  app.decorate('notifier', notifier);
   app.decorate('prisma', prisma ?? createPrisma(config.DATABASE_URL));
   app.decorate('kv', createKv(config));
   // 잘못된 정의는 여기서 기동 실패. dataDir은 운영자 노출 토글(§12.9)을 영속화할 위치.
@@ -96,7 +111,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.decorate('oauthService', createOauthService(config));
   app.decorate(
     'adminService',
-    createAdminService({ prisma: app.prisma, credits, logger: app.log })
+    createAdminService({ prisma: app.prisma, credits, logger: app.log, audit: app.audit })
   );
   const plans = createPlanService({ prisma: app.prisma });
   app.decorate('planService', plans);
@@ -109,6 +124,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     toss,
     config,
     logger: app.log,
+    audit: app.audit,
   });
   app.decorate('billingService', billing);
   app.decorate(
@@ -182,12 +198,41 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     })
   );
 
+  // ---- 스케줄러 (§11.3 · §15.4) — 크론 등록은 server.js가 기동 후 호출한다 ----
+  const maintenance = createMaintenanceJobs({
+    prisma: app.prisma,
+    credits,
+    config,
+    toss,
+    logger: app.log,
+  });
+  app.decorate('maintenance', maintenance);
+  app.decorate('dailyReport', createDailyReport({ prisma: app.prisma, notifier, logger: app.log }));
+  app.decorate(
+    'scheduler',
+    createScheduler({
+      jobs: {
+        renewSubscriptions: (opts) => billing.runRenewalBatch(opts),
+        reconcilePayments: maintenance.reconcilePayments,
+        expireCredits: maintenance.expireCredits,
+        purgeExports: maintenance.purgeExports,
+        purgeUploads: maintenance.purgeUploads,
+        purgeWithdrawnUsers: maintenance.purgeWithdrawnUsers,
+        dailyReport: (opts) => app.dailyReport(opts),
+      },
+      config,
+      logger: app.log,
+    })
+  );
+
   app.addHook('onClose', async () => {
+    app.scheduler.stop();
     await app.exportQueue.close();
     await webRenderer.close();
     await app.generationQueue.close();
     await app.kv.close();
     await closeRateLimitRedis();
+    await app.errorReporter.close();
     await app.prisma.$disconnect();
   });
 
@@ -232,7 +277,11 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {
     const status = err.statusCode ?? 500;
-    if (status >= 500) req.log.error(err);
+    if (status >= 500) {
+      req.log.error(err);
+      // 5xx만 보고한다 — 400대는 사용자 입력 문제라 노이즈가 된다 (§15.4)
+      app.errorReporter.capture(err, { url: req.url, method: req.method, userId: req.user?.id });
+    }
     else req.log.info({ code: err.code, msg: err.message });
     reply.status(status).send({
       error: {

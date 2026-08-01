@@ -61,11 +61,24 @@
 
 > 주의: 카드 정보는 우리 서버를 경유하지 않습니다(토스 SDK 직접 입력) — PCI-DSS 부담 없음(§11.7). billingKey만 AES-256-GCM으로 암호화 저장하며, 어떤 API 응답에도 실리지 않습니다(테스트로 고정).
 
-## 5. 관측성 (S15 예정)
+## 5. 관측성 (S15 — 어댑터 완성, 키만 필요)
 
-- [ ] Sentry 프로젝트 생성 → `SENTRY_DSN`
-- [ ] PostHog 프로젝트 → `POSTHOG_KEY`
-- [ ] 텔레그램 봇 생성 → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+키가 없으면 전부 no-op이라 지금도 앱은 정상 동작합니다. 감사 로그(결제·크레딧·인증)는 키 없이도 항상 남으며, 이메일·UUID는 마스킹됩니다(`audit: true` 필드로 걸러 볼 수 있습니다).
+
+- [ ] **Sentry**: 프로젝트 생성 → `SENTRY_DSN`. **패키지도 함께 설치해야 합니다**: `cd backend && npm i @sentry/node`. DSN만 넣고 패키지가 없으면 경고만 남기고 no-op으로 동작합니다(앱은 죽지 않음). 5xx만 보고합니다 — 4xx는 사용자 입력 문제라 노이즈가 됩니다.
+- [ ] **PostHog**: 프로젝트 → `POSTHOG_KEY` (+ 셀프호스트면 `POSTHOG_HOST`). SDK 없이 HTTP로 직접 보냅니다.
+- [ ] **텔레그램**: [@BotFather](https://t.me/BotFather)로 봇 생성 → `TELEGRAM_BOT_TOKEN`, 봇과 대화 시작 후 chat id 확인 → `TELEGRAM_CHAT_ID`, `TELEGRAM_MODE=live`. 일간 리포트와 운영 알림이 여기로 갑니다.
+- [ ] **외형 감시**: Better Uptime 등에서 `https://<도메인>/healthz` 감시. **DB/Redis가 죽으면 503**을 반환하므로 그대로 경보 조건이 됩니다. 응답의 `status`는 `ok` / `degraded`(큐 적체·디스크 80% 초과) / `down` 3종입니다.
+
+**스케줄러 동작 확인** (설계서 §11.3 — 크론 유실 대비 보충 실행)
+```bash
+# 기동 로그에서 등록·보충 실행 확인
+grep -E "스케줄러 등록|기동 시 보충 실행|스케줄 잡" <로그>
+# 마지막 실행 시각은 여기에 남는다 (재기동해도 같은 날 중복 실행하지 않는다)
+cat /data/job-state.json
+```
+- [ ] 배포 후 `/healthz`의 `jobs` 항목에 7개 잡이 모두 기록되는지 확인
+- [ ] **`/data` 백업에 `job-state.json`을 포함**하세요 — 빠지면 복구 직후 잡이 한 번 더 돕니다(멱등이라 안전하지만 리포트가 중복 발송됩니다)
 
 ## 8. 내보내기 호환성 확인 (S10 — 자동 검증 완료, 실제 열람은 개발주 몫)
 

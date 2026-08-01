@@ -2,7 +2,7 @@
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function createAdminService({ prisma, credits, logger }) {
+export function createAdminService({ prisma, credits, logger, audit }) {
   /**
    * 대시보드 지표 (§12.9 — 가입·생성 수·성공률·매출).
    * 기간은 "최근 N일"과 "전체"를 함께 보여 추세를 알 수 있게 한다.
@@ -135,6 +135,15 @@ export function createAdminService({ prisma, credits, logger }) {
       { actorId: actor.id, actorEmail: actor.email, userId, delta, note, balance },
       '운영자 크레딧 수동 조정'
     );
+    // 감사 로그는 PII를 마스킹해 별도 채널로 남긴다 (§14) — 위 운영 로그와 목적이 다르다
+    audit('credits.adjusted', {
+      actorId: actor.id,
+      actorEmail: actor.email,
+      userId,
+      delta,
+      note,
+      balance,
+    });
     return { ok: true, balance };
   }
 

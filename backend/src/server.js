@@ -11,6 +11,9 @@ try {
   process.exit(1);
 }
 
+// 크론 등록 + 기동 시 보충 실행 (§11.3) — listen 뒤에 붙여 헬스체크가 먼저 살아나게 한다.
+await app.scheduler.start();
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, async () => {
     await app.close();

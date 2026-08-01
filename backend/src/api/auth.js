@@ -22,6 +22,12 @@ export async function authRoutes(app) {
     const { token } = parseBody(z.object({ token: z.string().min(1) }), req.body);
     const { user, isNew } = await authService.verifyMagicLink(token);
     await app.createSession(reply, user.id);
+    app.audit(isNew ? 'auth.signup' : 'auth.login', {
+      userId: user.id,
+      email: user.email,
+      method: 'magic_link',
+      ip: req.ip,
+    });
     return { data: { user: { id: user.id, email: user.email, name: user.name }, isNew } };
   });
 
@@ -71,9 +77,11 @@ export async function authRoutes(app) {
         authProvider: provider,
       });
       await app.createSession(reply, user.id);
+      app.audit('auth.login', { userId: user.id, email: user.email, method: provider, ip: req.ip });
       return reply.redirect(`${config.APP_BASE_URL}/dashboard`);
     } catch (err) {
       req.log.warn({ err, provider }, 'OAuth 로그인 실패');
+      app.audit('auth.failed', { method: provider, ip: req.ip, reason: err.code ?? 'unknown' });
       return reply.redirect(`${config.APP_BASE_URL}/auth?error=oauth`);
     }
   });

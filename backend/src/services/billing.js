@@ -45,7 +45,7 @@ export function nextAttemptAt(periodEnd, failCount) {
   return offset === undefined ? null : addDays(new Date(periodEnd), offset);
 }
 
-export function createBillingService({ prisma, credits, toss, config, logger }) {
+export function createBillingService({ prisma, credits, toss, config, logger, audit }) {
   const encKey = config.BILLING_KEY_ENC_KEY || config.SESSION_SECRET;
 
   /** 토스 customerKey — 사용자 식별자를 그대로 노출하지 않도록 파생값을 쓴다 */
@@ -94,6 +94,7 @@ export function createBillingService({ prisma, credits, toss, config, logger }) 
         amount,
       });
       logger.info({ userId, orderId, amount, type }, '결제 승인');
+      audit('payment.approved', { userId, orderId, amount, type });
       return prisma.payment.update({
         where: { id: payment.id },
         data: {
@@ -105,6 +106,7 @@ export function createBillingService({ prisma, credits, toss, config, logger }) 
       });
     } catch (err) {
       logger.warn({ userId, orderId, amount, code: err.tossCode }, '결제 실패');
+      audit('payment.failed', { userId, orderId, amount, code: err.tossCode });
       await prisma.payment.update({ where: { id: payment.id }, data: { status: 'failed' } });
       throw err;
     }
@@ -217,6 +219,7 @@ export function createBillingService({ prisma, credits, toss, config, logger }) 
 
     await grantPeriodCredits({ userId, amount: plan.monthlyCredits, paymentId: payment.id });
     logger.info({ userId, planCode, amount: plan.price }, '구독 시작');
+    audit('subscription.started', { userId, planCode, amount: plan.price });
     return { subscription, payment };
   }
 
@@ -390,6 +393,7 @@ export function createBillingService({ prisma, credits, toss, config, logger }) 
       });
     }
     logger.info({ userId, paymentId, amount: payment.amount }, '환불 처리');
+    audit('payment.refunded', { userId, paymentId, amount: payment.amount });
     return { refunded: payment.amount };
   }
 
@@ -410,6 +414,7 @@ export function createBillingService({ prisma, credits, toss, config, logger }) 
       });
     }
     logger.info({ userId: subscription.userId, subscriptionId: subscription.id }, '구독 만료·강등');
+    audit('subscription.expired', { userId: subscription.userId });
   }
 
   /** 한 건 갱신. 배치가 건별로 호출하며, 실패해도 다른 건에 영향을 주지 않는다. */

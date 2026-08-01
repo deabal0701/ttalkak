@@ -26,6 +26,18 @@ const envSchema = z
     TOSS_SECRET_KEY: z.string().default(''),
     TOSS_CLIENT_KEY: z.string().default(''),
     TOSS_WEBHOOK_SECRET: z.string().default(''), // 미설정 시 서명 검증 생략 (개발 전용)
+
+    // 관측성 (§15.4) — 전부 미설정 시 no-op 어댑터로 동작한다
+    SENTRY_DSN: z.string().default(''),
+    POSTHOG_KEY: z.string().default(''),
+    POSTHOG_HOST: z.string().default(''),
+    TELEGRAM_BOT_TOKEN: z.string().default(''),
+    TELEGRAM_CHAT_ID: z.string().default(''),
+    // 스케줄러 — 크론 등록을 끄고 싶을 때(테스트·일회성 스크립트) false
+    SCHEDULER_ENABLED: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
     SESSION_SECRET: z.string().default(''),
     BILLING_KEY_ENC_KEY: z.string().default(''),
 

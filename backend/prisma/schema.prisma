@@ -118,18 +118,18 @@ model Plan {
 }
 
 model Subscription {
-  id                 String    @id @default(uuid()) @db.Uuid
-  userId             String    @unique @map("user_id") @db.Uuid
-  planCode           String    @map("plan_code")
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  planCode           String   @map("plan_code")
   status             String // active|past_due|canceled|expired (§11.4 상태 머신)
-  cancelAtPeriodEnd  Boolean   @default(false) @map("cancel_at_period_end")
+  cancelAtPeriodEnd  Boolean  @default(false) @map("cancel_at_period_end")
   // 연→월 전환은 만료 후 적용된다 (§11.6) — 다음 갱신 때 이 코드로 바뀐다
-  pendingPlanCode    String?   @map("pending_plan_code")
-  currentPeriodStart DateTime  @map("current_period_start") @db.Timestamptz()
-  currentPeriodEnd   DateTime  @map("current_period_end") @db.Timestamptz()
-  failCount          Int       @default(0) @map("fail_count") // 더닝 재시도 횟수
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  pendingPlanCode    String?  @map("pending_plan_code")
+  currentPeriodStart DateTime @map("current_period_start") @db.Timestamptz()
+  currentPeriodEnd   DateTime @map("current_period_end") @db.Timestamptz()
+  failCount          Int      @default(0) @map("fail_count") // 더닝 재시도 횟수
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
   user     User      @relation(fields: [userId], references: [id])
   plan     Plan      @relation(fields: [planCode], references: [code])
@@ -154,7 +154,9 @@ model BillingKey {
 
 model Payment {
   id             String    @id @default(uuid()) @db.Uuid
-  userId         String    @map("user_id") @db.Uuid
+  // 탈퇴 완전 삭제 시 null로 끊는다 — 결제 기록 자체는 전자상거래법상 5년 보관 대상이라
+  // 남기고, 개인 식별 연결만 제거한다 (§14 · 개인정보처리방침 3항).
+  userId         String?   @map("user_id") @db.Uuid
   subscriptionId String?   @map("subscription_id") @db.Uuid
   type           String // subscription|credit_pack
   orderId        String    @unique @map("order_id") // 우리가 발급 — 결제 멱등 키 (§11.3)
@@ -165,7 +167,7 @@ model Payment {
   paidAt         DateTime? @map("paid_at") @db.Timestamptz()
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz()
 
-  user         User          @relation(fields: [userId], references: [id])
+  user         User?         @relation(fields: [userId], references: [id])
   subscription Subscription? @relation(fields: [subscriptionId], references: [id])
 
   @@map("payments")
@@ -180,11 +182,15 @@ model CreditLedger {
   refType      String?   @map("ref_type") // job|payment|admin
   refId        String?   @map("ref_id") @db.Uuid
   expiresAt    DateTime? @map("expires_at") @db.Timestamptz()
+  // 유효기간이 지난 지급분을 소멸 처리한 시각. 원장 금액은 그대로 두고 처리 여부만 표시해
+  // 만료 잡이 같은 lot을 두 번 세지 않게 한다 (§11.3 크레딧 만료 · 계획서 §5.2 팩 6개월).
+  expiredAt    DateTime? @map("expired_at") @db.Timestamptz()
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz()
 
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, id(sort: Desc)])
+  @@index([expiresAt, expiredAt])
   @@map("credit_ledger")
 }
 
