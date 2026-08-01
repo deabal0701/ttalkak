@@ -139,6 +139,19 @@ export const useDeckStore = defineStore('deck', {
         doc.slides[slideIndex].notes = text;
       });
     },
+    /** AI 수정 결과를 블록에 반영 (서버가 제약 절삭까지 마친 값) */
+    applyEditedBlock(blockIndex, block) {
+      const slideIndex = this.activeIndex;
+      this.commit((doc) => {
+        doc.slides[slideIndex].blocks[blockIndex] = block;
+      });
+    },
+    /** 재생성된 슬라이드로 교체 */
+    replaceSlide(index, slide) {
+      this.commit((doc) => {
+        doc.slides[index] = slide;
+      });
+    },
     replaceImage(blockIndex, asset) {
       const slideIndex = this.activeIndex;
       this.commit((doc) => {

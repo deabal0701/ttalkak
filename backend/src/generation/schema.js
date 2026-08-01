@@ -99,15 +99,20 @@ function blockJsonSchema(type) {
   throw new Error(`알 수 없는 블록 타입: ${type}`);
 }
 
+/** 슬롯 목록 → 그 슬롯들이 쓰는 블록 타입의 스키마 배열 (anyOf 재료) */
+export function blockJsonSchemaForSlots(slots) {
+  return [...new Set(slots.map((s) => s.type))].map(blockJsonSchema);
+}
+
 /**
  * 템플릿 정의 → 덱 생성용 JSON Schema (설계서 §6.3 ②)
  * layout은 enum으로 제한되고, blocks는 anyOf(구현 레이아웃들의 블록 시퀀스)로 제약된다.
  */
 export function buildDeckOutputSchema(template) {
   const layoutIds = Object.keys(template.layouts);
-  const blockUnion = [
-    ...new Set(Object.values(template.layouts).flatMap((l) => l.slots.map((s) => s.type))),
-  ].map(blockJsonSchema);
+  const blockUnion = blockJsonSchemaForSlots(
+    Object.values(template.layouts).flatMap((l) => l.slots)
+  );
 
   return {
     type: 'object',

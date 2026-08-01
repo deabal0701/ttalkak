@@ -49,7 +49,8 @@ const BODY_ROTATION = [
   'image-full-caption',
 ];
 
-function fillSlot(slot, rule, ctx) {
+/** 슬롯 1개를 채운다 — 덱 생성과 슬라이드 재생성이 공유한다 */
+export function fillSlot(slot, rule, ctx) {
   const max = (s, n) => (n && s.length > n ? `${s.slice(0, n - 1)}…` : s);
   switch (slot.type) {
     case 'heading':

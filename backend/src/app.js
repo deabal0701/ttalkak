@@ -10,6 +10,7 @@ import { outlineRoutes } from './api/outlines.js';
 import { generationRoutes } from './api/generations.js';
 import { deckRoutes } from './api/decks.js';
 import { assetRoutes } from './api/assets.js';
+import { aiRoutes } from './api/ai.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
@@ -26,6 +27,8 @@ import { createGenerationService } from './services/generation.js';
 import { createOutlineGenerator } from './generation/outline.js';
 import { createComposer } from './generation/compose.js';
 import { createAssetMatcher } from './generation/match-assets.js';
+import { createBlockEditor } from './generation/edit.js';
+import { createSlideRegenerator } from './generation/regenerate.js';
 
 export async function buildApp(config, { prisma, mailer } = {}) {
   const app = Fastify({
@@ -77,6 +80,11 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   const progress = createProgressBus();
   app.decorate('progress', progress);
 
+  const matchAssets = createAssetMatcher({ prisma: app.prisma, logger: app.log });
+  app.decorate('matchAssets', matchAssets);
+  app.decorate('editBlock', createBlockEditor({ claude, logger: app.log }));
+  app.decorate('regenerateSlide', createSlideRegenerator({ claude, logger: app.log }));
+
   const generationService = createGenerationService({
     prisma: app.prisma,
     credits,
@@ -84,7 +92,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     composeDeck,
     progress,
     logger: app.log,
-    matchAssets: createAssetMatcher({ prisma: app.prisma, logger: app.log }),
+    matchAssets,
   });
   app.decorate('generationService', generationService);
   app.decorate(
@@ -134,6 +142,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.register(generationRoutes);
   app.register(deckRoutes);
   app.register(assetRoutes);
+  app.register(aiRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

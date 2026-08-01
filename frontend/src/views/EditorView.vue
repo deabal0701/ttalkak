@@ -6,20 +6,32 @@ import { toast } from 'vue-sonner';
 import { useDeckStore } from '@/stores/deck.js';
 import SlideEditor from '@/components/slide/SlideEditor.vue';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
+import AiActions from '@/components/editor/AiActions.vue';
+import AssetPicker from '@/components/editor/AssetPicker.vue';
 import Button from '@/components/ui/Button.vue';
 import Modal from '@/components/ui/Modal.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
+import CreditBadge from '@/components/ds/CreditBadge.vue';
+import { api, ApiError } from '@/api/client.js';
+import { useAuthStore } from '@/stores/auth.js';
 import { cn } from '@/lib/utils.js';
 
 const route = useRoute();
 const deck = useDeckStore();
+const auth = useAuthStore();
+
+const REGENERATE_COST = 4;
 
 const titleEditing = ref(false);
 const titleDraft = ref('');
 const addSlideOpen = ref(false);
+const templateModalOpen = ref(false);
+const creditModalOpen = ref(false);
 const notesOpen = ref(false);
 const dragIndex = ref(null);
 const narrow = ref(false);
+const regenerating = ref(false);
+const templates = ref([]);
 
 const SAVE_LABEL = {
   saved: '저장됨 ✓',
@@ -44,7 +56,46 @@ onMounted(async () => {
   window.addEventListener('beforeunload', onBeforeUnload);
   await deck.load(route.params.id);
   titleDraft.value = deck.title;
+  if (!auth.loaded) await auth.loadMe();
+  templates.value = (await api('/api/templates').catch(() => ({ templates: [] }))).templates;
 });
+
+/** 슬라이드 재생성 (✦4) — 결과를 문서에 반영하면 자동 저장이 이어받는다 */
+async function regenerateSlide() {
+  if (regenerating.value) return;
+  regenerating.value = true;
+  try {
+    const data = await api(`/api/decks/${deck.id}/slides/${deck.activeIndex}/regenerate`, {
+      method: 'POST',
+      body: {},
+    });
+    deck.replaceSlide(deck.activeIndex, data.slide);
+    if (auth.me) auth.me.credits = data.balance;
+    toast('슬라이드를 다시 만들었어요');
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'INSUFFICIENT_CREDITS') creditModalOpen.value = true;
+    else toast.error(err.message ?? '재생성에 실패했어요');
+  } finally {
+    regenerating.value = false;
+  }
+}
+
+/** 템플릿 전환 — 블록 불변, templateId만 교체 (설계서 §6.4) */
+async function changeTemplate(templateId) {
+  if (templateId === deck.templateId) {
+    templateModalOpen.value = false;
+    return;
+  }
+  await deck.flush();
+  try {
+    await api(`/api/decks/${deck.id}/change-template`, { method: 'POST', body: { templateId } });
+    await deck.load(deck.id);
+    templateModalOpen.value = false;
+    toast('템플릿을 바꿨어요');
+  } catch (err) {
+    toast.error(err.message ?? '템플릿 전환에 실패했어요');
+  }
+}
 
 onUnmounted(() => {
   window.removeEventListener('resize', checkWidth);
@@ -154,6 +205,7 @@ async function goExport() {
       <div class="flex shrink-0 items-center gap-2">
         <Button variant="secondary" size="sm" :disabled="!deck.canUndo" @click="deck.undo()">되돌리기</Button>
         <Button variant="secondary" size="sm" :disabled="!deck.canRedo" @click="deck.redo()">다시 실행</Button>
+        <Button variant="secondary" size="sm" @click="templateModalOpen = true">템플릿</Button>
         <Button size="sm" @click="goExport">내보내기</Button>
       </div>
     </header>
@@ -248,69 +300,97 @@ async function goExport() {
       </main>
 
       <!-- 우: 컨텍스트 패널 280px (§12.4) -->
-      <aside class="w-[280px] shrink-0 overflow-y-auto border-l border-border p-4">
+      <aside class="flex w-[280px] shrink-0 flex-col gap-6 overflow-y-auto border-l border-border p-4">
+        <!-- 이미지 블록 선택 -->
         <template v-if="selectedBlockData && ['image', 'icon'].includes(selectedBlockData.type)">
-          <h2 class="text-sm font-semibold text-foreground">이미지</h2>
-          <div class="mt-3 overflow-hidden rounded-md border border-border">
-            <img v-if="selectedBlockData.src" :src="selectedBlockData.src" :alt="selectedBlockData.alt" class="w-full" />
-            <div v-else class="flex h-24 items-center justify-center text-sm text-muted-foreground">없음</div>
-          </div>
-          <label class="mt-4 block text-sm font-medium text-foreground" for="alt">대체 텍스트</label>
-          <input
-            id="alt"
-            :value="selectedBlockData.alt"
-            class="mt-1 h-9 w-full rounded-md border border-input px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            @change="deck.setImageAlt(deck.selectedBlock, $event.target.value)"
-          />
-          <p class="mt-4 text-sm text-muted-foreground">
-            라이브러리 검색 교체는 S09에서 제공됩니다.
-          </p>
+          <section>
+            <h2 class="text-sm font-semibold text-foreground">이미지</h2>
+            <div class="mt-2 overflow-hidden rounded-md border border-border bg-muted p-2">
+              <img
+                v-if="selectedBlockData.src"
+                :src="selectedBlockData.src"
+                :alt="selectedBlockData.alt"
+                class="mx-auto max-h-24 object-contain"
+              />
+              <div v-else class="flex h-20 items-center justify-center text-sm text-muted-foreground">
+                아직 없음
+              </div>
+            </div>
+            <label class="mt-3 block text-sm font-medium text-foreground" for="alt">대체 텍스트</label>
+            <input
+              id="alt"
+              :value="selectedBlockData.alt"
+              class="mt-1 h-9 w-full rounded-md border border-input px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              @change="deck.setImageAlt(deck.selectedBlock, $event.target.value)"
+            />
+          </section>
+          <AssetPicker :block-index="deck.selectedBlock" :block="selectedBlockData" />
         </template>
 
+        <!-- 텍스트 블록 선택 -->
         <template v-else-if="selectedBlockData">
-          <h2 class="text-sm font-semibold text-foreground">텍스트 블록</h2>
-          <p class="mt-2 text-sm text-muted-foreground">
-            캔버스에서 직접 편집할 수 있어요. 불릿은 Enter로 추가, 빈 줄에서 Backspace로 삭제,
-            Tab/Shift+Tab으로 들여쓰기를 조절합니다.
+          <AiActions
+            :block-index="deck.selectedBlock"
+            :cost="1"
+            @insufficient="creditModalOpen = true"
+          />
+          <p class="text-xs text-muted-foreground">
+            캔버스에서 직접 편집할 수도 있어요. 불릿은 Enter로 추가, 빈 줄에서 Backspace로 삭제,
+            Tab·Shift+Tab으로 들여쓰기를 조절합니다.
           </p>
-          <p class="mt-4 text-sm text-muted-foreground">AI 수정은 S09에서 제공됩니다.</p>
         </template>
 
+        <!-- 미선택: 슬라이드 단위 -->
         <template v-else>
-          <h2 class="text-sm font-semibold text-foreground">슬라이드 {{ deck.activeIndex + 1 }}</h2>
-          <p class="mt-1 text-sm text-muted-foreground">레이아웃</p>
-          <div class="mt-2 grid grid-cols-2 gap-2">
-            <button
-              v-for="id in layoutIds"
-              :key="id"
-              type="button"
-              :class="
-                cn(
-                  'rounded-md border px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  deck.activeSlide?.layout === id
-                    ? 'border-primary bg-accent text-accent-foreground'
-                    : 'border-border text-muted-foreground hover:text-foreground'
-                )
-              "
-              :disabled="narrow"
-              @click="deck.changeLayout(id)"
-            >
-              {{ id }}
-            </button>
-          </div>
-          <div class="mt-6 flex flex-col gap-2">
-            <Button variant="secondary" size="sm" :disabled="narrow" @click="deck.duplicateSlide(deck.activeIndex)">
-              슬라이드 복제
-            </Button>
+          <section>
+            <h2 class="text-sm font-semibold text-foreground">슬라이드 {{ deck.activeIndex + 1 }}</h2>
+            <p class="mt-2 text-sm text-muted-foreground">레이아웃 변경</p>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <button
+                v-for="id in layoutIds"
+                :key="id"
+                type="button"
+                :class="
+                  cn(
+                    'rounded-md border px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    deck.activeSlide?.layout === id
+                      ? 'border-primary bg-accent text-accent-foreground'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  )
+                "
+                :disabled="narrow"
+                @click="deck.changeLayout(id)"
+              >
+                {{ id }}
+              </button>
+            </div>
+          </section>
+
+          <section>
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
-              :disabled="narrow || deck.slides.length <= 1"
-              @click="deck.deleteSlide(deck.activeIndex)"
+              class="w-full"
+              :loading="regenerating"
+              :disabled="narrow"
+              @click="regenerateSlide"
             >
-              슬라이드 삭제
+              ✦ 슬라이드 재생성 <CreditBadge :amount="REGENERATE_COST" tone="inherit" class="ml-1" />
             </Button>
-          </div>
+            <div class="mt-2 flex flex-col gap-2">
+              <Button variant="secondary" size="sm" :disabled="narrow" @click="deck.duplicateSlide(deck.activeIndex)">
+                슬라이드 복제
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                :disabled="narrow || deck.slides.length <= 1"
+                @click="deck.deleteSlide(deck.activeIndex)"
+              >
+                슬라이드 삭제
+              </Button>
+            </div>
+          </section>
         </template>
       </aside>
     </div>
@@ -333,6 +413,59 @@ async function goExport() {
           {{ id }}
         </button>
       </div>
+    </Modal>
+
+    <!-- 템플릿 전환 모달 (§8.5 lg) — 블록 데이터는 그대로 유지된다 -->
+    <Modal
+      :open="templateModalOpen"
+      title="템플릿 바꾸기"
+      size="lg"
+      @update:open="templateModalOpen = $event"
+    >
+      <p class="text-sm text-muted-foreground">
+        내용은 그대로 두고 디자인만 바뀝니다. 새 템플릿에 없는 레이아웃은 기본 레이아웃으로 대체돼요.
+      </p>
+      <div class="mt-4 grid grid-cols-3 gap-3">
+        <button
+          v-for="t in templates"
+          :key="t.id"
+          type="button"
+          :class="
+            cn(
+              'overflow-hidden rounded-lg border text-left outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              t.id === deck.templateId ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-ring'
+            )
+          "
+          @click="changeTemplate(t.id)"
+        >
+          <span class="block aspect-video" :style="{ background: t.colors.bg }">
+            <span class="mt-4 ml-3 block h-1 w-8 rounded-full" :style="{ background: t.colors.accent }" />
+            <span class="mt-2 ml-3 block text-xs font-bold" :style="{ color: t.colors.primary }">
+              {{ t.name }}
+            </span>
+          </span>
+          <span class="block px-2 py-1.5 text-xs text-foreground">{{ t.name }}</span>
+        </button>
+      </div>
+    </Modal>
+
+    <!-- 크레딧 부족 모달 (§8.5 sm) -->
+    <Modal
+      :open="creditModalOpen"
+      title="크레딧이 부족해요"
+      size="sm"
+      @update:open="creditModalOpen = $event"
+    >
+      <p class="text-base text-muted-foreground">
+        남은 크레딧 <CreditBadge :amount="auth.credits" />로는 이 작업을 실행할 수 없어요.
+        Pro로 업그레이드하면 매월 1,200크레딧이 지급됩니다.
+      </p>
+      <template #footer>
+        <Button variant="ghost" @click="creditModalOpen = false">닫기</Button>
+        <RouterLink to="/pricing">
+          <Button>요금제 보기</Button>
+        </RouterLink>
+      </template>
     </Modal>
   </div>
 </template>
