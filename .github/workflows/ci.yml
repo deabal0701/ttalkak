@@ -78,6 +78,77 @@ jobs:
       - run: npm run build
         working-directory: frontend
 
+  # 가입→생성→편집→내보내기→공유→결제가 하나의 여정으로 도는지 (SSOT S17b)
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ttalkak
+          POSTGRES_PASSWORD: ttalkak
+          POSTGRES_DB: ttalkak_e2e
+        options: >-
+          --health-cmd "pg_isready -U ttalkak"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://ttalkak:ttalkak@localhost:5432/ttalkak_e2e
+      NODE_ENV: development
+      QUEUE_MODE: inline
+      AI_MODE: mock
+      TOSS_MODE: mock
+      MAIL_MODE: console
+      SCHEDULER_ENABLED: 'false'
+      SESSION_SECRET: ci-session-secret-32-characters-min!!
+      BILLING_KEY_ENC_KEY: ci-billing-encryption-key-32chars!!
+      TOSS_SECRET_KEY: test_sk_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: backend
+      - run: npx prisma migrate deploy
+        working-directory: backend
+      - run: node prisma/seed.js
+        working-directory: backend
+      - run: node tools/build-asset-seed.js
+      - run: npm run assets:import
+        working-directory: backend
+
+      - name: 서버 기동
+        run: |
+          cd backend && node src/server.js > /tmp/backend.log 2>&1 &
+          cd frontend && npm run dev > /tmp/frontend.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3000/healthz >/dev/null 2>&1 && \
+            curl -fsS http://localhost:5173/ >/dev/null 2>&1 && break
+            sleep 2
+          done
+
+      - name: E2E 스모크
+        run: npm run e2e
+        working-directory: backend
+        env:
+          BACKEND_LOG: /tmp/backend.log
+
+      - name: primary 1개 원칙 점검
+        run: npm run check:primary
+        working-directory: backend
+
+      - name: 실패 시 서버 로그
+        if: failure()
+        run: tail -100 /tmp/backend.log /tmp/frontend.log
+
   deploy-config:
     runs-on: ubuntu-latest
     steps:

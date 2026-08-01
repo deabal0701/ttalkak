@@ -9,6 +9,9 @@
 | [docs/01.개발계획서.md](docs/01.개발계획서.md) | 시장 분석(Gamma·AiPPT·Genspark·Skywork), 기능 범위, 요금제·단위경제성, 8개월 일정, 위험 관리, KPI |
 | [docs/02.시스템설계서.md](docs/02.시스템설계서.md) | 단일 VM 아키텍처, 화면 설계, 덱 JSON 모델, 템플릿 시스템(엔진 1 + 정의 100), 로컬 자산 라이브러리, AI 생성 파이프라인, DB(ERD)·API 명세, 토스페이먼츠 결제 설계, 에디터·내보내기 설계 |
 | [docs/03.디자인시스템.md](docs/03.디자인시스템.md) | 앱 UI 디자인 시스템 — 토큰(Indigo/Slate·Radix Colors), 타이포(Pretendard), 컴포넌트 인벤토리(shadcn-vue), UX 패턴, 앱/템플릿 토큰 경계 규칙 |
+| [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) | **개발주가 직접 해야 하는 외부 연동 작업** 체크리스트 (키 발급·심사·인프라·법무) |
+| [docs/RELEASE.md](docs/RELEASE.md) | **릴리스 체크리스트** — 출시 전 훑을 항목과 현재 상태 |
+| [deploy/RUNBOOK.md](deploy/RUNBOOK.md) | 배포·롤백·백업/복구·장애 대응 절차 |
 
 ## 확정된 전제
 
@@ -42,7 +45,21 @@ npm run dev
 docker compose -f deploy/docker-compose.dev.yml up -d
 ```
 
-검증: `npm run lint` / `npm test` (backend·frontend 각각), 외부 키 없이 mock 모드로 전 기능 개발·테스트 가능 (`backend/.env.example`의 운영 모드 참조).
+### 검증
+
+외부 키 없이 mock 모드로 전 기능이 개발·테스트된다 (`backend/.env.example`의 운영 모드 참조).
+
+```bash
+cd backend  && npm run lint && npm test      # 224건 (골든 50조합 포함)
+cd frontend && npm run lint && npm test && npm run build
+node tools/validate-deploy.js                # 배포 설정 51항목
+
+# 서버 기동 후 — 전 여정 스모크와 UI 원칙 점검
+cd backend && BACKEND_LOG=<백엔드 로그 경로> npm run e2e
+cd backend && npm run check:primary
+```
+
+`main` push 시 GitHub Actions가 위 전부를 자동 실행한다(`.github/workflows/ci.yml`).
 
 ## 배포
 
