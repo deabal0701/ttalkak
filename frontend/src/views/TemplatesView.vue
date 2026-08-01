@@ -1,6 +1,6 @@
 <script setup>
 // 템플릿 갤러리 (디자인시스템 §12.6) — 카테고리 칩 + 카드 그리드 + 미리보기 모달(lg)
-// 카드 썸네일: S10 빌드 타임 미리보기 이미지 전까지 토큰 색 플레이스홀더, 모달 슬라이드 렌더는 S05 연결
+// 카드·모달은 슬라이드 렌더러(S05) 프리뷰 — S10에서 빌드 타임 이미지로 최적화 예정
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import MarketingShell from '@/components/shell/MarketingShell.vue';
@@ -8,12 +8,15 @@ import Modal from '@/components/ui/Modal.vue';
 import Button from '@/components/ui/Button.vue';
 import Badge from '@/components/ui/Badge.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
+import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
+import { sampleSlide, PREVIEW_LAYOUTS } from '@/components/slide/fixtures.js';
 import { api } from '@/api/client.js';
 import { cn } from '@/lib/utils.js';
 
 const router = useRouter();
 const loading = ref(true);
 const templates = ref([]);
+const details = ref({}); // id → 전체 정의 (렌더러 프리뷰용)
 const categories = ref([]);
 const activeCategory = ref('전체');
 const preview = ref(null); // 선택된 템플릿 (모달)
@@ -29,6 +32,13 @@ onMounted(async () => {
     const data = await api('/api/templates');
     templates.value = data.templates;
     categories.value = ['전체', ...data.categories];
+    // 전체 정의 병렬 로드 (Cache-Control로 재방문 시 캐시)
+    const loaded = await Promise.all(
+      data.templates.map((t) => api(`/api/templates/${t.id}`).catch(() => null))
+    );
+    details.value = Object.fromEntries(
+      loaded.filter(Boolean).map((d) => [d.id, d])
+    );
   } finally {
     loading.value = false;
   }
@@ -80,16 +90,14 @@ function startWith(template) {
           @click="preview = t"
         >
           <div
-            class="relative flex aspect-video flex-col justify-between overflow-hidden rounded-lg border border-border p-4 shadow-sm transition-shadow duration-120 group-hover:shadow-md"
-            :style="{ background: t.colors.bg }"
+            class="relative overflow-hidden rounded-lg border border-border shadow-sm transition-shadow duration-120 group-hover:shadow-md"
           >
-            <div class="h-1 w-8 rounded-full" :style="{ background: t.colors.accent }" />
-            <div>
-              <p class="text-sm font-bold" :style="{ color: t.colors.primary }">{{ t.name }}</p>
-              <p class="mt-1 text-[10px]" :style="{ color: t.colors.muted }">
-                {{ t.layoutIds.length }}개 레이아웃
-              </p>
-            </div>
+            <SlideThumbnail
+              v-if="details[t.id]"
+              :template="details[t.id]"
+              :slide="sampleSlide('title-cover')"
+            />
+            <div v-else class="aspect-video" :style="{ background: t.colors.bg }" />
             <div
               class="absolute inset-0 flex items-center justify-center bg-[rgb(28_32_36/0.4)] opacity-0 transition-opacity duration-120 group-hover:opacity-100"
             >
@@ -112,27 +120,24 @@ function startWith(template) {
       @update:open="(v) => !v && (preview = null)"
     >
       <template v-if="preview">
-        <div
-          class="flex aspect-video flex-col justify-center gap-3 rounded-lg border border-border p-10"
-          :style="{ background: preview.colors.bg }"
-        >
-          <div class="h-1.5 w-14 rounded-full" :style="{ background: preview.colors.accent }" />
-          <p class="text-2xl font-bold" :style="{ color: preview.colors.primary }">
-            {{ preview.name }}
-          </p>
-          <p class="text-sm" :style="{ color: preview.colors.muted }">
-            표지·개조식·비교·타임라인 등 {{ preview.layoutIds.length }}개 레이아웃 구성
-          </p>
+        <!-- 대표 슬라이드 3장 (§12.6) — 슬라이드 렌더러 프리뷰 -->
+        <div v-if="details[preview.id]" class="flex flex-col gap-3">
+          <div class="overflow-hidden rounded-lg border border-border shadow-sm">
+            <SlideThumbnail :template="details[preview.id]" :slide="sampleSlide(PREVIEW_LAYOUTS[0])" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div
+              v-for="layoutId in PREVIEW_LAYOUTS.slice(1)"
+              :key="layoutId"
+              class="overflow-hidden rounded-md border border-border"
+            >
+              <SlideThumbnail :template="details[preview.id]" :slide="sampleSlide(layoutId)" />
+            </div>
+          </div>
         </div>
         <div class="mt-4 flex items-center gap-2">
           <Badge>{{ preview.category }}</Badge>
-          <span
-            v-for="(color, key) in preview.colors"
-            :key="key"
-            class="size-5 rounded-full border border-border"
-            :style="{ background: color }"
-            :title="key"
-          />
+          <span class="text-sm text-muted-foreground">{{ preview.layoutIds.length }}개 레이아웃 구성</span>
         </div>
       </template>
       <template #footer>

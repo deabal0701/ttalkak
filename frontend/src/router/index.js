@@ -23,6 +23,10 @@ export const router = createRouter({
     },
     { path: '/terms', name: 'terms', component: () => import('@/views/LegalView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('@/views/LegalView.vue') },
+    // 렌더 랩 — 개발 전용, 프로덕션 빌드에서 데드 코드로 제거됨
+    ...(import.meta.env.DEV
+      ? [{ path: '/dev/lab', name: 'dev-lab', component: () => import('@/views/DevLabView.vue') }]
+      : []),
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior(to) {

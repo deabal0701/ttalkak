@@ -1,0 +1,194 @@
+// 표준 14 레이아웃 샘플 슬라이드 — 렌더 랩·갤러리 프리뷰·위저드 Step3 프리뷰 공용.
+// 내용은 제약(templates/README.md) 안의 대표적인 한국 비즈니스 문구.
+
+export const SAMPLE_SLIDES = {
+  'title-cover': {
+    layout: 'title-cover',
+    blocks: [
+      { type: 'heading', text: '2027 신제품 출시 전략' },
+      { type: 'subheading', text: '전략기획팀 · 2027. 01' },
+    ],
+  },
+  agenda: {
+    layout: 'agenda',
+    blocks: [
+      { type: 'heading', text: '목차' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '시장 환경 분석', level: 0 },
+          { text: '핵심 전략 방향', level: 0 },
+          { text: '실행 로드맵', level: 0 },
+          { text: '기대 효과와 지표', level: 0 },
+        ],
+      },
+    ],
+  },
+  'section-divider': {
+    layout: 'section-divider',
+    blocks: [
+      { type: 'divider-title', text: '1. 시장 환경 분석' },
+      { type: 'subheading', text: 'Market Overview' },
+    ],
+  },
+  'bullets-full': {
+    layout: 'bullets-full',
+    blocks: [
+      { type: 'heading', text: '핵심 전략 방향' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '프리미엄 라인 중심으로 브랜드 포지셔닝 재정립', level: 0 },
+          { text: '온라인 직판 채널 비중 40%까지 확대', level: 0 },
+          { text: '출시 첫 분기 마케팅 집중 투자', level: 0 },
+          { text: '세부 실행안은 부록 참조', level: 1 },
+        ],
+      },
+    ],
+  },
+  'bullets-image-right': {
+    layout: 'bullets-image-right',
+    blocks: [
+      { type: 'heading', text: '시장 환경 분석' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '국내 시장 규모 연 12% 성장', level: 0 },
+          { text: '경쟁사 3사 점유율 합계 61%', level: 0 },
+          { text: '온라인 채널 비중 급증', level: 1 },
+        ],
+      },
+      { type: 'image', alt: '시장 성장 그래프', tags: ['growth', 'chart'] },
+    ],
+  },
+  'bullets-image-left': {
+    layout: 'bullets-image-left',
+    blocks: [
+      { type: 'heading', text: '고객 반응 조사' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '체험단 만족도 4.6 / 5.0', level: 0 },
+          { text: '재구매 의향 78%', level: 0 },
+          { text: '개선 요청 1위: 배송 속도', level: 0 },
+        ],
+      },
+      { type: 'image', alt: '고객 조사 현장', tags: ['survey', 'people'] },
+    ],
+  },
+  'two-column-bullets': {
+    layout: 'two-column-bullets',
+    blocks: [
+      { type: 'heading', text: '기회 요인과 위험 요인' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '신규 수요층(2030) 유입', level: 0 },
+          { text: '규제 완화로 진입장벽 하락', level: 0 },
+          { text: '환율 안정화', level: 0 },
+        ],
+      },
+      {
+        type: 'bullets',
+        items: [
+          { text: '원자재 가격 변동성', level: 0 },
+          { text: '경쟁사 가격 인하 가능성', level: 0 },
+          { text: '물류비 상승 추세', level: 0 },
+        ],
+      },
+    ],
+  },
+  'image-full-caption': {
+    layout: 'image-full-caption',
+    blocks: [
+      { type: 'image', alt: '신제품 대표 이미지', tags: ['product', 'hero'] },
+      { type: 'paragraph', text: '2027년 상반기 출시 예정 신제품 라인업' },
+    ],
+  },
+  quote: {
+    layout: 'quote',
+    blocks: [
+      {
+        type: 'quote',
+        text: '고객이 원하는 것은 더 많은 기능이 아니라, 더 확실한 경험이다.',
+        cite: '고객 인터뷰 중',
+      },
+    ],
+  },
+  'big-number': {
+    layout: 'big-number',
+    blocks: [
+      { type: 'heading', text: '첫 분기 목표 매출' },
+      { type: 'heading', text: '127억 원' },
+      { type: 'paragraph', text: '전년 동기 대비 34% 성장 목표' },
+    ],
+  },
+  timeline: {
+    layout: 'timeline',
+    blocks: [
+      { type: 'heading', text: '실행 로드맵' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '1분기 — 제품 최종 검증', level: 0 },
+          { text: '2분기 — 파일럿 출시', level: 0 },
+          { text: '3분기 — 전국 확대', level: 0 },
+          { text: '4분기 — 라인업 확장', level: 0 },
+        ],
+      },
+    ],
+  },
+  comparison: {
+    layout: 'comparison',
+    blocks: [
+      { type: 'heading', text: '자사 vs 경쟁사' },
+      { type: 'subheading', text: '자사' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '직판 채널 보유', level: 0 },
+          { text: '국내 생산 품질 관리', level: 0 },
+        ],
+      },
+      { type: 'subheading', text: '경쟁사 A' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '가격 경쟁력 우위', level: 0 },
+          { text: '해외 OEM 의존', level: 0 },
+        ],
+      },
+    ],
+  },
+  'team-grid': {
+    layout: 'team-grid',
+    blocks: [
+      { type: 'heading', text: '추진 조직' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '김OO — 총괄 PM', level: 0 },
+          { text: '이OO — 제품 개발', level: 0 },
+          { text: '박OO — 마케팅', level: 0 },
+          { text: '최OO — 영업', level: 0 },
+          { text: '정OO — CS 운영', level: 0 },
+          { text: '한OO — 데이터 분석', level: 0 },
+        ],
+      },
+    ],
+  },
+  closing: {
+    layout: 'closing',
+    blocks: [
+      { type: 'heading', text: '감사합니다' },
+      { type: 'subheading', text: '문의: strategy@company.co.kr' },
+    ],
+  },
+};
+
+/** 갤러리·위저드 프리뷰용 대표 슬라이드 3종 */
+export const PREVIEW_LAYOUTS = ['title-cover', 'bullets-image-right', 'big-number'];
+
+export function sampleSlide(layoutId) {
+  return SAMPLE_SLIDES[layoutId] ?? SAMPLE_SLIDES['title-cover'];
+}
