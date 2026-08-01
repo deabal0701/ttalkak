@@ -2,6 +2,7 @@
 // 블록 렌더러 (설계서 §5 블록 8타입) — 템플릿 토큰(--t-*)만 사용, 앱 토큰 금지 (§2.2).
 // 좌표는 비율 × 논리 픽셀. 텍스트 크기 = BASE_FONT × box.fontScale.
 import { computed } from 'vue';
+import EditableText from './EditableText.vue';
 
 const BASE_FONT = 24; // 1280px 기준 본문 1.0 스케일
 
@@ -12,7 +13,10 @@ const props = defineProps({
   logicalW: { type: Number, required: true },
   logicalH: { type: Number, required: true },
   interactive: { type: Boolean, default: false },
+  editable: { type: Boolean, default: false }, // 에디터에서만 true (S08)
 });
+
+const emit = defineEmits(['edit-text', 'edit-bullet', 'bullet-enter', 'bullet-remove', 'bullet-indent']);
 
 const fontSize = computed(() => BASE_FONT * (props.box.fontScale ?? 1));
 
@@ -67,7 +71,13 @@ const gridCols = computed(() => {
         overflowWrap: 'anywhere',
       }"
     >
-      {{ block?.text ?? '' }}
+      <EditableText
+        v-if="editable"
+        :model-value="block?.text ?? ''"
+        :multiline="slotType === 'paragraph'"
+        @update:model-value="emit('edit-text', $event)"
+      />
+      <template v-else>{{ block?.text ?? '' }}</template>
     </div>
 
     <!-- 불릿 (list | timeline | grid variant — templates/README.md) -->
@@ -100,7 +110,16 @@ const gridCols = computed(() => {
             }"
             aria-hidden="true"
           />
-          <span>{{ item.text }}</span>
+          <EditableText
+            v-if="editable"
+            :model-value="item.text"
+            style="flex: 1"
+            @update:model-value="emit('edit-bullet', { index: i, text: $event })"
+            @enter="emit('bullet-enter', i)"
+            @backspace-empty="emit('bullet-remove', i)"
+            @tab="emit('bullet-indent', { index: i, delta: $event.shift ? -1 : 1 })"
+          />
+          <span v-else>{{ item.text }}</span>
         </li>
       </ul>
 

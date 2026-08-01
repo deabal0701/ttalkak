@@ -18,7 +18,7 @@ export const router = createRouter({
     {
       path: '/deck/:id',
       name: 'deck',
-      component: () => import('@/views/DeckView.vue'),
+      component: () => import('@/views/EditorView.vue'),
       meta: { requiresAuth: true },
     },
     {
