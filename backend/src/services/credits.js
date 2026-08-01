@@ -10,6 +10,7 @@ const VALID_REASONS = new Set([
   'generation',
   'generation_refund',
   'expire',
+  'refund', // 결제 환불에 따른 지급 크레딧 회수 (§11.6)
   'admin',
 ]);
 

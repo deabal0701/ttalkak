@@ -31,6 +31,8 @@ export async function generationRoutes(app) {
 
   app.post('/api/generations', { preHandler: app.requireAuth }, async (req, reply) => {
     await app.rateLimiters.generation(req.user.id);
+    // 무료 저장 한도·past_due 신규 생성 차단 (계획서 §5.2 · 설계서 §11.4)
+    await app.planService.assertCanCreateDeck(req.user.id);
     const body = parseBody(generateSchema, req.body);
     const result = await generationService.enqueueDeckGeneration({
       user: req.user,

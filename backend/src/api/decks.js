@@ -164,6 +164,7 @@ export async function deckRoutes(app) {
 
   app.post('/api/decks/:id/duplicate', { preHandler: app.requireAuth }, async (req) => {
     const deck = await loadOwnedDeck(app, req);
+    await app.planService.assertCanCreateDeck(req.user.id); // 복제도 저장 한도에 포함된다
     const copy = await prisma.deck.create({
       data: {
         userId: req.user.id,

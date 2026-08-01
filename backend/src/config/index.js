@@ -25,6 +25,7 @@ const envSchema = z
     ANTHROPIC_API_KEY: z.string().default(''),
     TOSS_SECRET_KEY: z.string().default(''),
     TOSS_CLIENT_KEY: z.string().default(''),
+    TOSS_WEBHOOK_SECRET: z.string().default(''), // 미설정 시 서명 검증 생략 (개발 전용)
     SESSION_SECRET: z.string().default(''),
     BILLING_KEY_ENC_KEY: z.string().default(''),
 
@@ -52,6 +53,23 @@ const envSchema = z
           path: ['QUEUE_MODE'],
           message: 'production에서는 QUEUE_MODE=redis가 필요합니다 (inline은 개발·테스트 전용)',
         });
+      }
+      // 결제를 켠 채로 운영하려면 빌링키 암호화 키와 웹훅 시크릿이 반드시 있어야 한다 (§11.7)
+      if (env.TOSS_MODE === 'live') {
+        if (env.BILLING_KEY_ENC_KEY.length < 32) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['BILLING_KEY_ENC_KEY'],
+            message: 'TOSS_MODE=live에서는 32자 이상의 BILLING_KEY_ENC_KEY가 필요합니다',
+          });
+        }
+        if (!env.TOSS_WEBHOOK_SECRET) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['TOSS_WEBHOOK_SECRET'],
+            message: 'TOSS_MODE=live에서는 TOSS_WEBHOOK_SECRET이 필요합니다 (웹훅 위조 방지)',
+          });
+        }
       }
     }
   })

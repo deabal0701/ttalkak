@@ -82,4 +82,28 @@ export async function authRoutes(app) {
   app.get('/api/me', { preHandler: app.requireAuth }, async (req) => {
     return { data: await userService.getMe(req.user) };
   });
+
+  /** 크레딧 원장 내역 (설계서 §10.1) — 설정 화면의 사용 내역 테이블이 소비한다 */
+  app.get('/api/me/credits', { preHandler: app.requireAuth }, async (req) => {
+    const take = Math.min(Number(req.query.limit) || 50, 100);
+    const cursor = req.query.cursor ? BigInt(req.query.cursor) : undefined;
+    const entries = await app.credits.listLedger(req.user.id, { take: take + 1, cursor });
+
+    const hasMore = entries.length > take;
+    const page = hasMore ? entries.slice(0, take) : entries;
+    return {
+      data: {
+        balance: await app.credits.getBalance(req.user.id),
+        entries: page.map((e) => ({
+          id: String(e.id), // BigInt는 JSON으로 직렬화되지 않는다
+          delta: e.delta,
+          balanceAfter: e.balanceAfter,
+          reason: e.reason,
+          expiresAt: e.expiresAt,
+          createdAt: e.createdAt,
+        })),
+        nextCursor: hasMore ? String(page[page.length - 1].id) : null,
+      },
+    };
+  });
 }

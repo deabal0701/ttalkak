@@ -123,6 +123,8 @@ model Subscription {
   planCode           String    @map("plan_code")
   status             String // active|past_due|canceled|expired (§11.4 상태 머신)
   cancelAtPeriodEnd  Boolean   @default(false) @map("cancel_at_period_end")
+  // 연→월 전환은 만료 후 적용된다 (§11.6) — 다음 갱신 때 이 코드로 바뀐다
+  pendingPlanCode    String?   @map("pending_plan_code")
   currentPeriodStart DateTime  @map("current_period_start") @db.Timestamptz()
   currentPeriodEnd   DateTime  @map("current_period_end") @db.Timestamptz()
   failCount          Int       @default(0) @map("fail_count") // 더닝 재시도 횟수

@@ -14,6 +14,8 @@ import { aiRoutes } from './api/ai.js';
 import { exportRoutes } from './api/exports.js';
 import { shareRoutes } from './api/share.js';
 import { documentRoutes } from './api/documents.js';
+import { billingRoutes } from './api/billing.js';
+import { webhookRoutes } from './api/webhooks.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
@@ -36,6 +38,9 @@ import { createWebRenderer } from './generation/render-web.js';
 import { createExportService } from './services/export.js';
 import { createShareService } from './services/share.js';
 import { createDocumentService } from './services/documents.js';
+import { createPlanService } from './services/plans.js';
+import { createBillingService } from './services/billing.js';
+import { createTossClient } from './lib/toss.js';
 import { createSourceSummarizer } from './generation/summarize.js';
 
 export async function buildApp(config, { prisma, mailer } = {}) {
@@ -86,7 +91,17 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     })
   );
   app.decorate('oauthService', createOauthService(config));
-  app.decorate('userService', createUserService({ prisma: app.prisma, credits }));
+  const plans = createPlanService({ prisma: app.prisma });
+  app.decorate('planService', plans);
+  app.decorate('userService', createUserService({ prisma: app.prisma, credits, plans }));
+
+  // ---- 결제 (§11) ----
+  const toss = createTossClient(config, app.log);
+  app.decorate('toss', toss);
+  app.decorate(
+    'billingService',
+    createBillingService({ prisma: app.prisma, credits, toss, config, logger: app.log })
+  );
 
   // ---- 생성 파이프라인 ----
   const claude = createClaudeService(config, app.log);
@@ -197,6 +212,8 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.register(exportRoutes);
   app.register(shareRoutes);
   app.register(documentRoutes);
+  app.register(billingRoutes);
+  app.register(webhookRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {
