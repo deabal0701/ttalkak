@@ -11,6 +11,7 @@ import { generationRoutes } from './api/generations.js';
 import { deckRoutes } from './api/decks.js';
 import { assetRoutes } from './api/assets.js';
 import { aiRoutes } from './api/ai.js';
+import { exportRoutes } from './api/exports.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
@@ -29,6 +30,8 @@ import { createComposer } from './generation/compose.js';
 import { createAssetMatcher } from './generation/match-assets.js';
 import { createBlockEditor } from './generation/edit.js';
 import { createSlideRegenerator } from './generation/regenerate.js';
+import { createWebRenderer } from './generation/render-web.js';
+import { createExportService } from './services/export.js';
 
 export async function buildApp(config, { prisma, mailer } = {}) {
   const app = Fastify({
@@ -105,7 +108,32 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     })
   );
 
+  // ---- 내보내기 (§13) ----
+  const webRenderer = createWebRenderer({ config, logger: app.log });
+  app.decorate('webRenderer', webRenderer);
+  const exportService = createExportService({
+    prisma: app.prisma,
+    kv: app.kv,
+    config,
+    webRenderer,
+    templates: app.templates,
+    logger: app.log,
+  });
+  app.decorate('exportService', exportService);
+  app.decorate(
+    'exportQueue',
+    createQueue({
+      name: 'export',
+      handler: exportService.runExportJob,
+      concurrency: 2, // PDF 렌더는 메모리를 쓰므로 낮게 (§13.2)
+      config,
+      logger: app.log,
+    })
+  );
+
   app.addHook('onClose', async () => {
+    await app.exportQueue.close();
+    await webRenderer.close();
     await app.generationQueue.close();
     await app.kv.close();
     await closeRateLimitRedis();
@@ -143,6 +171,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.register(deckRoutes);
   app.register(assetRoutes);
   app.register(aiRoutes);
+  app.register(exportRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

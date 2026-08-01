@@ -75,8 +75,27 @@ export async function deckRoutes(app) {
     };
   });
 
-  app.get('/api/decks/:id', { preHandler: app.requireAuth }, async (req) => {
-    const deck = await loadOwnedDeck(app, req);
+  /**
+   * 덱 상세. 세션 인증이 기본이지만, 워커의 인쇄 페이지 렌더를 위해
+   * 1회용 렌더 토큰(`?renderToken=`)으로도 읽을 수 있다 (§13.2 — 워커에는 사용자 세션이 없다).
+   */
+  app.get('/api/decks/:id', async (req) => {
+    // 잘못된 형식은 Prisma에 넘기지 않는다(그대로 두면 500이 난다)
+    if (!UUID_RE.test(req.params.id ?? '')) {
+      throw new AppError(ErrorCodes.DECK_NOT_FOUND, '문서를 찾을 수 없습니다', 404);
+    }
+    const renderEntry = await app.exportService.verifyRenderToken(
+      req.query.renderToken,
+      req.params.id
+    );
+    if (!renderEntry) await app.requireAuth(req);
+
+    const deck = await app.prisma.deck.findUnique({ where: { id: req.params.id } });
+    if (!deck || deck.deletedAt) {
+      throw new AppError(ErrorCodes.DECK_NOT_FOUND, '문서를 찾을 수 없습니다', 404);
+    }
+    if (!renderEntry) assertOwner(deck.userId, req.user);
+
     return {
       data: {
         id: deck.id,

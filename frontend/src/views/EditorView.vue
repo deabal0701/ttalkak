@@ -8,6 +8,7 @@ import SlideEditor from '@/components/slide/SlideEditor.vue';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
 import AiActions from '@/components/editor/AiActions.vue';
 import AssetPicker from '@/components/editor/AssetPicker.vue';
+import ExportModal from '@/components/editor/ExportModal.vue';
 import Button from '@/components/ui/Button.vue';
 import Modal from '@/components/ui/Modal.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
@@ -27,6 +28,7 @@ const titleDraft = ref('');
 const addSlideOpen = ref(false);
 const templateModalOpen = ref(false);
 const creditModalOpen = ref(false);
+const exportModalOpen = ref(false);
 const notesOpen = ref(false);
 const dragIndex = ref(null);
 const narrow = ref(false);
@@ -161,8 +163,8 @@ function addSlide(layoutId) {
 }
 
 async function goExport() {
-  await deck.flush();
-  toast('내보내기는 곧 제공됩니다 (S10)');
+  await deck.flush(); // 저장 후 내보내야 최신 내용이 파일에 담긴다
+  exportModalOpen.value = true;
 }
 </script>
 
@@ -448,6 +450,14 @@ async function goExport() {
         </button>
       </div>
     </Modal>
+
+    <!-- 내보내기 모달 (§8.5 md) -->
+    <ExportModal
+      v-if="deck.id"
+      :open="exportModalOpen"
+      :deck-id="deck.id"
+      @update:open="exportModalOpen = $event"
+    />
 
     <!-- 크레딧 부족 모달 (§8.5 sm) -->
     <Modal

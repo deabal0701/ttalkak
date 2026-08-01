@@ -50,6 +50,20 @@
 - [ ] PostHog 프로젝트 → `POSTHOG_KEY`
 - [ ] 텔레그램 봇 생성 → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 
+## 8. 내보내기 호환성 확인 (S10 — 자동 검증 완료, 실제 열람은 개발주 몫)
+
+PPTX는 파일 구조·텍스트·이미지 삽입까지 자동 검증되지만, **실제 PowerPoint/한쇼에서 여는 것은 사람이 확인해야 합니다**(설계서 §13.1 릴리스 체크리스트). 릴리스 전 1회, 이후 템플릿 추가 시 확인하세요.
+
+- [ ] 생성한 PPTX를 **Microsoft PowerPoint**에서 열어 레이아웃 깨짐·글꼴 대체 확인
+- [ ] **한글 한쇼**에서 동일 확인 (국내 사용자 비중 고려)
+- [ ] Pretendard 미설치 PC에서 폴백 글꼴(맑은 고딕)로 열었을 때 가독성 확인
+- [ ] Google Slides 업로드 시 깨짐 정도 확인 (수요 검증용 — 설계서 오픈 이슈 #10)
+
+```bash
+# 로컬에서 샘플 PPTX 만들기: 서버 기동 후
+# POST /api/exports {deckId, format:"pptx"} → GET /api/exports/:id/download
+```
+
 ## 6. 인프라 (S16 예정)
 
 - [ ] VM 계약 (4vCPU/8GB, 서울 리전 — 설계서 §15.1, 오픈 이슈 #2)

@@ -21,6 +21,8 @@ export const router = createRouter({
       component: () => import('@/views/EditorView.vue'),
       meta: { requiresAuth: true },
     },
+    // 인쇄 전용 (워커 렌더) — 세션 대신 렌더 토큰으로 인증하므로 가드를 걸지 않는다
+    { path: '/deck/:id/print', name: 'print', component: () => import('@/views/PrintView.vue') },
     {
       path: '/dashboard',
       name: 'dashboard',

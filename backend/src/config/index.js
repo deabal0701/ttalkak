@@ -13,6 +13,8 @@ const envSchema = z
     APP_BASE_URL: z.string().default('http://localhost:5173'),
     // 런타임 데이터 루트 (자산 라이브러리·업로드·내보내기·썸네일) — 운영은 /data
     DATA_DIR: z.string().default(''),
+    // 워커가 PDF·썸네일을 렌더할 때 여는 프론트 주소 (운영은 자기 자신 = Nginx)
+    RENDER_BASE_URL: z.string().default(''),
 
     AI_MODE: z.enum(['mock', 'live']).default('mock'),
     TOSS_MODE: z.enum(['mock', 'live']).default('mock'),
@@ -59,6 +61,7 @@ const envSchema = z
     SESSION_SECRET: env.SESSION_SECRET || 'dev-session-secret-32chars-minimum!!',
     // 미지정 시 저장소 루트의 data/ (로컬 개발) — 운영은 .env에서 /data 지정
     DATA_DIR: env.DATA_DIR || defaultDataDir(),
+    RENDER_BASE_URL: env.RENDER_BASE_URL || env.APP_BASE_URL || 'http://localhost:5173',
   }));
 
 function defaultDataDir() {
