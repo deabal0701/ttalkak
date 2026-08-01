@@ -94,12 +94,35 @@ PPTX는 파일 구조·텍스트·이미지 삽입까지 자동 검증되지만,
 # POST /api/exports {deckId, format:"pptx"} → GET /api/exports/:id/download
 ```
 
-## 6. 인프라 (S16 예정)
+## 6. 인프라·배포 (S16 — 구성 완성, 실기동 검증은 개발주 몫)
 
+배포 파일이 전부 준비되어 있습니다: `deploy/docker-compose.yml`(nginx/app/postgres/redis), `backend/Dockerfile`, `frontend/Dockerfile`, `deploy/nginx.conf`, `deploy/entrypoint.sh`(마이그레이션 선행), `deploy/backup.sh`, `.github/workflows/{ci,deploy}.yml`. 절차는 **[deploy/RUNBOOK.md](../deploy/RUNBOOK.md)** 가 기준입니다.
+
+> ⚠ **실제 `docker compose up`은 아직 한 번도 수행되지 않았습니다.** 개발 환경에 Docker가 없어 정적 검증(`node tools/validate-deploy.js` 51항목 + YAML 파싱)까지만 했습니다. 아래 스모크를 **한 번은 반드시** 돌려 보세요.
+
+**첫 실기동 스모크** (Docker가 있는 아무 환경에서나)
+```bash
+cp deploy/.env.deploy.example deploy/.env && chmod 600 deploy/.env
+# SESSION_SECRET / BILLING_KEY_ENC_KEY / POSTGRES_PASSWORD / APP_BASE_URL 채우고 SEED_ON_BOOT=true
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+curl -s localhost/healthz | jq          # status: ok
+```
+- [ ] 이미지 빌드 성공 — 특히 `npx playwright install --with-deps chromium`이 node:22-slim에서 통과하는지
+- [ ] 4개 컨테이너가 healthy, `/healthz`가 `db: ok` · `redis: ok`
+- [ ] 가입(매직링크는 `docker compose logs app`에 출력) → mock 생성 → **PDF 내보내기에서 한글이 깨지지 않는지**(fonts-noto-cjk 확인)
+- [ ] 다운로드가 동작하는지 — 운영은 X-Accel-Redirect 경로를 타므로 개발 모드에서 드러나지 않던 문제가 여기서 나옵니다
+- [ ] 문제가 있으면 `deploy/` 파일을 고치고 `node tools/validate-deploy.js`로 재검사
+
+**인프라 준비**
 - [ ] VM 계약 (4vCPU/8GB, 서울 리전 — 설계서 §15.1, 오픈 이슈 #2)
-- [ ] 도메인 구입·Cloudflare DNS·TLS(certbot)
-- [ ] GitHub Secrets 등록 (배포 SSH 키 등)
-- [ ] 백업 오브젝트 스토리지 (R2/S3)
+- [ ] 도메인 구입·Cloudflare DNS
+- [ ] TLS: certbot 발급 후 `deploy/nginx.conf`의 443 블록 주석 해제 (RUNBOOK §1)
+- [ ] 백업 오브젝트 스토리지(R2/S3) + `rclone config` + `deploy/backup.sh` 크론 등록 (RUNBOOK §4)
+- [ ] **복구 리허설 1회** — 실제로 해보지 않은 백업은 백업이 아닙니다 (RUNBOOK §4, 분기 1회)
+
+**GitHub Secrets** (자동 배포에 필요)
+- [ ] `DEPLOY_HOST` `DEPLOY_USER` `DEPLOY_SSH_KEY` `DEPLOY_PATH` `HEALTHCHECK_URL`
+- [ ] (선택) `TELEGRAM_BOT_TOKEN` `TELEGRAM_CHAT_ID` — 배포 결과 알림
 
 ## 7. 자산 라이브러리 (S07 — 시드 완료, 사진은 개발주 몫)
 

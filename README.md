@@ -44,6 +44,20 @@ docker compose -f deploy/docker-compose.dev.yml up -d
 
 검증: `npm run lint` / `npm test` (backend·frontend 각각), 외부 키 없이 mock 모드로 전 기능 개발·테스트 가능 (`backend/.env.example`의 운영 모드 참조).
 
+## 배포
+
+단일 VM + Docker Compose (nginx / app / postgres / redis). 절차·롤백·백업·장애 대응은
+**[deploy/RUNBOOK.md](deploy/RUNBOOK.md)** 가 기준이다.
+
+```bash
+cp deploy/.env.deploy.example deploy/.env && chmod 600 deploy/.env && vi deploy/.env
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+curl -s localhost/healthz
+```
+
+`main` push → GitHub Actions가 테스트 → 이미지 빌드·푸시 → VM 배포 → 헬스체크까지 수행한다.
+배포 설정(compose·nginx·워크플로)은 `node tools/validate-deploy.js`로 검사하며 CI에 포함되어 있다.
+
 ## 구현 진행
 
 구현 루프의 단계·진행 상태는 [.claude/loop/SSOT.md](.claude/loop/SSOT.md), 실행 절차는 [.claude/loop/LOOP.md](.claude/loop/LOOP.md) 참조. 개발주가 직접 해야 하는 외부 연동 작업은 `docs/INTEGRATIONS.md`에 누적 기록된다.

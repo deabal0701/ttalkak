@@ -1,10 +1,12 @@
 # dependencies
 node_modules/
 
-# env / secrets
+# env / secrets — 실제 값이 든 파일만 무시하고, *.example은 반드시 커밋한다
 .env
 .env.*
 !.env.example
+!*.env.example
+!.env.*.example
 
 # build output
 dist/

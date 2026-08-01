@@ -1,0 +1,134 @@
+name: Deploy
+
+# main push → 이미지 빌드·푸시 → VM에 SSH 배포 → 헬스체크 (설계서 §15.2).
+# 롤백은 이전 태그로 재기동한다 — 절차는 deploy/RUNBOOK.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: '배포할 이미지 태그 (비우면 이번 커밋 SHA). 롤백 시 이전 SHA를 넣는다'
+        required: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false # 배포는 중간에 끊지 않는다
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: resolve
+        run: echo "tag=${{ github.event.inputs.image_tag || github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 재배포(롤백)면 이미 있는 이미지를 다시 쓰므로 빌드를 건너뛴다
+      - name: 앱 이미지 빌드·푸시
+        if: github.event.inputs.image_tag == ''
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-app:${{ steps.resolve.outputs.tag }}
+            ${{ env.IMAGE_PREFIX }}-app:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 웹 이미지 빌드·푸시
+        if: github.event.inputs.image_tag == ''
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-web:${{ steps.resolve.outputs.tag }}
+            ${{ env.IMAGE_PREFIX }}-web:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: VM에 배포
+        uses: appleboy/ssh-action@v1
+        env:
+          APP_IMAGE: ${{ env.IMAGE_PREFIX }}-app:${{ needs.build.outputs.tag }}
+          WEB_IMAGE: ${{ env.IMAGE_PREFIX }}-web:${{ needs.build.outputs.tag }}
+          COMMIT: ${{ github.sha }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          # 위 env를 원격 셸로 전달한다 (appleboy/ssh-action의 envs 옵션)
+          envs: APP_IMAGE,WEB_IMAGE,COMMIT,REGISTRY_USER,REGISTRY_TOKEN
+          script: |
+            set -e
+            cd "${{ secrets.DEPLOY_PATH }}"
+
+            # 롤백 대비 — 지금 돌고 있는 태그를 남겨 둔다 (RUNBOOK 롤백 절차가 읽는다)
+            grep -E '^(APP_IMAGE|WEB_IMAGE)=' deploy/.env > deploy/.env.previous || true
+
+            git fetch --all --tags
+            git checkout --force "$COMMIT"
+
+            # 이번 배포 태그 주입
+            sed -i "s#^APP_IMAGE=.*#APP_IMAGE=\"$APP_IMAGE\"#" deploy/.env
+            sed -i "s#^WEB_IMAGE=.*#WEB_IMAGE=\"$WEB_IMAGE\"#" deploy/.env
+
+            echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
+            docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
+            # 마이그레이션은 app 컨테이너 entrypoint가 기동 전에 실행한다 (§15.2)
+            docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+            docker image prune -f --filter "until=168h"
+
+      - name: 헬스체크
+        run: |
+          echo "배포 반영 대기…"
+          for i in $(seq 1 30); do
+            status=$(curl -fsS --max-time 5 "${{ secrets.HEALTHCHECK_URL }}" 2>/dev/null | sed -n 's/.*"status":"\([a-z]*\)".*/\1/p' || true)
+            if [ "$status" = "ok" ] || [ "$status" = "degraded" ]; then
+              echo "헬스체크 통과: $status"
+              exit 0
+            fi
+            echo "  ($i/30) 상태=$status — 재시도"
+            sleep 5
+          done
+          echo "::error::헬스체크 실패 — deploy/RUNBOOK.md의 롤백 절차를 따르세요"
+          exit 1
+
+      - name: 배포 알림
+        if: always()
+        run: |
+          test -n "${{ secrets.TELEGRAM_BOT_TOKEN }}" || exit 0
+          curl -fsS -X POST \
+            "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+            -H 'Content-Type: application/json' \
+            -d '{"chat_id":"${{ secrets.TELEGRAM_CHAT_ID }}","text":"배포 ${{ job.status }} — ${{ github.sha }}"}' \
+            > /dev/null || true

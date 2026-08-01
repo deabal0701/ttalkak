@@ -47,7 +47,7 @@
 | S14a | 설정·약관 | DONE | 2026-08-01 | 탈퇴→유예→복구 브라우저 완주, 약관 초안 게시 |
 | S14b | 관리자 | DONE | 2026-08-01 | 5탭 브라우저 검증, 일반 사용자 이중 차단 |
 | S15 | 스케줄러·운영 자동화 | DONE | 2026-08-01 | 7잡 등록·보충 실행·재기동 중복 없음 확인 |
-| S16 | 배포 구성·문서 | TODO | | |
+| S16 | 배포 구성·문서 | DONE | 2026-08-01 | 정적 검증 51항목 통과. 실기동 스모크는 §7 차단(Docker 부재) |
 | S17 | 최종 하드닝·전체 회귀 | TODO | | |
 
 ---
@@ -364,9 +364,9 @@
 - `.env.example` 최종화(§2·§3 전 변수)
 
 **완료 기준**
-- [ ] 로컬 `docker compose up`으로 전체 스택 기동 → 스모크(가입→mock 생성→내보내기) 통과
-- [ ] Actions 워크플로 문법 검증(로컬 실행 가능한 검증 수단 사용)
-- [ ] RUNBOOK 완성 — VM 프로비저닝 이후 절차는 INTEGRATIONS에 연결
+- [ ] 로컬 `docker compose up`으로 전체 스택 기동 → 스모크(가입→mock 생성→내보내기) 통과 — **§7 차단**: 개발 환경에 Docker 없음. 정적 검증으로 대체했고 실기동은 개발주 몫(INTEGRATIONS §6)
+- [x] Actions 워크플로 문법 검증(로컬 실행 가능한 검증 수단 사용) — `tools/validate-deploy.js` 51항목 + js-yaml 파싱 + 잡 구조 단언. CI에도 편입
+- [x] RUNBOOK 완성 — 최초 배포·TLS·롤백·백업/복구·복구 리허설·장애 대응표·잡 수동 실행·정기 점검. VM 프로비저닝은 INTEGRATIONS §6 연결
 
 ### S17. 최종 하드닝·전체 회귀
 
@@ -404,6 +404,11 @@
 
 > 문서에 없는 선택은 "더 단순한 쪽"을 고르고 여기에 한 줄씩 기록한다.
 
+- 2026-08-01 (S16) 빌드 컨텍스트는 **저장소 루트**다(`docker build -f backend/Dockerfile .`). 템플릿 정의(`templates/`)가 backend/ 밖에 있고 이미지에 함께 필요하기 때문(§6.1). 이미지 안 경로는 `/app` + `/templates`로 레지스트리의 `../../../templates` 해석과 맞는다.
+- 2026-08-01 (S16) Playwright는 **공식 이미지 대신 node:22-slim + `playwright install --with-deps chromium`**. 공식 이미지는 태그가 Playwright 버전에 묶여 업그레이드마다 깨지고 우리는 chromium 하나만 쓴다. 한국어 PDF를 위해 `fonts-noto-cjk`를 함께 설치한다 — 없으면 한글이 두부로 나온다.
+- 2026-08-01 (S16) **X-Accel-Redirect 경로 불일치를 발견**했다. 앱은 `/internal-exports/`를 보내는데 처음 쓴 nginx 설정은 `/internal/exports/`였다 — 운영에서만 다운로드가 404가 되고 개발 모드는 Node가 직접 스트리밍해 드러나지 않는다. 검증 스크립트가 **앱 소스에서 경로를 추출해 nginx와 대조**하도록 만들어 재발을 막았다.
+- 2026-08-01 (S16) `.gitignore`의 `.env.*`가 `deploy/.env.deploy.example`까지 삼켜 배포 예시가 저장소에서 빠질 뻔했다. `!*.env.example`·`!.env.*.example` negation을 추가하고, 이 규칙이 남아 있는지도 검증 항목에 넣었다.
+- 2026-08-01 (S16) Docker 없이도 배포 설정이 깨진 채 머지되지 않도록 `tools/validate-deploy.js`(51항목)를 두고 CI에 편입했다. 실제 기동 검증을 대체하지는 못하므로 §7에 차단으로 남기고 INTEGRATIONS §6에 스모크 절차를 명시했다.
 - 2026-08-01 (S15) **탈퇴 완전 삭제 시 결제 기록은 지우지 않는다** — 전자상거래법상 5년 보관 대상이고 우리 개인정보처리방침에도 그렇게 썼다. `payments.userId`를 nullable로 바꿔(마이그레이션) 개인 식별 연결만 끊고 금액·일자·주문번호는 남긴다. 처음 구현에서 payments까지 지우고 있었는데 방침과 정면으로 충돌해 바로잡았다.
 - 2026-08-01 (S15) 크레딧 lot 소멸 표식은 `credit_ledger.expired_at`(S13a 이월 과제). 원장 금액은 건드리지 않고 처리 여부만 남겨 같은 lot을 두 번 세지 않는다. 소멸액은 **잔액을 넘지 않게 clamp** — 이미 쓴 크레딧을 다시 빼면 원장이 음수가 된다.
 - 2026-08-01 (S15) 잡 마지막 실행 시각은 `<DATA_DIR>/job-state.json`. 재기동 후에도 남아야 해서 인메모리 KV로는 부족하고, 히스토리가 필요할 만큼 복잡하지 않아 파일로 충분하다(템플릿 오버라이드와 같은 패턴). **실패한 잡은 기록을 남기지 않아** 다음 기동에 자동 재시도된다.
@@ -487,7 +492,9 @@
 
 > 동일 오류 3회 반복 시 여기 기록 후 진행 가능한 다른 작업으로 전환. 해소 조건 명시.
 
-- (없음)
+- **[S16] `docker compose up` 실제 기동 스모크 미수행** — 개발 환경에 Docker가 설치되어 있지 않다(`docker: command not found`). 배포 파일은 전부 작성했고 정적 검증(`tools/validate-deploy.js` 51항목 + js-yaml 파싱 + 구조 단언)은 통과했지만, **이미지 빌드와 4서비스 기동은 이 환경에서 확인할 수 없다.**
+  - 해소 조건: Docker가 있는 환경(개발주 로컬 또는 VM)에서 `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build` 1회 실행 → `/healthz` ok → 가입→mock 생성→내보내기 스모크. 절차는 `deploy/RUNBOOK.md` §1, 체크리스트는 `docs/INTEGRATIONS.md` §6.
+  - 특히 확인이 필요한 지점: ① `npx playwright install --with-deps chromium`이 node:22-slim에서 통과하는지 ② 한국어 폰트(fonts-noto-cjk)로 PDF 한글이 렌더되는지 ③ X-Accel-Redirect 다운로드가 실제로 동작하는지(개발 모드에서는 Node가 직접 스트리밍해 드러나지 않는다).
 
 ---
 
