@@ -10,6 +10,7 @@ import AiActions from '@/components/editor/AiActions.vue';
 import AssetPicker from '@/components/editor/AssetPicker.vue';
 import ExportModal from '@/components/editor/ExportModal.vue';
 import ShareModal from '@/components/editor/ShareModal.vue';
+import CheckoutModal from '@/components/billing/CheckoutModal.vue';
 import Button from '@/components/ui/Button.vue';
 import Modal from '@/components/ui/Modal.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
@@ -30,6 +31,7 @@ const titleDraft = ref('');
 const addSlideOpen = ref(false);
 const templateModalOpen = ref(false);
 const creditModalOpen = ref(false);
+const packModalOpen = ref(false);
 const exportModalOpen = ref(false);
 const shareModalOpen = ref(false);
 const notesOpen = ref(false);
@@ -52,6 +54,12 @@ const selectedBlockData = computed(() =>
 
 function checkWidth() {
   narrow.value = window.innerWidth < 1024; // §12.4 최소 지원 폭
+}
+
+/** 크레딧 부족 → 팩 구매 (§8.5). 모달 스택 금지이므로 부족 모달을 닫고 결제 모달로 넘긴다. */
+function openCreditPack() {
+  creditModalOpen.value = false;
+  packModalOpen.value = true;
 }
 
 onMounted(async () => {
@@ -488,14 +496,28 @@ async function goPresent() {
     >
       <p class="text-base text-muted-foreground">
         남은 크레딧 <CreditBadge :amount="auth.credits" />로는 이 작업을 실행할 수 없어요.
-        Pro로 업그레이드하면 매월 1,200크레딧이 지급됩니다.
+        <template v-if="auth.isSubscribed">
+          크레딧 팩을 구매하면 바로 이어서 작업할 수 있어요.
+        </template>
+        <template v-else> Pro로 업그레이드하면 매월 1,200크레딧이 지급됩니다. </template>
       </p>
+      <!-- §8.5: 구독자는 팩 구매가 primary, 비구독자는 요금제 보기가 primary -->
       <template #footer>
         <Button variant="ghost" @click="creditModalOpen = false">닫기</Button>
-        <RouterLink to="/pricing">
+        <template v-if="auth.isSubscribed">
+          <Button @click="openCreditPack">크레딧 팩 구매</Button>
+        </template>
+        <RouterLink v-else to="/pricing">
           <Button>요금제 보기</Button>
         </RouterLink>
       </template>
     </Modal>
+
+    <CheckoutModal
+      :open="packModalOpen"
+      :plan-code="auth.plan"
+      intent="credits"
+      @update:open="packModalOpen = $event"
+    />
   </div>
 </template>

@@ -11,6 +11,8 @@ export const useAuthStore = defineStore('auth', {
     credits: (s) => s.me?.credits ?? 0,
     plan: (s) => s.me?.plan ?? 'free',
     isLoggedIn: (s) => Boolean(s.me?.user),
+    // 구독 중이면 크레딧 팩을 살 수 있다 (해지 예약·결제 실패 상태 포함 — 설계서 §11.4)
+    isSubscribed: (s) => ['active', 'past_due', 'canceled'].includes(s.me?.subscriptionStatus),
   },
   actions: {
     async loadMe() {

@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth.js';
 import Button from '@/components/ui/Button.vue';
 import Badge from '@/components/ui/Badge.vue';
 import CreditBadge from '@/components/ds/CreditBadge.vue';
+import PastDueBanner from '@/components/billing/PastDueBanner.vue';
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -82,6 +83,8 @@ async function logout() {
         </div>
       </div>
     </header>
+    <!-- 결제 실패 배너 (§8.3 · 설계서 §11.4) — GNB 바로 아래 고정 -->
+    <PastDueBanner />
     <main class="mx-auto w-full max-w-[1200px] flex-1 px-6 py-8"><slot /></main>
   </div>
 </template>

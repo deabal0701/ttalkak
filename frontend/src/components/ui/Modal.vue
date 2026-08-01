@@ -17,6 +17,8 @@ const props = defineProps({
   title: { type: String, required: true },
   size: { type: String, default: 'md' }, // sm 400 | md 560 | lg 720
   closeOnBackdrop: { type: Boolean, default: true },
+  // 트랜잭션 진행 중에는 × 도 숨긴다 — §8.5 "명시적 취소 버튼만"
+  closable: { type: Boolean, default: true },
 });
 const emit = defineEmits(['update:open']);
 
@@ -51,6 +53,7 @@ function onOpenChange(value) {
         <header class="flex items-center justify-between px-6 pt-5 pb-1">
           <DialogTitle class="text-xl font-semibold text-foreground">{{ title }}</DialogTitle>
           <DialogClose
+            v-if="closable"
             class="rounded-md p-1 text-muted-foreground transition-colors duration-120 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring outline-none"
             aria-label="닫기"
           >

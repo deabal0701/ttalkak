@@ -5,8 +5,6 @@ import { parseBody } from '../lib/validate.js';
 
 // 덱 CRUD (설계서 §10.1) — 목록은 커서 페이지네이션, 저장은 version 낙관적 잠금(§12.3).
 
-const FREE_DECK_LIMIT = 3; // 계획서 §5.2 Free 플랜 문서 3개
-
 const listQuerySchema = z.object({
   cursor: z.string().uuid().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(24),
@@ -206,9 +204,10 @@ export async function deckRoutes(app) {
   /** 문서함 요약 — Free 플랜 문서 수 배너(§12.3)에 필요 */
   app.get('/api/decks/stats', { preHandler: app.requireAuth }, async (req) => {
     const count = await prisma.deck.count({ where: { userId: req.user.id, deletedAt: null } });
-    const me = await app.userService.getMe(req.user);
+    // 한도 값은 plans.features가 유일한 출처다 — 배너와 실제 게이트가 어긋나면 안 된다
+    const plan = await app.planService.resolve(req.user.id);
     return {
-      data: { count, limit: me.plan === 'free' ? FREE_DECK_LIMIT : null, plan: me.plan },
+      data: { count, limit: plan.features?.maxDecks ?? null, plan: plan.code },
     };
   });
 }

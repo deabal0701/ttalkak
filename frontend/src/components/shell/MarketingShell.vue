@@ -50,7 +50,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll));
               <Button variant="ghost" size="sm">로그인</Button>
             </RouterLink>
             <RouterLink to="/auth">
-              <Button :variant="ui.heroVisible ? 'ghost' : 'primary'" size="sm">
+              <Button :variant="ui.pageOwnsPrimary ? 'ghost' : 'primary'" size="sm">
                 무료로 시작
               </Button>
             </RouterLink>

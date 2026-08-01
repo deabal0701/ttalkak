@@ -15,14 +15,14 @@ const heroRef = ref(null);
 let observer;
 
 onMounted(() => {
-  observer = new IntersectionObserver(([entry]) => (ui.heroVisible = entry.isIntersecting), {
+  observer = new IntersectionObserver(([entry]) => (ui.pageOwnsPrimary = entry.isIntersecting), {
     threshold: 0.2,
   });
   if (heroRef.value) observer.observe(heroRef.value);
 });
 onUnmounted(() => {
   observer?.disconnect();
-  ui.heroVisible = false;
+  ui.pageOwnsPrimary = false;
 });
 
 const presets = ['주간보고', '사업 제안서', '강의자료', 'IR'];
