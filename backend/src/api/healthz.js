@@ -1,18 +1,27 @@
-import pg from 'pg';
 import { Redis } from 'ioredis';
 
-// S00: 헬스체크는 pg 드라이버로 SELECT 1 (S01에서 Prisma 도입 후 교체 — SSOT §6 결정 기록).
 // S15에서 큐 지연·디스크 사용률 검사로 확장한다 (설계서 §15.4).
 
-async function checkDb(databaseUrl) {
-  const pool = new pg.Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 3000, max: 1 });
+async function withTimeout(promise, ms) {
+  let timer;
   try {
-    await pool.query('SELECT 1');
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkDb(prisma) {
+  try {
+    await withTimeout(prisma.$queryRaw`SELECT 1`, 3000);
     return 'ok';
   } catch {
     return 'down';
-  } finally {
-    await pool.end().catch(() => {});
   }
 }
 
@@ -36,9 +45,9 @@ async function checkRedis(redisUrl) {
 
 export async function healthzRoutes(app) {
   app.get('/healthz', async () => {
-    const { config } = app;
+    const { config, prisma } = app;
     const [db, redis] = await Promise.all([
-      checkDb(config.DATABASE_URL),
+      checkDb(prisma),
       config.QUEUE_MODE === 'inline' ? Promise.resolve('inline') : checkRedis(config.REDIS_URL),
     ]);
     const ok = db === 'ok' && redis !== 'down';

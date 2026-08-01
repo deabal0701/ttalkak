@@ -30,7 +30,7 @@
 | 단계 | 이름 | 상태 | 완료일 | 비고 |
 |---|---|---|---|---|
 | S00 | 스캐폴드·개발 기반 | DONE | 2026-08-01 | healthz db:ok(개발 DB)·redis:inline 확인 |
-| S01 | DB 스키마·크레딧 원장 | TODO | | |
+| S01 | DB 스키마·크레딧 원장 | DONE | 2026-08-01 | 13테이블 마이그레이션·시드 적용, 크레딧 동시성 테스트 통과 |
 | S02 | 인증·세션 (소셜 스텁 포함) | TODO | | |
 | S03 | 디자인 시스템 구현·셸·랜딩·인증 UI | TODO | | |
 | S04 | 템플릿 시스템 (14 레이아웃 + 10종 정의) | TODO | | |
@@ -55,7 +55,7 @@
 | 영역 | 선택 |
 |---|---|
 | 런타임 | Node 22+ (개발 머신 v24), ESM(`"type":"module"`), `frontend/`·`backend/` 독립 package.json |
-| 백엔드 | Fastify 5, Prisma, BullMQ + ioredis, zod, node-cron, `@anthropic-ai/sdk`, pptxgenjs, Playwright(chromium), bcrypt, rate-limiter-flexible, pino |
+| 백엔드 | Fastify 5, **Prisma 6 고정**(v7은 클라이언트 생성이 TS 전용이라 JS 원칙과 충돌 — §6), BullMQ + ioredis, zod, node-cron, `@anthropic-ai/sdk`, pptxgenjs, Playwright(chromium), bcrypt, rate-limiter-flexible, pino |
 | 프론트 | Vue 3.5+, vue-router, Pinia, Tailwind CSS v4, shadcn-vue(Reka UI), vuedraggable, 마케팅 페이지 프리렌더(vite-ssg — 실패 시 대안 선택 후 §8 기록) |
 | 테스트 | Vitest(백·프론트), Playwright(E2E), 골든 테스트(§6.6, mock 픽스처 기반) |
 | 세션 | `@fastify/cookie` + Redis 세션 스토어(직접 구현, httpOnly/secure/sameSite=lax) |
@@ -120,8 +120,8 @@
 - `services/credits.js`: 잔액 조회(최신 balance_after), 차감(트랜잭션 `FOR UPDATE`, 음수 방지, `INSUFFICIENT_CREDITS`), 지급, 만료, 환불 — reason·ref 체계 §9 준수
 
 **완료 기준**
-- [ ] `prisma migrate dev` 성공, `prisma validate` 통과, 시드 완료
-- [ ] 크레딧 서비스 단위 테스트 그린 (동시 차감 경합 포함)
+- [x] `prisma migrate dev` 성공(마이그레이션 `20260801005436_init_schema`, 13테이블), `prisma validate` 통과, 시드 완료(plans 3종 + admin — DB 조회로 확인)
+- [x] 크레딧 서비스 단위 테스트 그린 (동시 차감 경합 포함) — 8건: 병렬 5차감 중 정확히 4건 성공·balance_after 체인 일관성 검증
 
 ### S02. 인증·세션 (소셜 스텁 포함)
 
@@ -372,6 +372,9 @@
 
 > 문서에 없는 선택은 "더 단순한 쪽"을 고르고 여기에 한 줄씩 기록한다.
 
+- 2026-08-01 (S01) **Prisma 6 고정** — Prisma 7의 `prisma-client` 제너레이터는 TS 전용(생성 파일 ts/mts/cts만)이라 "JavaScript 전용" 원칙과 충돌. 6.x(prisma-client-js)로 고정, 업그레이드는 JS 출력 지원 시 재검토.
+- 2026-08-01 (S01) `/healthz`를 Prisma `$queryRaw`로 교체, pg 의존성 제거 완료 (S00 결정 이행). decks에 ERD에 없던 `created_at` 추가(정렬·통계용, 통상 관례).
+- 2026-08-01 (S01) Windows 스모크 테스트에서 백그라운드 `kill $pid`는 node 자식을 못 죽임 — 이후 스모크는 `netstat`으로 포트 점유 PID 조회 후 `taskkill //F`로 종료할 것.
 - 2026-08-01 (S00) `/healthz`는 pg 드라이버로 SELECT 1 — S01에서 Prisma 싱글턴으로 교체하고 pg 의존성 제거 예정.
 - 2026-08-01 (S00) Pretendard는 dynamic-subset 대신 가변 단일 woff2 self-host (§11.3 선택지 중 단순한 쪽, 필요 시 후속 최적화).
 - 2026-08-01 (S00) 프론트 dev 프록시 `/api` → localhost:3000 — 운영 Nginx 프록시(§2 아키텍처)와 동일한 경로 규약.

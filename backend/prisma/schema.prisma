@@ -1,0 +1,225 @@
+// 딸깍 슬라이드 DB 스키마 — 설계서 §9 ERD 기준
+// 인덱스: §9.2 목록 전부 반영. 덱 문서는 JSONB 통짜(doc), 크레딧 잔액은 원장 파생값.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  name         String?
+  authProvider String    @map("auth_provider") // google|kakao|naver|email
+  role         String    @default("user") // user|admin
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz() // soft delete (탈퇴 30일 유예)
+
+  decks          Deck[]
+  generationJobs GenerationJob[]
+  subscription   Subscription?
+  billingKey     BillingKey?
+  payments       Payment[]
+  creditLedger   CreditLedger[]
+  userAssets     UserAsset[]
+
+  @@map("users")
+}
+
+model Deck {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  title         String
+  templateId    String    @map("template_id") // templates/ 정의 ID — 레지스트리로 검증 (FK 없음, §9.2)
+  doc           Json // 덱 문서 (§5)
+  status        String    @default("draft") // draft|generating|ready
+  thumbnailPath String?   @map("thumbnail_path")
+  version       Int       @default(1) // 낙관적 잠금
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz()
+
+  user           User            @relation(fields: [userId], references: [id])
+  generationJobs GenerationJob[]
+  userAssets     UserAsset[]
+  shareLinks     ShareLink[]
+  exportFiles    ExportFile[]
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("decks")
+}
+
+model GenerationJob {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  deckId         String?   @map("deck_id") @db.Uuid
+  type           String // deck|slide|edit|import
+  status         String    @default("queued") // queued|running|succeeded|failed
+  input          Json? // 아웃라인·템플릿·옵션
+  model          String?
+  tokensIn       Int       @default(0) @map("tokens_in")
+  tokensOut      Int       @default(0) @map("tokens_out")
+  creditsCharged Int       @default(0) @map("credits_charged")
+  error          String?
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  finishedAt     DateTime? @map("finished_at") @db.Timestamptz()
+
+  user User  @relation(fields: [userId], references: [id])
+  deck Deck? @relation(fields: [deckId], references: [id])
+
+  @@index([status, createdAt])
+  @@map("generation_jobs")
+}
+
+model LibraryAsset {
+  id        String   @id @default(uuid()) @db.Uuid
+  kind      String // image|icon|illustration
+  filePath  String   @map("file_path") // /data/library/...
+  tags      Json // 영문 키워드 배열
+  category  String // business|tech|education|...
+  license   String // MIT|CC0|pexels|purchased 등 (§7.3 필수)
+  sourceUrl String?  @map("source_url") // 출처 — 분쟁 대응 근거
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([tags(ops: JsonbPathOps)], type: Gin)
+  @@map("library_assets")
+}
+
+model UserAsset {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  deckId    String?  @map("deck_id") @db.Uuid
+  kind      String // image|upload_doc
+  filePath  String   @map("file_path") // /data/uploads/...
+  mime      String
+  sizeBytes Int      @map("size_bytes")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User  @relation(fields: [userId], references: [id])
+  deck Deck? @relation(fields: [deckId], references: [id])
+
+  @@map("user_assets")
+}
+
+model Plan {
+  code           String @id // free|pro_monthly|pro_yearly
+  price          Int // 원
+  monthlyCredits Int    @map("monthly_credits")
+  features       Json
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @unique @map("user_id") @db.Uuid
+  planCode           String    @map("plan_code")
+  status             String // active|past_due|canceled|expired (§11.4 상태 머신)
+  cancelAtPeriodEnd  Boolean   @default(false) @map("cancel_at_period_end")
+  currentPeriodStart DateTime  @map("current_period_start") @db.Timestamptz()
+  currentPeriodEnd   DateTime  @map("current_period_end") @db.Timestamptz()
+  failCount          Int       @default(0) @map("fail_count") // 더닝 재시도 횟수
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user     User      @relation(fields: [userId], references: [id])
+  plan     Plan      @relation(fields: [planCode], references: [code])
+  payments Payment[]
+
+  @@index([status, currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+model BillingKey {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  tossBillingKey String   @map("toss_billing_key") // AES-256 암호화 저장 (§11.7)
+  cardSummary    String   @map("card_summary") // "신한 ****1234"
+  status         String   @default("active") // active|removed
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("billing_keys")
+}
+
+model Payment {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  subscriptionId String?   @map("subscription_id") @db.Uuid
+  type           String // subscription|credit_pack
+  orderId        String    @unique @map("order_id") // 우리가 발급 — 결제 멱등 키 (§11.3)
+  tossPaymentKey String?   @unique @map("toss_payment_key")
+  amount         Int
+  status         String // ready|paid|failed|canceled|partial_refund
+  receiptUrl     String?   @map("receipt_url")
+  paidAt         DateTime? @map("paid_at") @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  user         User          @relation(fields: [userId], references: [id])
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+
+  @@map("payments")
+}
+
+model CreditLedger {
+  id           BigInt    @id @default(autoincrement())
+  userId       String    @map("user_id") @db.Uuid
+  delta        Int // +지급 -차감
+  balanceAfter Int       @map("balance_after") // 잔액 = 유저별 최신 행의 이 값 (§9.2)
+  reason       String // signup_bonus|sub_grant|purchase|generation|generation_refund|expire|admin
+  refType      String?   @map("ref_type") // job|payment|admin
+  refId        String?   @map("ref_id") @db.Uuid
+  expiresAt    DateTime? @map("expires_at") @db.Timestamptz()
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, id(sort: Desc)])
+  @@map("credit_ledger")
+}
+
+model ShareLink {
+  id           String    @id @default(uuid()) @db.Uuid
+  deckId       String    @map("deck_id") @db.Uuid
+  token        String    @unique // 22자 base62 (§14)
+  visibility   String    @default("public") // public|password
+  passwordHash String?   @map("password_hash")
+  expiresAt    DateTime? @map("expires_at") @db.Timestamptz()
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  deck Deck @relation(fields: [deckId], references: [id])
+
+  @@map("share_links")
+}
+
+model ExportFile {
+  id        String   @id @default(uuid()) @db.Uuid
+  deckId    String   @map("deck_id") @db.Uuid
+  format    String // pptx|pdf
+  filePath  String   @map("file_path") // /data/exports/...
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz() // 7일 후 파기
+
+  deck Deck @relation(fields: [deckId], references: [id])
+
+  @@index([createdAt])
+  @@map("export_files")
+}
+
+model WebhookEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  provider   String   @default("toss")
+  eventId    String   @unique @map("event_id") // 멱등 키 (§11.5)
+  payload    Json
+  status     String   @default("received") // received|processed|failed
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz()
+
+  @@map("webhook_events")
+}

@@ -1,7 +1,8 @@
 import Fastify from 'fastify';
 import { healthzRoutes } from './api/healthz.js';
+import { createPrisma } from './lib/prisma.js';
 
-export function buildApp(config) {
+export function buildApp(config, { prisma } = {}) {
   const app = Fastify({
     logger:
       config.NODE_ENV === 'development'
@@ -10,6 +11,10 @@ export function buildApp(config) {
   });
 
   app.decorate('config', config);
+  app.decorate('prisma', prisma ?? createPrisma(config.DATABASE_URL));
+  app.addHook('onClose', async () => {
+    await app.prisma.$disconnect();
+  });
 
   app.register(healthzRoutes);
 

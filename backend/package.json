@@ -9,15 +9,18 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "lint": "eslint src test",
+    "lint": "eslint src test prisma/seed.js",
     "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\"",
     "test": "vitest run"
   },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "dotenv": "^17.2.0",
     "fastify": "^5.4.0",
     "ioredis": "^5.6.0",
-    "pg": "^8.16.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {
@@ -27,6 +30,7 @@
     "globals": "^16.3.0",
     "pino-pretty": "^13.0.0",
     "prettier": "^3.6.0",
+    "prisma": "^6.19.3",
     "vitest": "^3.2.0"
   }
 }
