@@ -74,6 +74,7 @@ async function logout() {
                 </p>
               </div>
               <RouterLink to="/settings" class="block px-4 py-2 text-sm text-foreground hover:bg-muted" @click="menuOpen = false">설정</RouterLink>
+              <RouterLink v-if="auth.user?.role === 'admin'" to="/admin" class="block px-4 py-2 text-sm text-foreground hover:bg-muted" @click="menuOpen = false">운영</RouterLink>
               <RouterLink to="/pricing" class="block px-4 py-2 text-sm text-foreground hover:bg-muted" @click="menuOpen = false">요금제</RouterLink>
               <button type="button" class="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted" @click="logout">
                 로그아웃

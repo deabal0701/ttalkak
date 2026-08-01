@@ -16,6 +16,7 @@ import { shareRoutes } from './api/share.js';
 import { documentRoutes } from './api/documents.js';
 import { billingRoutes } from './api/billing.js';
 import { webhookRoutes } from './api/webhooks.js';
+import { adminRoutes } from './api/admin.js';
 import { authPlugin } from './plugins/auth.js';
 import { loadTemplateRegistry } from './templates/registry.js';
 import { createPrisma } from './lib/prisma.js';
@@ -39,6 +40,7 @@ import { createExportService } from './services/export.js';
 import { createShareService } from './services/share.js';
 import { createDocumentService } from './services/documents.js';
 import { createPlanService } from './services/plans.js';
+import { createAdminService } from './services/admin.js';
 import { createBillingService } from './services/billing.js';
 import { createTossClient } from './lib/toss.js';
 import { createSourceSummarizer } from './generation/summarize.js';
@@ -56,7 +58,8 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.decorate('config', config);
   app.decorate('prisma', prisma ?? createPrisma(config.DATABASE_URL));
   app.decorate('kv', createKv(config));
-  app.decorate('templates', loadTemplateRegistry()); // 잘못된 정의는 여기서 기동 실패
+  // 잘못된 정의는 여기서 기동 실패. dataDir은 운영자 노출 토글(§12.9)을 영속화할 위치.
+  app.decorate('templates', loadTemplateRegistry(undefined, { dataDir: config.DATA_DIR }));
   app.decorate('rateLimiters', {
     magicLink: createRateLimiter(config, { keyPrefix: 'rl:ml', points: 5, duration: 60 * 15 }),
     // 생성류 유저당 분당 10회 / 비회원 아웃라인 IP당 일 3회 (설계서 §10.2)
@@ -91,6 +94,10 @@ export async function buildApp(config, { prisma, mailer } = {}) {
     })
   );
   app.decorate('oauthService', createOauthService(config));
+  app.decorate(
+    'adminService',
+    createAdminService({ prisma: app.prisma, credits, logger: app.log })
+  );
   const plans = createPlanService({ prisma: app.prisma });
   app.decorate('planService', plans);
   // ---- 결제 (§11) — userService(탈퇴)가 구독 해지를 호출하므로 먼저 만든다 ----
@@ -220,6 +227,7 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   app.register(documentRoutes);
   app.register(billingRoutes);
   app.register(webhookRoutes);
+  app.register(adminRoutes);
 
   // 공통 에러 봉투 (설계서 §10) — code는 클라이언트 분기용 상수
   app.setErrorHandler((err, req, reply) => {

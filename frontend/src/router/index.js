@@ -57,6 +57,14 @@ export const router = createRouter({
       component: () => import('@/views/DashboardView.vue'),
       meta: { requiresAuth: true },
     },
+    // 운영자 (§12.9) — 서버가 requireAdmin으로 막지만, 화면도 role을 확인해 빈 화면을 피한다
+    { path: '/admin', redirect: '/admin/overview' },
+    {
+      path: '/admin/:tab(overview|users|jobs|templates|assets)',
+      name: 'admin',
+      component: () => import('@/views/AdminView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
     { path: '/terms', name: 'terms', component: () => import('@/views/LegalView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('@/views/LegalView.vue') },
     // 렌더 랩 — 개발 전용, 프로덕션 빌드에서 데드 코드로 제거됨
@@ -77,5 +85,7 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore();
   if (!auth.loaded) await auth.loadMe();
   if (!auth.isLoggedIn) return { path: '/auth', query: { next: to.fullPath } };
+  // 운영자 화면은 role까지 확인 — 실제 차단은 서버(requireAdmin)가 하고, 여기선 오진입을 막는다
+  if (to.meta.requiresAdmin && auth.user?.role !== 'admin') return { path: '/dashboard' };
   return true;
 });

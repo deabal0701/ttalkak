@@ -130,3 +130,19 @@ PDF·DOCX·TXT 업로드와 URL 붙여넣기가 동작합니다. 파서는 전�
 - [ ] 개인정보 보호책임자 지정·연락처 기재
 - [ ] 문의 이메일을 실제 주소로 교체 (현재 `hello@ttalkak.local` 플레이스홀더)
 - [ ] 결제대행사·AI 제공사 위탁 고지가 실제 계약과 일치하는지 확인
+
+## 11. 운영자 계정 (S14b — 화면 완성, 계정 보안은 개발주 몫)
+
+`/admin`은 `users.role = 'admin'`인 계정만 들어갑니다(라우터 + 서버 `requireAdmin` 이중 차단, 테스트로 고정).
+
+- [ ] **시드 admin 계정 이메일을 실제 주소로 바꾸세요.** 시드는 `admin@ttalkak.local`을 만드는데, 이 도메인은 존재하지 않아 매직링크를 받을 수 없습니다 — 운영에서는 로그인 자체가 불가능합니다. 본인 이메일로 계정을 만든 뒤 role을 승격하는 방식을 권장합니다:
+  ```sql
+  UPDATE users SET role = 'admin' WHERE email = '<본인 이메일>';
+  ```
+- [ ] 승격 후 시드 계정은 삭제하세요: `DELETE FROM users WHERE email = 'admin@ttalkak.local';`
+- [ ] `MAIL_MODE=console`인 동안에는 매직링크가 서버 로그에 찍힙니다 — **운영 로그 접근 권한이 곧 계정 접근 권한**입니다. 실 발송(§2) 전환 전까지 운영 로그를 아무나 보지 못하게 하세요.
+
+**운영자가 할 수 있는 변경 3가지** (전부 감사 로그가 남습니다)
+- 크레딧 수동 조정 — 원장에 `admin` 사유로 기록되고, 로그에 `actorEmail`·`note`가 함께 남습니다
+- 템플릿 노출 토글 — `template.json`은 바뀌지 않고 `<DATA_DIR>/template-overrides.json`에만 기록됩니다. **`/data` 백업에 이 파일을 포함하세요**(빠지면 배포 후 숨긴 템플릿이 되살아납니다)
+- 자산 사용 토글 — `library_assets.enabled`
