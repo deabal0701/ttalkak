@@ -2,7 +2,7 @@ import { getConfig } from './config/index.js';
 import { buildApp } from './app.js';
 
 const config = getConfig();
-const app = buildApp(config);
+const app = await buildApp(config);
 
 try {
   await app.listen({ port: config.PORT, host: '0.0.0.0' });

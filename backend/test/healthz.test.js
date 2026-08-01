@@ -16,7 +16,7 @@ afterEach(async () => {
 
 describe('/healthz', () => {
   it('DB가 죽어 있어도 200과 상태 정보를 반환한다', async () => {
-    app = buildApp(testConfig);
+    app = await buildApp(testConfig);
     const res = await app.inject({ method: 'GET', url: '/healthz' });
     expect(res.statusCode).toBe(200);
     const body = res.json();
@@ -26,7 +26,7 @@ describe('/healthz', () => {
   });
 
   it('없는 경로는 에러 봉투로 404를 반환한다', async () => {
-    app = buildApp(testConfig);
+    app = await buildApp(testConfig);
     const res = await app.inject({ method: 'GET', url: '/no-such-route' });
     expect(res.statusCode).toBe(404);
     expect(res.json().error.code).toBe('NOT_FOUND');

@@ -1,0 +1,63 @@
+# 외부 연동 체크리스트 (개발주 작업)
+
+코드는 전부 mock/폴백 모드로 동작하도록 구현되어 있다 (SSOT §2·§3). 이 문서는 **실 서비스 전환 시 개발주가 직접 해야 하는 작업**의 누적 체크리스트다. 각 단계 구현이 끝날 때마다 루프가 항목을 추가한다.
+
+## 1. 소셜 로그인 (S02 — 구현 완료, 키만 필요)
+
+각 플랫폼에 OAuth 앱을 등록하고 `backend/.env`에 키를 넣으면 해당 로그인 버튼이 자동 활성화된다 (`GET /api/auth/providers`로 확인).
+
+**Redirect URI (3사 공통 패턴)**: `{APP_BASE_URL}/api/auth/oauth/{provider}/callback`
+- 개발: `http://localhost:5173/api/auth/oauth/google/callback` 등
+- 운영: `https://<도메인>/api/auth/oauth/google/callback` 등
+
+| 플랫폼 | 등록 위치 | env 변수 | 비고 |
+|---|---|---|---|
+| Google | [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → OAuth 클라이언트 ID(웹) | `OAUTH_GOOGLE_CLIENT_ID/SECRET` | 동의 화면에 email·profile 범위 |
+| 카카오 | [Kakao Developers](https://developers.kakao.com) → 앱 → 카카오 로그인 활성화 | `OAUTH_KAKAO_CLIENT_ID/SECRET` | **동의 항목에 카카오계정(이메일) 필수** — 미동의 시 가입 불가 처리됨. Client Secret은 보안 탭에서 활성화 |
+| 네이버 | [Naver Developers](https://developers.naver.com) → 애플리케이션 등록 | `OAUTH_NAVER_CLIENT_ID/SECRET` | 제공 정보에 이메일 필수 선택 |
+
+- [ ] Google OAuth 앱 등록 + 키 기입
+- [ ] 카카오 OAuth 앱 등록(이메일 동의 항목 필수) + 키 기입
+- [ ] 네이버 OAuth 앱 등록 + 키 기입
+- [ ] 운영 도메인 확정 후 3사 Redirect URI에 운영 URL 추가
+- [ ] 실 계정으로 3사 로그인 → 가입 → `/api/me` 확인
+
+## 2. 이메일 발송 (S02 — console 모드 동작 중)
+
+현재 `MAIL_MODE=console`: 매직링크가 서버 로그로 출력된다. 실 발송 전환:
+
+- [ ] Resend(권장) 또는 SES 계정 생성, 발신 도메인 인증(SPF/DKIM)
+- [ ] `RESEND_API_KEY` 발급 → `.env` 기입, `MAIL_MODE=live`
+- [ ] `backend/src/lib/mailer.js`의 live 구현 채우기(현재 안내 오류 발생) — 템플릿: 매직링크, (M6+) 결제 실패 안내
+- [ ] 발송 테스트: 스팸함 미분류 확인
+
+## 3. Claude API (S06 예정)
+
+- [ ] [Anthropic Console](https://console.anthropic.com)에서 API 키 발급 → `ANTHROPIC_API_KEY` 기입
+- [ ] 사용량 한도(hard limit) 설정 — 월 예산 기준 (계획서 §9: MAU 10K 기준 $1,600~2,500)
+- [ ] `AI_MODE=live`로 실제 생성 1회 검증 (품질·지연 확인)
+
+## 4. 토스페이먼츠 (S13 예정)
+
+- [ ] 사업자등록·통신판매업 신고 (가맹 심사 요건 — 설계서 오픈 이슈 #7)
+- [ ] 토스페이먼츠 가맹 신청 → 테스트 키 → 라이브 키
+- [ ] 이용약관·개인정보처리방침 법률 검토 (결제 심사에 필요)
+- (구현 완료 후 항목 추가 예정: 웹훅 URL 등록, 실 카드 사이클 검증)
+
+## 5. 관측성 (S15 예정)
+
+- [ ] Sentry 프로젝트 생성 → `SENTRY_DSN`
+- [ ] PostHog 프로젝트 → `POSTHOG_KEY`
+- [ ] 텔레그램 봇 생성 → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+
+## 6. 인프라 (S16 예정)
+
+- [ ] VM 계약 (4vCPU/8GB, 서울 리전 — 설계서 §15.1, 오픈 이슈 #2)
+- [ ] 도메인 구입·Cloudflare DNS·TLS(certbot)
+- [ ] GitHub Secrets 등록 (배포 SSH 키 등)
+- [ ] 백업 오브젝트 스토리지 (R2/S3)
+
+## 7. 자산 라이브러리 (S07 이후 지속)
+
+- [ ] 사진 자산 대량 구축 (Pexels/Unsplash 조항 검토 후 다운로드 사전 구축, 또는 유료 스톡 — 설계서 §7.3)
+- [ ] 라이선스·출처 메타데이터와 함께 `tools/import-assets.js`로 등록
