@@ -1,0 +1,31 @@
+# 줄바꿈 정규화.
+#
+# 이 저장소는 Windows에서 개발하고 Linux 컨테이너에 배포한다. `.gitattributes`가 없으면
+# `core.autocrlf=true`인 체크아웃·`git archive` 산출물이 CRLF가 되고, 셸 스크립트의 셰뱅이
+# `#!/bin/sh\r`가 되어 커널이 `/bin/sh\r`라는 인터프리터를 찾다 실패한다. 컨테이너는
+# `exec /usr/local/bin/entrypoint.sh: no such file or directory`로 재시작 루프에 빠지는데,
+# 메시지가 "파일 없음"이라 원인을 짐작하기 어렵다. (2026-08-01 실배포에서 실제로 겪음)
+#
+# 저장소에는 항상 LF로 저장하고, 체크아웃도 LF로 한다.
+* text=auto eol=lf
+
+# CRLF가 섞이면 즉시 고장나는 것들 — 명시적으로 못박는다.
+*.sh          text eol=lf
+*.conf        text eol=lf
+*.inc         text eol=lf
+Dockerfile    text eol=lf
+*.Dockerfile  text eol=lf
+
+# 바이너리 — 변환 금지
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.woff2 binary
+*.woff binary
+*.mp4  binary
+*.webm binary
+*.mp3  binary
+*.wav  binary

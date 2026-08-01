@@ -3,6 +3,12 @@
 
 generator client {
   provider = "prisma-client-js"
+  // 컨테이너 런타임용 엔진을 명시적으로 포함한다.
+  // Dockerfile의 deps 스테이지는 bare node:22-slim이라 libssl이 없어 Prisma가
+  // openssl 1.1.x로 오탐하는데, runtime 스테이지는 chromium 의존성으로 libssl3가 깔려
+  // 3.0.x를 요구한다. 그러면 기동 시 PrismaClientInitializationError로 죽는다.
+  // (2026-08-01 실배포에서 실제로 겪음 — 로컬 개발은 native로 계속 동작한다)
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {

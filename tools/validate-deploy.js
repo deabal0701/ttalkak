@@ -185,6 +185,29 @@ check(
   '예시 파일에는 빈 값만 둔다'
 );
 
+// ---- 컨테이너로 들어가는 파일의 줄바꿈 (2026-08-01 실배포에서 겪은 사고) ----
+// Windows 체크아웃/`git archive`가 CRLF를 만들면 셰뱅이 `#!/bin/sh\r`가 되어
+// 커널이 인터프리터를 못 찾고, 컨테이너가 "no such file or directory"로 재시작 루프에 빠진다.
+check('.gitattributes 존재', exists('.gitattributes'), '없으면 Windows에서 CRLF가 섞인다');
+if (exists('.gitattributes')) {
+  const attrs = read('.gitattributes');
+  check('.gitattributes가 LF를 강제한다', /eol=lf/.test(attrs));
+  check('셸 스크립트에 LF가 명시돼 있다', /\*\.sh\s+text\s+eol=lf/.test(attrs));
+}
+for (const script of ['deploy/entrypoint.sh', 'deploy/backup.sh']) {
+  check(`${script}에 CRLF가 없다`, !read(script).includes('\r'), '셰뱅이 깨져 컨테이너가 기동하지 않는다');
+}
+
+// ---- Prisma 엔진 바이너리 타깃 (2026-08-01 실배포에서 겪은 사고) ----
+// deps 스테이지(bare node:22-slim)는 libssl이 없어 openssl 1.1.x로 오탐하는데
+// runtime 스테이지는 chromium 의존성으로 libssl3가 깔려 3.0.x를 요구한다.
+const schema = read('backend/prisma/schema.prisma');
+check(
+  'Prisma가 컨테이너용 엔진(debian-openssl-3.0.x)을 포함한다',
+  /binaryTargets\s*=\s*\[[^\]]*debian-openssl-3\.0\.x/.test(schema),
+  '없으면 기동 시 PrismaClientInitializationError로 죽는다'
+);
+
 // ---- 결과 ----
 if (problems.length) {
   console.error(`배포 설정 검증 실패 (${problems.length}건):\n  - ${problems.join('\n  - ')}`);
