@@ -189,6 +189,28 @@ export const SAMPLE_SLIDES = {
 /** 갤러리·위저드 프리뷰용 대표 슬라이드 3종 */
 export const PREVIEW_LAYOUTS = ['title-cover', 'bullets-image-right', 'big-number'];
 
+/** 레이아웃 한글 라벨 — 에디터 피커·슬라이드 추가 모달 공용 (raw id 노출 금지) */
+export const LAYOUT_LABELS = {
+  'title-cover': '표지',
+  agenda: '목차',
+  'section-divider': '섹션 간지',
+  'bullets-full': '불릿',
+  'bullets-image-right': '불릿 + 이미지(우)',
+  'bullets-image-left': '불릿 + 이미지(좌)',
+  'two-column-bullets': '2단 불릿',
+  'image-full-caption': '전면 이미지',
+  quote: '인용',
+  'big-number': '핵심 수치',
+  timeline: '타임라인',
+  comparison: '비교',
+  'team-grid': '팀 소개',
+  closing: '클로징',
+};
+
+export function layoutLabel(id) {
+  return LAYOUT_LABELS[id] ?? id;
+}
+
 export function sampleSlide(layoutId) {
   return SAMPLE_SLIDES[layoutId] ?? SAMPLE_SLIDES['title-cover'];
 }

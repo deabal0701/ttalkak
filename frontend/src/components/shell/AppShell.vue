@@ -5,6 +5,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth.js';
 import Button from '@/components/ui/Button.vue';
 import Badge from '@/components/ui/Badge.vue';
+import BrandLogo from '@/components/ds/BrandLogo.vue';
 import CreditBadge from '@/components/ds/CreditBadge.vue';
 import PastDueBanner from '@/components/billing/PastDueBanner.vue';
 
@@ -28,20 +29,25 @@ async function logout() {
 <template>
   <div class="flex min-h-screen flex-col bg-background">
     <header class="sticky top-0 z-100 h-14 border-b border-border bg-background">
-      <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
-        <div class="flex items-center gap-6">
-          <RouterLink to="/dashboard" class="text-base font-extrabold text-foreground">
-            딸깍 <span class="text-primary">슬라이드</span>
+      <!-- 헤더는 전폭 — 로고 왼끝·계정 오른끝 (본문은 max-w로 중앙) -->
+      <div class="flex h-full w-full items-center justify-between px-6 lg:px-10">
+        <div class="flex items-center gap-7">
+          <RouterLink to="/dashboard" aria-label="문서함으로 이동">
+            <BrandLogo size="sm" />
           </RouterLink>
-          <nav class="flex items-center gap-4 text-sm text-muted-foreground">
+          <nav class="flex items-center gap-1 text-sm font-medium text-muted-foreground">
             <RouterLink
               to="/dashboard"
-              class="transition-colors duration-120 hover:text-foreground"
-              active-class="font-medium text-foreground"
+              class="rounded-full px-3 py-1.5 transition-colors duration-120 hover:bg-secondary hover:text-foreground"
+              active-class="bg-secondary text-foreground"
             >
               문서함
             </RouterLink>
-            <RouterLink to="/templates" class="transition-colors duration-120 hover:text-foreground">
+            <RouterLink
+              to="/templates"
+              class="rounded-full px-3 py-1.5 transition-colors duration-120 hover:bg-secondary hover:text-foreground"
+              active-class="bg-secondary text-foreground"
+            >
               템플릿
             </RouterLink>
           </nav>
@@ -91,6 +97,7 @@ async function logout() {
     </header>
     <!-- 결제 실패 배너 (§8.3 · 설계서 §11.4) — GNB 바로 아래 고정 -->
     <PastDueBanner />
-    <main class="mx-auto w-full max-w-[1200px] flex-1 px-6 py-8"><slot /></main>
+    <!-- 작업 화면이라 마케팅(1200)보다 넓게 — 큰 모니터에서 카드 그리드가 화면을 쓴다 -->
+    <main class="mx-auto w-full max-w-[1440px] flex-1 px-6 py-8"><slot /></main>
   </div>
 </template>

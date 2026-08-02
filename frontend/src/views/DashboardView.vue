@@ -1,6 +1,6 @@
 <script setup>
 // 문서함 (디자인시스템 §12.3) — 카드 그리드·검색·정렬·더보기·undo 토스트·Free 배너
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import AppShell from '@/components/shell/AppShell.vue';
@@ -63,7 +63,13 @@ async function loadPreviews(list) {
   );
 }
 
+// 카드 메뉴는 바깥 클릭으로 닫힌다 (토글 버튼은 @click.stop이라 여기로 오지 않는다)
+function closeMenu() {
+  menuOpenId.value = null;
+}
+
 onMounted(async () => {
+  document.addEventListener('click', closeMenu);
   try {
     stats.value = await api('/api/decks/stats');
     await fetchDecks();
@@ -71,6 +77,8 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+onUnmounted(() => document.removeEventListener('click', closeMenu));
 
 watch([query, sort], () => {
   clearTimeout(debounceTimer);
@@ -176,7 +184,13 @@ function relativeTime(iso) {
 
     <!-- 카드 그리드 -->
     <div v-else class="mt-8 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
-      <article v-for="deck in decks" :key="deck.id" class="group relative">
+      <!-- 오른쪽 클릭도 ⋯ 메뉴를 연다 — 카드에서 기대되는 관례 -->
+      <article
+        v-for="deck in decks"
+        :key="deck.id"
+        class="group relative"
+        @contextmenu.prevent.stop="menuOpenId = menuOpenId === deck.id ? null : deck.id"
+      >
         <div class="overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow duration-120 group-hover:shadow-md">
           <div class="relative aspect-video bg-muted">
             <SlideThumbnail

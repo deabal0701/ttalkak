@@ -8,6 +8,8 @@ import { useUiStore } from '@/stores/ui.js';
 import Card from '@/components/ui/Card.vue';
 import Input from '@/components/ui/Input.vue';
 import Button from '@/components/ui/Button.vue';
+import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
+import { sampleSlide } from '@/components/slide/fixtures.js';
 import { api, ApiError } from '@/api/client.js';
 import { useAuthStore } from '@/stores/auth.js';
 
@@ -31,6 +33,9 @@ const providerMeta = {
   naver: { label: '네이버로 계속하기', bg: '#03C75A', fg: '#FFFFFF', border: '#03C75A' },
 };
 
+// 좌측 쇼케이스 — 실제 템플릿 렌더 3장 (실패해도 로그인 카드는 동작)
+const showcase = ref([]);
+
 onMounted(async () => {
   if (route.query.error === 'oauth') {
     toast.error('소셜 로그인에 실패했습니다. 다시 시도해 주세요.');
@@ -40,6 +45,15 @@ onMounted(async () => {
     providers.value = data.providers;
   } catch {
     providers.value = [];
+  }
+  try {
+    const data = await api('/api/templates');
+    const loaded = await Promise.all(
+      data.templates.slice(0, 3).map((t) => api(`/api/templates/${t.id}`).catch(() => null))
+    );
+    showcase.value = loaded.filter(Boolean);
+  } catch {
+    showcase.value = [];
   }
 });
 
@@ -64,8 +78,31 @@ async function submit() {
 
 <template>
   <MarketingShell>
-    <div class="flex justify-center px-6 py-20">
-      <Card class="w-full max-w-[400px] p-8">
+    <div
+      class="mx-auto grid max-w-[1080px] items-center gap-14 px-6 py-20 lg:grid-cols-[minmax(0,1fr)_400px]"
+    >
+      <!-- 좌: 실물 쇼케이스 (lg 미만에서는 숨김 — 카드가 주인공) -->
+      <aside v-if="showcase.length >= 3" class="hidden lg:block" aria-hidden="true">
+        <h2 class="text-2xl font-bold leading-snug text-foreground">
+          주제 한 줄로,<br />발표 자료가 완성됩니다
+        </h2>
+        <p class="mt-2 text-sm text-muted-foreground">
+          표지부터 수치 슬라이드까지 — 아래는 실제 템플릿으로 그린 예시예요.
+        </p>
+        <div class="relative mt-8 h-[300px]">
+          <div class="absolute left-0 top-8 w-[58%] -rotate-2 overflow-hidden rounded-lg border border-border bg-card shadow-md">
+            <SlideThumbnail :template="showcase[1]" :slide="sampleSlide('big-number')" />
+          </div>
+          <div class="absolute right-0 top-24 w-[58%] rotate-2 overflow-hidden rounded-lg border border-border bg-card shadow-md">
+            <SlideThumbnail :template="showcase[2]" :slide="sampleSlide('bullets-image-right')" />
+          </div>
+          <div class="absolute left-[12%] top-0 w-[62%] overflow-hidden rounded-lg border border-border bg-card shadow-lg">
+            <SlideThumbnail :template="showcase[0]" :slide="sampleSlide('title-cover')" />
+          </div>
+        </div>
+      </aside>
+
+      <Card class="w-full max-w-[400px] justify-self-center p-8 lg:justify-self-end">
         <h1 class="text-center text-2xl font-bold text-foreground">시작하기</h1>
         <p class="mt-2 text-center text-sm text-muted-foreground">
           3분 안에 첫 프레젠테이션을 만들어 보세요

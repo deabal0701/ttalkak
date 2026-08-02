@@ -4,6 +4,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import MarketingShell from '@/components/shell/MarketingShell.vue';
+import Accordion from '@/components/ui/Accordion.vue';
 import Card from '@/components/ui/Card.vue';
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
@@ -39,6 +40,16 @@ const PRO_FEATURES = [
   'PPTX·PDF 내보내기 · 워터마크 제거',
   '전체 템플릿 · 문서 무제한 저장',
   'PDF·DOCX·URL 참고자료 변환',
+];
+
+// 랜딩에서 이관한 FAQ — 요금·정책 질문이라 이 페이지가 제자리다 (푸터 '자주 묻는 질문'이 #faq로 연결)
+const FAQS = [
+  { q: '무료로 어디까지 쓸 수 있나요?', a: '가입 시 120크레딧(덱 약 3개 분량)이 제공됩니다. 무료 플랜은 PDF 내보내기와 워터마크가 적용됩니다.' },
+  { q: '만든 자료를 PowerPoint에서 편집할 수 있나요?', a: '네. Pro 플랜에서 PPTX로 내보내면 PowerPoint·한쇼에서 그대로 편집할 수 있는 파일이 생성됩니다.' },
+  { q: '이미지 저작권은 안전한가요?', a: '슬라이드에 배치되는 이미지·아이콘은 상업적 이용이 허가된 라이선스 자산만 사용하며, 출처를 기록·관리합니다.' },
+  { q: '입력한 내용이 AI 학습에 사용되나요?', a: '아니요. 입력 데이터는 AI 학습에 사용되지 않으며, 업로드 문서는 30일 후 자동 파기됩니다.' },
+  { q: '결제는 어떤 수단을 지원하나요?', a: '토스페이먼츠를 통해 카드 정기결제와 간편결제를 지원할 예정입니다.' },
+  { q: '해지하면 언제까지 쓸 수 있나요?', a: '해지해도 이미 결제한 기간이 끝날 때까지 Pro 혜택이 유지되며, 이후 무료 플랜으로 전환됩니다.' },
 ];
 
 const proCode = computed(() => (cycle.value === 'yearly' ? 'pro_yearly' : 'pro_monthly'));
@@ -238,6 +249,14 @@ function onPackClick() {
         결제는 토스페이먼츠로 안전하게 처리되며, 카드 정보는 딸깍 슬라이드에 저장되지 않습니다.
         결제 후 7일 이내 지급 크레딧 미사용 시 전액 환불됩니다.
       </p>
+
+      <!-- FAQ — 푸터 '자주 묻는 질문' 링크의 목적지 -->
+      <section id="faq" class="mt-20 scroll-mt-24">
+        <h2 class="text-center text-2xl font-bold text-foreground">자주 묻는 질문</h2>
+        <div class="mt-8">
+          <Accordion :items="FAQS" />
+        </div>
+      </section>
     </div>
 
     <CheckoutModal

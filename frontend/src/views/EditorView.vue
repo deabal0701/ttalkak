@@ -17,6 +17,7 @@ import Skeleton from '@/components/ui/Skeleton.vue';
 import CreditBadge from '@/components/ds/CreditBadge.vue';
 import { api, ApiError } from '@/api/client.js';
 import { useAuthStore } from '@/stores/auth.js';
+import { sampleSlide, layoutLabel } from '@/components/slide/fixtures.js';
 import { cn } from '@/lib/utils.js';
 
 const route = useRoute();
@@ -39,6 +40,7 @@ const dragIndex = ref(null);
 const narrow = ref(false);
 const regenerating = ref(false);
 const templates = ref([]);
+const templateDetails = ref({}); // id → 전체 정의 (전환 모달 실렌더용, 모달 첫 오픈 시 로드)
 
 const SAVE_LABEL = {
   saved: '저장됨 ✓',
@@ -91,6 +93,20 @@ async function regenerateSlide() {
   } finally {
     regenerating.value = false;
   }
+}
+
+// 전환 모달 프리뷰 — 지금 편집 중인 덱을 각 템플릿으로 실렌더한다 (색 견본 금지)
+watch(templateModalOpen, async (open) => {
+  if (!open || Object.keys(templateDetails.value).length) return;
+  const loaded = await Promise.all(
+    templates.value.map((t) => api(`/api/templates/${t.id}`).catch(() => null))
+  );
+  loaded.filter(Boolean).forEach((t) => (templateDetails.value[t.id] = t));
+});
+
+/** 대상 템플릿이 아는 레이아웃의 슬라이드를 골라 프리뷰한다 — 없으면 표지 샘플 */
+function previewSlideFor(tpl) {
+  return deck.slides.find((s) => tpl.layouts?.[s.layout]) ?? sampleSlide('title-cover');
 }
 
 /** 템플릿 전환 — 블록 불변, templateId만 교체 (설계서 §6.4) */
@@ -374,16 +390,28 @@ async function goPresent() {
                 type="button"
                 :class="
                   cn(
-                    'rounded-md border px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'overflow-hidden rounded-md border text-left outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     deck.activeSlide?.layout === id
-                      ? 'border-primary bg-accent text-accent-foreground'
-                      : 'border-border text-muted-foreground hover:text-foreground'
+                      ? 'border-primary ring-1 ring-primary'
+                      : 'border-border hover:border-ring'
                   )
                 "
                 :disabled="narrow"
                 @click="deck.changeLayout(id)"
               >
-                {{ id }}
+                <span class="pointer-events-none block border-b border-border">
+                  <SlideThumbnail :template="deck.template" :slide="sampleSlide(id)" />
+                </span>
+                <span
+                  :class="
+                    cn(
+                      'block px-1.5 py-1 text-[11px] leading-tight',
+                      deck.activeSlide?.layout === id ? 'font-medium text-foreground' : 'text-muted-foreground'
+                    )
+                  "
+                >
+                  {{ layoutLabel(id) }}
+                </span>
               </button>
             </div>
           </section>
@@ -424,15 +452,18 @@ async function goPresent() {
       size="md"
       @update:open="addSlideOpen = $event"
     >
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-3">
         <button
           v-for="id in layoutIds"
           :key="id"
           type="button"
-          class="rounded-md border border-border p-3 text-left text-sm text-foreground outline-none hover:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+          class="overflow-hidden rounded-md border border-border text-left outline-none hover:border-ring focus-visible:ring-2 focus-visible:ring-ring"
           @click="addSlide(id)"
         >
-          {{ id }}
+          <span class="pointer-events-none block border-b border-border">
+            <SlideThumbnail :template="deck.template" :slide="sampleSlide(id)" />
+          </span>
+          <span class="block px-2 py-1.5 text-xs text-foreground">{{ layoutLabel(id) }}</span>
         </button>
       </div>
     </Modal>
@@ -460,7 +491,11 @@ async function goPresent() {
           "
           @click="changeTemplate(t.id)"
         >
-          <span class="block aspect-video" :style="{ background: t.colors.bg }">
+          <!-- 지금 편집 중인 덱을 해당 템플릿으로 실렌더 — 정의 로딩 전에는 색 견본 폴백 -->
+          <span v-if="templateDetails[t.id]" class="pointer-events-none block border-b border-border">
+            <SlideThumbnail :template="templateDetails[t.id]" :slide="previewSlideFor(templateDetails[t.id])" />
+          </span>
+          <span v-else class="block aspect-video" :style="{ background: t.colors.bg }">
             <span class="mt-4 ml-3 block h-1 w-8 rounded-full" :style="{ background: t.colors.accent }" />
             <span class="mt-2 ml-3 block text-xs font-bold" :style="{ color: t.colors.primary }">
               {{ t.name }}

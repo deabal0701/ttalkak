@@ -62,6 +62,12 @@ const gridCols = computed(() => {
   const n = props.block?.items?.length ?? 0;
   return n <= 4 ? 2 : 3;
 });
+
+// team-grid: "이름 — 역할" 관례를 이니셜 아바타 + 2줄로 푼다. 구분자가 없으면 한 줄 그대로.
+function teamParts(text) {
+  const [name, ...rest] = String(text ?? '').split(/\s*[—–-]\s*/);
+  return { name: name || String(text ?? ''), role: rest.join(' — '), initial: (name || '?').trim().charAt(0) };
+}
 </script>
 
 <template>
@@ -131,20 +137,41 @@ const gridCols = computed(() => {
         </li>
       </ul>
 
+      <!-- 가로 축 타임라인 — 축선 위에 번호 노드, 아래에 단계 텍스트 (maxItems 5 전제) -->
       <ol
         v-else-if="bulletVariant === 'timeline'"
-        :style="{ display: 'flex', flexDirection: 'column', gap: `${fontSize * 0.7}px` }"
+        :style="{ position: 'relative', display: 'flex', height: '100%' }"
       >
+        <span
+          :style="{
+            position: 'absolute',
+            left: '5%',
+            right: '5%',
+            top: `calc(24% + ${fontSize * 0.8}px)`,
+            height: '2.5px',
+            background: 'var(--t-accent)',
+            opacity: 0.35,
+          }"
+          aria-hidden="true"
+        />
         <li
           v-for="(item, i) in block?.items ?? []"
           :key="i"
-          :style="{ display: 'flex', alignItems: 'center', gap: `${fontSize * 0.7}px` }"
+          :style="{
+            flex: 1,
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            height: '100%',
+          }"
         >
+          <span :style="{ flexBasis: '24%', flexShrink: 0 }" aria-hidden="true" />
           <span
             :style="{
               flexShrink: 0,
-              width: `${fontSize * 1.5}px`,
-              height: `${fontSize * 1.5}px`,
+              width: `${fontSize * 1.6}px`,
+              height: `${fontSize * 1.6}px`,
               borderRadius: '9999px',
               background: 'var(--t-accent)',
               color: 'var(--t-bg)',
@@ -153,40 +180,84 @@ const gridCols = computed(() => {
               justifyContent: 'center',
               fontSize: `${fontSize * 0.8}px`,
               fontWeight: 700,
+              position: 'relative',
             }"
           >
             {{ i + 1 }}
           </span>
-          <span :style="{ fontSize: `${fontSize}px`, color: 'var(--t-text)', wordBreak: 'keep-all' }">
+          <span
+            :style="{
+              marginTop: `${fontSize * 0.7}px`,
+              padding: `0 ${fontSize * 0.35}px`,
+              fontSize: `${fontSize * 0.88}px`,
+              lineHeight: 1.4,
+              color: 'var(--t-text)',
+              textAlign: 'center',
+              wordBreak: 'keep-all',
+            }"
+          >
             {{ item.text }}
           </span>
         </li>
       </ol>
 
+      <!-- 그리드 — 이니셜 아바타 + 이름/역할 2줄 (team-grid 등 "이름 — 역할" 관례) -->
       <div
         v-else
         :style="{
           display: 'grid',
           gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
-          gap: `${fontSize * 0.7}px`,
+          gap: `${fontSize * 0.8}px`,
           height: '100%',
-          alignContent: 'start',
+          alignContent: 'center',
         }"
       >
         <div
           v-for="(item, i) in block?.items ?? []"
           :key="i"
           :style="{
-            borderLeft: `4px solid var(--t-accent)`,
-            paddingLeft: `${fontSize * 0.6}px`,
-            paddingTop: `${fontSize * 0.2}px`,
-            paddingBottom: `${fontSize * 0.2}px`,
-            fontSize: `${fontSize}px`,
-            color: 'var(--t-text)',
-            wordBreak: 'keep-all',
+            display: 'flex',
+            alignItems: 'center',
+            gap: `${fontSize * 0.55}px`,
+            minWidth: 0,
           }"
         >
-          {{ item.text }}
+          <span
+            :style="{
+              flexShrink: 0,
+              width: `${fontSize * 1.9}px`,
+              height: `${fontSize * 1.9}px`,
+              borderRadius: '9999px',
+              background: 'color-mix(in oklab, var(--t-accent) 16%, var(--t-bg))',
+              color: 'var(--t-accent)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: `${fontSize * 0.9}px`,
+              fontWeight: 700,
+            }"
+            aria-hidden="true"
+          >
+            {{ teamParts(item.text).initial }}
+          </span>
+          <span :style="{ display: 'flex', flexDirection: 'column', minWidth: 0 }">
+            <span
+              :style="{
+                fontSize: `${fontSize * 0.95}px`,
+                fontWeight: 600,
+                color: 'var(--t-text)',
+                wordBreak: 'keep-all',
+              }"
+            >
+              {{ teamParts(item.text).name }}
+            </span>
+            <span
+              v-if="teamParts(item.text).role"
+              :style="{ fontSize: `${fontSize * 0.8}px`, color: 'var(--t-muted)', wordBreak: 'keep-all' }"
+            >
+              {{ teamParts(item.text).role }}
+            </span>
+          </span>
         </div>
       </div>
     </template>

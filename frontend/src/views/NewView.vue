@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button.vue';
 import Input from '@/components/ui/Input.vue';
 import Modal from '@/components/ui/Modal.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
+import BrandLogo from '@/components/ds/BrandLogo.vue';
 import SegmentedControl from '@/components/ds/SegmentedControl.vue';
 import StageProgress from '@/components/ds/StageProgress.vue';
 import CreditBadge from '@/components/ds/CreditBadge.vue';
@@ -39,6 +40,44 @@ const LANG_OPTIONS = [
   { value: 'ko', label: '한' },
   { value: 'en', label: '영' },
 ];
+
+// 선택이 결과에 뭘 바꾸는지 알려주는 마이크로카피 (§12.2 — 선택지는 설명을 갖는다)
+const COUNT_HINTS = {
+  8: '약 5분 발표 · 핵심만',
+  12: '약 10분 발표 · 기본',
+  16: '약 15분 발표 · 상세',
+  20: '20분 이상 · 심층 보고',
+};
+const TONE_HINTS = {
+  report: '개조식 · 격식체 — 사내 보고에 적합',
+  presentation: '짧은 문장 — 청중 앞 발표에 적합',
+  casual: '부드러운 어조 — 팀 공유 · 강의에 적합',
+};
+
+// 랜딩과 같은 프리셋 — 클릭하면 예시 주제가 채워진다 (그대로 수정 가능)
+const TOPIC_PRESETS = [
+  { label: '주간보고', topic: '개발팀 8월 1주차 주간 업무 보고' },
+  { label: '사업 제안서', topic: '프랜차이즈 카페 신규 입점 제안' },
+  { label: '강의자료', topic: '비전공자를 위한 생성형 AI 입문 강의' },
+  { label: 'IR', topic: '시리즈 A 투자 유치를 위한 서비스 소개' },
+];
+
+// 1단계 라이브 프리뷰 — 주제를 타이핑하는 대로 표지에 실반영 (LLM 호출 없음)
+const now = new Date();
+const previewDate = `${now.getFullYear()}. ${String(now.getMonth() + 1).padStart(2, '0')}`;
+const previewTemplateDef = computed(
+  () => templateDetails.value[wizard.templateId] ?? Object.values(templateDetails.value)[0] ?? null
+);
+const previewCover = computed(() => ({
+  layout: 'title-cover',
+  blocks: [
+    { type: 'heading', text: (wizard.topic.trim() || '2027년 신제품 출시 전략 보고').slice(0, 30) },
+    {
+      type: 'subheading',
+      text: `${TONE_OPTIONS.find((t) => t.value === wizard.tone)?.label ?? '보고서'} 톤 · ${previewDate}`,
+    },
+  ],
+}));
 
 const selectedTemplate = computed(() =>
   templates.value.find((t) => t.id === wizard.templateId)
@@ -113,8 +152,8 @@ function openDeck() {
   <div class="flex min-h-screen flex-col bg-background">
     <!-- 미니 헤더 -->
     <header class="flex h-14 items-center justify-between border-b border-border px-6">
-      <RouterLink to="/" class="text-base font-extrabold text-foreground">
-        딸깍 <span class="text-primary">슬라이드</span>
+      <RouterLink to="/" aria-label="딸깍 슬라이드 홈">
+        <BrandLogo size="sm" />
       </RouterLink>
       <RouterLink to="/" aria-label="닫기" class="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground">
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -123,9 +162,17 @@ function openDeck() {
       </RouterLink>
     </header>
 
-    <main class="mx-auto w-full max-w-[720px] flex-1 px-6 pb-32 pt-8">
-      <!-- 스텝 인디케이터 -->
-      <ol v-if="wizard.step < 4" class="mb-8 flex items-center gap-3">
+    <!-- 1·3단계는 프리뷰·갤러리가 있어 넓게(화면 크기 따라 확장), 2단계(아웃라인 편집)는 집중형 720px -->
+    <main
+      :class="
+        cn(
+          'mx-auto w-full flex-1 px-6 pb-32 pt-8',
+          wizard.step === 2 ? 'max-w-[720px]' : 'max-w-[1160px] 2xl:max-w-[1400px]'
+        )
+      "
+    >
+      <!-- 스텝 인디케이터 — 넓은 화면에서도 균형이 맞도록 중앙 정렬 -->
+      <ol v-if="wizard.step < 4" class="mb-8 flex items-center justify-center gap-3">
         <li
           v-for="(label, i) in ['옵션', '아웃라인', '템플릿']"
           :key="label"
@@ -157,44 +204,101 @@ function openDeck() {
         </li>
       </ol>
 
-      <!-- Step 1: 옵션 -->
-      <section v-if="wizard.step === 1" class="flex flex-col gap-6">
-        <div>
-          <label for="topic" class="text-sm font-medium text-foreground">어떤 발표를 준비하시나요?</label>
-          <textarea
-            id="topic"
-            v-model="wizard.topic"
-            rows="2"
-            class="mt-2 w-full resize-none rounded-md border border-input bg-background px-3 py-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            placeholder="예: 2027년 신제품 출시 전략 보고"
-            @keydown.meta.enter="submitStep1"
+      <!-- Step 1: 옵션 — 좌 입력 폼 / 우 라이브 프리뷰 (§12.2) -->
+      <section v-if="wizard.step === 1" class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div class="flex flex-col gap-6">
+          <div>
+            <label for="topic" class="text-sm font-medium text-foreground">어떤 발표를 준비하시나요?</label>
+            <textarea
+              id="topic"
+              v-model="wizard.topic"
+              rows="2"
+              class="mt-2 w-full resize-none rounded-md border border-input bg-background px-3 py-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="예: 2027년 신제품 출시 전략 보고"
+              @keydown.meta.enter="submitStep1"
+            />
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              <button
+                v-for="p in TOPIC_PRESETS"
+                :key="p.label"
+                type="button"
+                class="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors duration-120 hover:border-ring hover:text-foreground"
+                @click="wizard.topic = p.topic"
+              >
+                {{ p.label }}
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-start gap-x-8 gap-y-4">
+            <div>
+              <p class="mb-2 text-sm font-medium text-foreground">분량</p>
+              <SegmentedControl v-model="wizard.slideCount" :options="COUNT_OPTIONS" />
+              <p class="mt-1.5 text-xs text-muted-foreground">{{ COUNT_HINTS[wizard.slideCount] }}</p>
+            </div>
+            <div>
+              <p class="mb-2 text-sm font-medium text-foreground">톤</p>
+              <SegmentedControl v-model="wizard.tone" :options="TONE_OPTIONS" />
+              <p class="mt-1.5 text-xs text-muted-foreground">{{ TONE_HINTS[wizard.tone] }}</p>
+            </div>
+            <div>
+              <p class="mb-2 text-sm font-medium text-foreground">언어</p>
+              <SegmentedControl v-model="wizard.language" :options="LANG_OPTIONS" />
+            </div>
+          </div>
+          <SourceDropzone
+            v-model="wizard.source"
+            :lock="sourceLock"
+            @update:model-value="onSourceChange"
           />
         </div>
-        <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <div>
-            <p class="mb-2 text-sm font-medium text-foreground">분량</p>
-            <SegmentedControl v-model="wizard.slideCount" :options="COUNT_OPTIONS" />
+
+        <!-- 라이브 프리뷰 — 주제·톤·분량이 즉시 반영된다 (장식이 아니라 결과 예고) -->
+        <aside
+          v-if="previewTemplateDef"
+          class="sticky top-8 hidden flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm lg:flex"
+          aria-label="표지 미리보기"
+        >
+          <p class="text-sm font-medium text-foreground">
+            미리보기
+            <span class="ml-1 font-normal text-muted-foreground">— 표지가 이렇게 시작돼요</span>
+          </p>
+          <div class="overflow-hidden rounded-md border border-border">
+            <SlideThumbnail :template="previewTemplateDef" :slide="previewCover" />
           </div>
           <div>
-            <p class="mb-2 text-sm font-medium text-foreground">톤</p>
-            <SegmentedControl v-model="wizard.tone" :options="TONE_OPTIONS" />
+            <p class="mb-2 text-xs text-muted-foreground">{{ wizard.slideCount }}장 구성</p>
+            <div class="grid grid-cols-10 gap-1">
+              <span
+                v-for="i in wizard.slideCount"
+                :key="i"
+                :class="
+                  cn(
+                    'aspect-video rounded-[3px]',
+                    i === 1 ? 'bg-primary' : 'border border-border bg-muted'
+                  )
+                "
+                aria-hidden="true"
+              />
+            </div>
           </div>
-          <div>
-            <p class="mb-2 text-sm font-medium text-foreground">언어</p>
-            <SegmentedControl v-model="wizard.language" :options="LANG_OPTIONS" />
-          </div>
-        </div>
-        <SourceDropzone
-          v-model="wizard.source"
-          :lock="sourceLock"
-          @update:model-value="onSourceChange"
-        />
+          <p class="text-xs text-muted-foreground">
+            템플릿은 3단계에서 고를 수 있어요. 생성 후에도 언제든 바꿀 수 있습니다.
+          </p>
+        </aside>
       </section>
 
       <!-- Step 2: 아웃라인 -->
       <section v-else-if="wizard.step === 2" class="flex flex-col gap-3">
         <h1 class="text-xl font-semibold text-foreground">아웃라인을 확인해 주세요</h1>
-        <p class="text-sm text-muted-foreground">제목을 눌러 수정하거나 순서를 바꿀 수 있어요.</p>
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-sm text-muted-foreground">제목을 눌러 수정하거나 순서를 바꿀 수 있어요.</p>
+          <span
+            v-if="!wizard.outlineLoading && wizard.outline.length"
+            class="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-muted-foreground tabular-nums"
+          >
+            총 {{ wizard.outline.length }}장
+          </span>
+        </div>
 
         <p v-if="wizard.outlineError" class="rounded-md bg-[color-mix(in_oklab,var(--color-danger)_9%,white)] p-3 text-sm text-danger-text">
           {{ wizard.outlineError }}
@@ -222,9 +326,21 @@ function openDeck() {
               <span v-if="item.summary" class="block text-xs text-muted-foreground">{{ item.summary }}</span>
             </button>
             <div class="flex shrink-0 gap-0.5 opacity-0 transition-opacity duration-120 group-hover:opacity-100 focus-within:opacity-100">
-              <button type="button" aria-label="위로" class="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" @click="wizard.move(i, -1)">↑</button>
-              <button type="button" aria-label="아래로" class="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" @click="wizard.move(i, 1)">↓</button>
-              <button type="button" aria-label="삭제" class="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-danger-text" @click="wizard.remove(i)">×</button>
+              <button type="button" aria-label="위로" class="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" @click="wizard.move(i, -1)">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m6 15 6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button type="button" aria-label="아래로" class="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" @click="wizard.move(i, 1)">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button type="button" aria-label="삭제" class="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-danger-text" @click="wizard.remove(i)">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+                </svg>
+              </button>
             </div>
           </li>
         </ul>
@@ -324,6 +440,23 @@ function openDeck() {
           :message="wizard.progressMessage"
           class="max-w-[480px]"
         />
+        <!-- 슬라이드가 한 장씩 차오르는 그리드 — 진행률을 '만들어지는 덱'으로 보여준다 -->
+        <div
+          v-if="wizard.generating"
+          class="grid w-full max-w-[520px] grid-cols-6 gap-2"
+          aria-hidden="true"
+        >
+          <span
+            v-for="i in wizard.total || wizard.slideCount"
+            :key="i"
+            :class="
+              cn(
+                'aspect-video rounded border transition-colors duration-300',
+                i <= wizard.current ? 'border-primary/40 bg-accent' : 'border-border bg-muted'
+              )
+            "
+          />
+        </div>
         <template v-if="wizard.generateError">
           <p class="text-center text-base text-muted-foreground">{{ wizard.generateError }}</p>
           <Button variant="secondary" @click="wizard.step = 3">다시 시도</Button>
@@ -337,16 +470,22 @@ function openDeck() {
       v-if="wizard.step < 4"
       class="sticky bottom-0 border-t border-border bg-background/85 backdrop-blur"
     >
-      <div class="mx-auto flex max-w-[720px] items-center justify-between px-6 py-3">
+      <div
+        :class="
+          cn(
+            'mx-auto flex items-center justify-between px-6 py-3',
+            wizard.step === 2 ? 'max-w-[720px]' : 'max-w-[1160px] 2xl:max-w-[1400px]'
+          )
+        "
+      >
         <Button v-if="wizard.step > 1" variant="ghost" @click="wizard.step -= 1">← 이전</Button>
         <span v-else />
-        <Button
-          v-if="wizard.step === 1"
-          :disabled="!wizard.topic.trim()"
-          @click="submitStep1"
-        >
-          아웃라인 만들기
-        </Button>
+        <div v-if="wizard.step === 1" class="flex items-center gap-4">
+          <span class="hidden text-sm text-muted-foreground sm:inline">
+            다음: AI가 {{ wizard.slideCount }}장 목차를 제안해요 · 무료
+          </span>
+          <Button :disabled="!wizard.topic.trim()" @click="submitStep1">아웃라인 만들기</Button>
+        </div>
         <Button
           v-else-if="wizard.step === 2"
           :disabled="wizard.outlineLoading || wizard.outline.length === 0"

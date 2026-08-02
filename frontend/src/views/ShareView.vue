@@ -3,6 +3,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
+import BrandLogo from '@/components/ds/BrandLogo.vue';
 import Button from '@/components/ui/Button.vue';
 import Input from '@/components/ui/Input.vue';
 import Card from '@/components/ui/Card.vue';
@@ -89,8 +90,8 @@ function present() {
     <!-- 미니 바 — 공유가 곧 유입 퍼널 (§12.7) -->
     <header class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
       <div class="flex min-w-0 items-center gap-3">
-        <RouterLink to="/" class="shrink-0 text-base font-extrabold text-foreground">
-          딸깍 <span class="text-primary">슬라이드</span>
+        <RouterLink to="/" class="shrink-0" aria-label="딸깍 슬라이드 홈">
+          <BrandLogo size="sm" />
         </RouterLink>
         <span v-if="deck" class="truncate text-sm text-muted-foreground">{{ deck.title }}</span>
       </div>
