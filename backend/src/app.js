@@ -23,7 +23,7 @@ import { createPrisma } from './lib/prisma.js';
 import { createKv } from './lib/kv.js';
 import { createMailer } from './lib/mailer.js';
 import { createRateLimiter, closeRateLimitRedis } from './lib/rate-limit.js';
-import { createClaudeService } from './lib/claude.js';
+import { createLlmService } from './lib/llm.js';
 import { createQueue, createProgressBus } from './lib/queue.js';
 import { createCreditService } from './services/credits.js';
 import { createAuthService } from './services/auth.js';
@@ -134,7 +134,10 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   );
 
   // ---- 생성 파이프라인 ----
-  const claude = createClaudeService(config, app.log);
+  // 데코레이터 이름은 'claude'를 유지한다(전 서비스가 { claude } 파라미터로 주입받는 기존 계약).
+  // 실제 제공자는 LLM_PROVIDER가 결정한다 — lib/llm.js.
+  const claude = createLlmService(config, app.log);
+  if (config.AI_MODE === 'live') app.log.info({ provider: config.LLM_PROVIDER }, 'LLM 제공자');
   app.decorate('claude', claude);
   app.decorate('generateOutline', createOutlineGenerator({ claude, logger: app.log }));
   const composeDeck = createComposer({ claude, logger: app.log });

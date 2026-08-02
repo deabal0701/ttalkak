@@ -86,7 +86,7 @@
 |---|---|---|---|
 | 토스페이먼츠 | `TOSS_SECRET_KEY`, `TOSS_CLIENT_KEY` | 결제 전 사이클 시뮬레이션 | 가맹 심사, 테스트→라이브 키 발급, 실 카드 검증(설계서 M6 기준), 웹훅 URL 등록 |
 | 소셜 로그인 3종 | `OAUTH_GOOGLE_*`, `OAUTH_KAKAO_*`, `OAUTH_NAVER_*` | 미설정 프로바이더 버튼 비활성 + 안내 | 각 플랫폼 OAuth 앱 등록, redirect URI 설정 |
-| Claude API | `ANTHROPIC_API_KEY` | `AI_MODE=mock` 픽스처 | 키 발급·요금 한도 설정, live 생성 품질 확인 |
+| LLM (Claude/OpenAI) | `LLM_PROVIDER`, `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | `AI_MODE=mock` 픽스처 | 키 발급·요금 한도 설정, live 생성 품질 확인. 기준은 anthropic(§8.2), openai는 대체 경로 |
 | Pexels 사진 | `PEXELS_MODE`, `PEXELS_API_KEY` | `off`=로컬 자산만 / `mock`=픽스처 사진 | 키 발급(무료·즉시), 크레딧 표기 위치 확정 (INTEGRATIONS §7-1) |
 | 이메일 발송 | `RESEND_API_KEY`(또는 SES) | 콘솔 출력 | Resend/SES 계정·발신 도메인 인증 |
 | Sentry / PostHog | `SENTRY_DSN`, `POSTHOG_KEY` | no-op 어댑터 | 프로젝트 생성·키 등록 |
@@ -430,6 +430,10 @@
 ## 6. 결정 기록 (루프 중 자율 결정 — 최신 위)
 
 > 문서에 없는 선택은 "더 단순한 쪽"을 고르고 여기에 한 줄씩 기록한다.
+
+- 2026-08-02 (LLM) **제공자 추상화를 역할 이름으로 풀었다.** 호출부 5곳(outline·compose·regenerate·edit·summarize)은 이제 모델 ID가 아니라 역할('outline' 등)을 넘기고, 각 어댑터(claude.js/openai.js)가 자기 모델로 해석한다. `LLM_PROVIDER=anthropic|openai`로 선택(기본 anthropic — §8.2가 기준이고 openai는 결제·키 사정의 대체 경로). 데코레이터 이름은 `claude`를 유지 — 전 서비스가 `{ claude }`로 주입받는 기존 계약을 리네이밍 파도 없이 지키는 쪽이 단순하다.
+- 2026-08-02 (LLM) OpenAI 어댑터는 **SDK 없이 fetch 직결**(pexels.js 선례 — 필요한 표면이 Chat Completions 하나뿐, 테스트 주입 용이). 구조화 출력은 `json_schema(strict:false)` — strict:true는 전 필드 required를 요구해 우리 동적 스키마(§6.3, level 등 선택 필드)와 충돌한다. 응답은 어차피 zod 재검증 + normalizeDeck 리페어 2층을 통과하므로 소프트 강제로 충분. 모델은 env로 교체 가능(`OPENAI_MODEL_FAST`/`QUALITY`, 기본 gpt-5-mini/gpt-5.1) — 모델 개편이 잦아 코드 수정 없이 바꿔야 한다.
+- 2026-08-02 (LLM) live인데 선택한 제공자의 키가 없으면 **기동 시점에 실패**시킨다(config superRefine). 첫 생성 요청에서야 터지면 사용자 크레딧 선차감·환불 경로까지 끌고 들어간다.
 
 - 2026-08-02 (템플릿) **템플릿 개성은 데이터가 아니라 표현 수단의 문제였다.** S04에서 "기하 공통, 개성은 tokens가 담당"으로 정했는데, 실제로는 10종이 같은 `BASE_LAYOUTS` 객체를 공유해 색만 다른 덱이 됐다. 렌더러도 불투명 단색 사각형만 그릴 수 있었다. → `decor.opacity`·`frame` 외곽선·`box.color:'bg'`(반전 텍스트)·`box.valign` 4종을 더해 표현 폭을 넓히고, **레이아웃 ID·슬롯 계약은 그대로 두되 배치·장식은 템플릿마다 다르게** 간다(템플릿 전환 호환은 유지). 전부 선택 필드라 기존 9종은 무변경. **웹·PPTX 양쪽에 같은 규칙을 구현**한다 — 한쪽만 고치면 화면과 내려받은 파일이 갈라진다.
 - 2026-08-02 (템플릿) 손으로 다듬은 템플릿은 `generate-templates.js`의 `HAND_AUTHORED`에 넣어 **재생성 대상에서 제외**한다. base 기하는 새 템플릿의 출발점일 뿐이고, 완성도를 올리는 순간 그 템플릿은 base를 벗어난다 — 재생성이 그 작업을 통째로 지운다. 한 종씩 다듬어 올릴 때마다 id를 추가한다(첫 사례: `biz-report-navy` v2).

@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { MODELS } from '../lib/claude.js';
 
 // 블록 AI 수정 (설계서 §8.2 "블록 AI 수정") — Haiku, 동기 호출. 1크레딧.
 
@@ -110,7 +109,7 @@ export function createBlockEditor({ claude, logger }) {
       .join('\n');
 
     const { data, usage } = await claude.generate({
-      model: MODELS.edit,
+      model: 'edit',
       system: EDIT_SYSTEM,
       user,
       schema: isBullets ? bulletsResultSchema : textResultSchema,

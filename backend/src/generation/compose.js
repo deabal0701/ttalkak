@@ -1,4 +1,3 @@
-import { MODELS } from '../lib/claude.js';
 import { buildDeckOutputSchema, deckResponseSchema, describeLayouts, normalizeDeck } from './schema.js';
 import { buildComposeSystem, buildComposeUser } from './prompts.js';
 import { mockDeck } from './mock.js';
@@ -21,7 +20,7 @@ export function createComposer({ claude, logger }) {
       raw = mockDeck({ outline, template, topic });
     } else {
       const result = await claude.generate({
-        model: highQuality ? MODELS.composeHighQuality : MODELS.compose,
+        model: highQuality ? 'composeHighQuality' : 'compose',
         system: buildComposeSystem(template, describeLayouts(template)),
         user: buildComposeUser({ outline, topic, tone, language }),
         schema: buildDeckOutputSchema(template),

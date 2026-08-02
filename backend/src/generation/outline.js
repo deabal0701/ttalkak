@@ -1,4 +1,3 @@
-import { MODELS } from '../lib/claude.js';
 import { buildOutlineSchema, outlineResponseSchema } from './schema.js';
 import { OUTLINE_SYSTEM, buildOutlineUser } from './prompts.js';
 import { mockOutline } from './mock.js';
@@ -81,7 +80,7 @@ export function createOutlineGenerator({ claude, logger }) {
     const extract = createSlideExtractor();
     const result = await claude.generateStream(
       {
-        model: MODELS.outline,
+        model: 'outline',
         system: OUTLINE_SYSTEM,
         user: buildOutlineUser(input),
         schema: buildOutlineSchema(),

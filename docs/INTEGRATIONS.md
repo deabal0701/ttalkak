@@ -39,11 +39,21 @@
 - [ ] `backend/src/lib/mailer.js`의 live 구현 채우기(현재 안내 오류 발생) — 템플릿: 매직링크, (M6+) 결제 실패 안내
 - [ ] 발송 테스트: 스팸함 미분류 확인
 
-## 3. Claude API (S06 예정)
+## 3. LLM API (Claude 기본 · OpenAI 대체)
 
+`LLM_PROVIDER=anthropic|openai`로 선택합니다(기본 anthropic — 설계서 §8.2의 품질 기준). `AI_MODE=live`면 선택한 제공자의 키가 없을 때 **기동이 실패**합니다(의도된 안전장치).
+
+**Anthropic (기본)**
 - [ ] [Anthropic Console](https://console.anthropic.com)에서 API 키 발급 → `ANTHROPIC_API_KEY` 기입
 - [ ] 사용량 한도(hard limit) 설정 — 월 예산 기준 (계획서 §9: MAU 10K 기준 $1,600~2,500)
 - [ ] `AI_MODE=live`로 실제 생성 1회 검증 (품질·지연 확인)
+- 참고: 키가 유효해도 **콘솔 크레딧 잔액이 없으면 400**(`credit balance is too low`)이 난다 — 2026-08-02 실검증
+
+**OpenAI (대체 — 국내 카드 결제 이슈 등으로 Anthropic 크레딧을 못 살 때)**
+- [ ] [platform.openai.com](https://platform.openai.com/api-keys)에서 키 발급 → `OPENAI_API_KEY` 기입 + `LLM_PROVIDER="openai"`
+- [ ] 사용량 한도 설정 (Settings → Limits)
+- [ ] 모델 기본값은 gpt-5-mini(빠름)/gpt-5.1(품질) — 개편 시 `OPENAI_MODEL_FAST`/`OPENAI_MODEL_QUALITY`로 코드 수정 없이 교체
+- 주의: 프롬프트는 Claude 기준으로 다듬어져 있어(§8.3) 제공자를 바꾸면 **골든 테스트로 품질 확인** 권장 (`npm test -- golden`)
 
 ## 4. 토스페이먼츠 (S13a — 서버 구현 완료, 실 키·심사만 남음)
 

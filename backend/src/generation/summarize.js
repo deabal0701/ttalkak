@@ -1,4 +1,3 @@
-import { MODELS } from '../lib/claude.js';
 import { normalizeText } from '../lib/documents.js';
 import { SUMMARIZE_SYSTEM, buildSummarizeUser } from './prompts.js';
 import { mockSummary } from './mock.js';
@@ -43,7 +42,7 @@ export function createSourceSummarizer({ claude, logger }) {
       data = mockSummary({ text: clean, label });
     } else {
       const result = await claude.generate({
-        model: MODELS.summarize,
+        model: 'summarize',
         system: SUMMARIZE_SYSTEM,
         user: buildSummarizeUser({ text: clean, label }),
         schema: summarySchema,

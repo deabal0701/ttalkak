@@ -3,6 +3,9 @@ import { AppError, ErrorCodes } from './errors.js';
 
 // Claude API 클라이언트 (설계서 §8.2) — AI_MODE=mock이면 결정적 픽스처, live면 실제 호출.
 // SDK가 429/5xx를 지수 백오프로 자동 재시도(maxRetries)하므로, 여기서는 모델 폴백만 담당한다.
+//
+// 호출부는 실제 모델 ID가 아니라 **역할 이름**('outline'|'compose'|...)을 넘긴다 —
+// LLM_PROVIDER로 제공자를 갈아끼울 때(lib/llm.js) 각 어댑터가 자기 모델로 해석하기 위함이다.
 
 export const MODELS = {
   outline: 'claude-haiku-4-5',
@@ -84,7 +87,8 @@ export function createClaudeService(config, logger) {
      * (429/5xx 재시도는 SDK가 이미 수행 — 여기 도달하면 이미 소진된 상태)
      */
     async generate({ model, system, user, schema, maxTokens, effort }) {
-      const chain = [model, FALLBACK[model]].filter(Boolean);
+      const resolved = MODELS[model] ?? model; // 역할 이름 또는 모델 ID 직접 지정 모두 허용
+      const chain = [resolved, FALLBACK[resolved]].filter(Boolean);
       let lastError;
       for (const candidate of chain) {
         try {
@@ -112,7 +116,7 @@ export function createClaudeService(config, logger) {
      */
     async generateStream({ model, system, user, schema, maxTokens }, onDelta) {
       const stream = getClient().messages.stream({
-        model,
+        model: MODELS[model] ?? model,
         max_tokens: maxTokens ?? 4000,
         system,
         messages: [{ role: 'user', content: user }],

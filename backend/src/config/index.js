@@ -17,6 +17,12 @@ const envSchema = z
     RENDER_BASE_URL: z.string().default(''),
 
     AI_MODE: z.enum(['mock', 'live']).default('mock'),
+    // LLM 제공자 — 생성 품질의 기준은 anthropic(설계서 §8.2). openai는 결제·키 사정에 따른 대체 경로
+    LLM_PROVIDER: z.enum(['anthropic', 'openai']).default('anthropic'),
+    OPENAI_API_KEY: z.string().default(''),
+    // 모델 개편이 잦아 env로 교체 가능하게 둔다 (기본값은 lib/openai.js)
+    OPENAI_MODEL_FAST: z.string().default(''),
+    OPENAI_MODEL_QUALITY: z.string().default(''),
     // Pexels 사진 소스 — off면 로컬 시드 자산만 사용 (src/lib/pexels.js)
     PEXELS_MODE: z.enum(['off', 'mock', 'live']).default('off'),
     PEXELS_API_KEY: z.string().default(''),
@@ -58,6 +64,23 @@ const envSchema = z
     OAUTH_NAVER_CLIENT_SECRET: z.string().default(''),
   })
   .superRefine((env, ctx) => {
+    // AI live인데 선택한 제공자의 키가 없으면 첫 생성에서야 터진다 — 기동 시점에 막는다
+    if (env.AI_MODE === 'live') {
+      if (env.LLM_PROVIDER === 'openai' && !env.OPENAI_API_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['OPENAI_API_KEY'],
+          message: 'AI_MODE=live + LLM_PROVIDER=openai에서는 OPENAI_API_KEY가 필요합니다',
+        });
+      }
+      if (env.LLM_PROVIDER === 'anthropic' && !env.ANTHROPIC_API_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['ANTHROPIC_API_KEY'],
+          message: 'AI_MODE=live + LLM_PROVIDER=anthropic에서는 ANTHROPIC_API_KEY가 필요합니다',
+        });
+      }
+    }
     // 모드가 live인데 키가 없으면 조용히 실패하는 대신 기동을 막는다
     if (env.PEXELS_MODE === 'live' && !env.PEXELS_API_KEY) {
       ctx.addIssue({

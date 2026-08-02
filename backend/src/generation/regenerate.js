@@ -1,4 +1,3 @@
-import { MODELS } from '../lib/claude.js';
 import { deckResponseSchema, normalizeDeck, blockJsonSchemaForSlots } from './schema.js';
 import { COMPOSE_SYSTEM_COMMON } from './prompts.js';
 import { fillSlot } from './mock.js';
@@ -89,7 +88,7 @@ export function createSlideRegenerator({ claude, logger }) {
       .join('\n');
 
     const { data, usage } = await claude.generate({
-      model: MODELS.compose,
+      model: 'compose',
       system: [
         { type: 'text', text: COMPOSE_SYSTEM_COMMON },
         { type: 'text', text: `## 템플릿 지침\n${template.promptHints}` },
