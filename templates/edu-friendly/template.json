@@ -2,7 +2,7 @@
   "id": "edu-friendly",
   "name": "교육 — 프렌들리",
   "category": "강의",
-  "version": 2,
+  "version": 3,
   "tokens": {
     "colors": {
       "bg": "#FFFEF5",
@@ -122,9 +122,9 @@
           "valign": "middle"
         },
         "bullets": {
-          "x": 0.092,
+          "x": 0.13,
           "y": 0.27,
-          "w": 0.83,
+          "w": 0.75,
           "h": 0.59,
           "fontScale": 1.2,
           "valign": "middle"
@@ -148,6 +148,26 @@
           "h": 0.0025,
           "color": "accent",
           "opacity": 0.25
+        },
+        {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.23,
+          "w": 0.83,
+          "h": 0.63,
+          "color": "accent",
+          "opacity": 0.1,
+          "radius": 18
+        },
+        {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.23,
+          "w": 0.008,
+          "h": 0.63,
+          "color": "accent",
+          "opacity": 0.9,
+          "radius": 18
         }
       ],
       "constraints": {
@@ -248,9 +268,9 @@
           "valign": "middle"
         },
         "bullets": {
-          "x": 0.092,
+          "x": 0.13,
           "y": 0.27,
-          "w": 0.83,
+          "w": 0.75,
           "h": 0.59,
           "fontScale": 1.22,
           "valign": "middle"
@@ -274,6 +294,26 @@
           "h": 0.0025,
           "color": "accent",
           "opacity": 0.25
+        },
+        {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.23,
+          "w": 0.83,
+          "h": 0.63,
+          "color": "accent",
+          "opacity": 0.1,
+          "radius": 18
+        },
+        {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.23,
+          "w": 0.008,
+          "h": 0.63,
+          "color": "accent",
+          "opacity": 0.9,
+          "radius": 18
         }
       ],
       "constraints": {
@@ -633,18 +673,18 @@
           "valign": "middle"
         },
         "number": {
-          "x": 0.092,
+          "x": 0.13,
           "y": 0.32,
-          "w": 0.38,
+          "w": 0.3435,
           "h": 0.3,
           "fontScale": 3.6,
           "color": "accent",
           "valign": "middle"
         },
         "caption": {
-          "x": 0.545,
+          "x": 0.5395000000000001,
           "y": 0.33,
-          "w": 0.38,
+          "w": 0.3435,
           "h": 0.28,
           "fontScale": 1.1,
           "valign": "middle"
@@ -670,6 +710,26 @@
           "opacity": 0.25
         },
         {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.25,
+          "w": 0.83,
+          "h": 0.62,
+          "color": "accent",
+          "opacity": 0.1,
+          "radius": 18
+        },
+        {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.25,
+          "w": 0.008,
+          "h": 0.62,
+          "color": "accent",
+          "opacity": 0.9,
+          "radius": 18
+        },
+        {
           "kind": "circle",
           "x": 0.072,
           "y": 0.27,
@@ -680,7 +740,7 @@
         },
         {
           "kind": "bar",
-          "x": 0.508,
+          "x": 0.50575,
           "y": 0.34500000000000003,
           "w": 0.0022,
           "h": 0.25,
@@ -721,9 +781,9 @@
           "valign": "middle"
         },
         "bullets": {
-          "x": 0.092,
+          "x": 0.13,
           "y": 0.28,
-          "w": 0.83,
+          "w": 0.75,
           "h": 0.6,
           "fontScale": 1.05,
           "variant": "timeline",
@@ -748,6 +808,26 @@
           "h": 0.0025,
           "color": "accent",
           "opacity": 0.25
+        },
+        {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.24000000000000002,
+          "w": 0.83,
+          "h": 0.66,
+          "color": "accent",
+          "opacity": 0.1,
+          "radius": 18
+        },
+        {
+          "kind": "bar",
+          "x": 0.09,
+          "y": 0.24000000000000002,
+          "w": 0.008,
+          "h": 0.66,
+          "color": "accent",
+          "opacity": 0.9,
+          "radius": 18
         }
       ],
       "constraints": {
@@ -924,9 +1004,9 @@
           "valign": "middle"
         },
         "bullets": {
-          "x": 0.092,
+          "x": 0.13,
           "y": 0.28,
-          "w": 0.83,
+          "w": 0.75,
           "h": 0.58,
           "fontScale": 1,
           "variant": "grid",

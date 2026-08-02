@@ -2,7 +2,7 @@
   "id": "ir-deep-black",
   "name": "IR — 딥블랙",
   "category": "IR",
-  "version": 2,
+  "version": 3,
   "tokens": {
     "colors": {
       "bg": "#111113",
@@ -616,66 +616,58 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.092,
-          "y": 0.075,
-          "w": 0.83,
-          "h": 0.095,
-          "fontScale": 1.5,
+          "x": 0.09,
+          "y": 0.16,
+          "w": 0.6,
+          "h": 0.08,
+          "fontScale": 1.1,
+          "color": "muted",
           "valign": "middle"
         },
         "number": {
-          "x": 0.092,
-          "y": 0.32,
-          "w": 0.38,
+          "x": 0.09,
+          "y": 0.3,
+          "w": 0.82,
           "h": 0.3,
-          "fontScale": 3.8,
+          "fontScale": 5,
           "color": "accent",
           "valign": "middle"
         },
         "caption": {
-          "x": 0.545,
-          "y": 0.33,
-          "w": 0.38,
-          "h": 0.28,
-          "fontScale": 1.1,
-          "valign": "middle"
+          "x": 0.09,
+          "y": 0.66,
+          "w": 0.62,
+          "h": 0.1,
+          "fontScale": 1.15,
+          "valign": "top"
         }
       },
       "decor": [
         {
-          "kind": "bar",
-          "x": 0.07,
-          "y": 0.088,
-          "w": 0.005,
-          "h": 0.068,
-          "color": "accent"
+          "kind": "circle",
+          "x": 0.52,
+          "y": 0.05,
+          "w": 0.56,
+          "h": 0.95,
+          "color": "accent",
+          "opacity": 0.1
         },
         {
           "kind": "bar",
-          "x": 0.07,
-          "y": 0.195,
-          "w": 0.86,
+          "x": 0.09,
+          "y": 0.63,
+          "w": 0.4,
           "h": 0.0025,
           "color": "muted",
-          "opacity": 0.3
-        },
-        {
-          "kind": "circle",
-          "x": 0.072,
-          "y": 0.27,
-          "w": 0.115,
-          "h": 0.205,
-          "color": "accent",
-          "opacity": 0.15
+          "opacity": 0.4
         },
         {
           "kind": "bar",
-          "x": 0.508,
-          "y": 0.34500000000000003,
-          "w": 0.0022,
-          "h": 0.25,
-          "color": "muted",
-          "opacity": 0.45
+          "x": 0.09,
+          "y": 0.115,
+          "w": 0.07,
+          "h": 0.008,
+          "color": "accent"
         }
       ],
       "constraints": {
@@ -774,101 +766,82 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.092,
-          "y": 0.075,
-          "w": 0.83,
-          "h": 0.095,
-          "fontScale": 1.5,
+          "x": 0.09,
+          "y": 0.09,
+          "w": 0.82,
+          "h": 0.09,
+          "fontScale": 1.4,
           "valign": "middle"
         },
         "label-left": {
-          "x": 0.107,
-          "y": 0.275,
-          "w": 0.35,
+          "x": 0.09,
+          "y": 0.3,
+          "w": 0.33,
           "h": 0.075,
-          "fontScale": 1,
-          "color": "primary",
+          "fontScale": 1.05,
+          "color": "accent",
           "valign": "middle"
         },
         "bullets-left": {
-          "x": 0.107,
-          "y": 0.375,
-          "w": 0.35,
-          "h": 0.48,
+          "x": 0.09,
+          "y": 0.4,
+          "w": 0.33,
+          "h": 0.42,
           "fontScale": 0.95,
-          "valign": "middle"
+          "valign": "top"
         },
         "label-right": {
-          "x": 0.537,
-          "y": 0.275,
-          "w": 0.35,
+          "x": 0.57,
+          "y": 0.3,
+          "w": 0.33,
           "h": 0.075,
-          "fontScale": 1,
-          "color": "primary",
+          "fontScale": 1.05,
+          "color": "muted",
           "valign": "middle"
         },
         "bullets-right": {
-          "x": 0.537,
-          "y": 0.375,
-          "w": 0.35,
-          "h": 0.48,
+          "x": 0.57,
+          "y": 0.4,
+          "w": 0.33,
+          "h": 0.42,
           "fontScale": 0.95,
-          "valign": "middle"
+          "valign": "top"
         }
       },
       "decor": [
         {
           "kind": "bar",
-          "x": 0.07,
-          "y": 0.088,
-          "w": 0.005,
-          "h": 0.068,
-          "color": "accent"
+          "x": 0.5,
+          "y": 0.26,
+          "w": 0.5,
+          "h": 0.62,
+          "color": "text",
+          "opacity": 0.04
         },
         {
           "kind": "bar",
-          "x": 0.07,
-          "y": 0.195,
-          "w": 0.86,
-          "h": 0.0025,
+          "x": 0.09,
+          "y": 0.225,
+          "w": 0.82,
+          "h": 0.0022,
           "color": "muted",
           "opacity": 0.3
         },
         {
           "kind": "bar",
-          "x": 0.085,
-          "y": 0.25,
-          "w": 0.395,
-          "h": 0.63,
-          "color": "text",
-          "opacity": 0.06,
-          "radius": 4
-        },
-        {
-          "kind": "bar",
-          "x": 0.515,
-          "y": 0.25,
-          "w": 0.395,
-          "h": 0.63,
-          "color": "accent",
-          "opacity": 0.1,
-          "radius": 4
-        },
-        {
-          "kind": "bar",
-          "x": 0.107,
-          "y": 0.358,
-          "w": 0.06,
+          "x": 0.09,
+          "y": 0.385,
+          "w": 0.05,
           "h": 0.006,
           "color": "accent"
         },
         {
           "kind": "bar",
-          "x": 0.537,
-          "y": 0.358,
-          "w": 0.06,
+          "x": 0.57,
+          "y": 0.385,
+          "w": 0.05,
           "h": 0.006,
-          "color": "accent"
+          "color": "muted"
         }
       ],
       "constraints": {
