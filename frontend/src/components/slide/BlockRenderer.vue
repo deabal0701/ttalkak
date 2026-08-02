@@ -68,6 +68,28 @@ function teamParts(text) {
   const [name, ...rest] = String(text ?? '').split(/\s*[—–-]\s*/);
   return { name: name || String(text ?? ''), role: rest.join(' — '), initial: (name || '?').trim().charAt(0) };
 }
+
+// process 변형 — 단계가 진행될수록 primary→accent로 옮겨가 흐름의 방향을 색으로도 보여준다
+function stepColor(i, total) {
+  const t = total > 1 ? Math.round((i / (total - 1)) * 100) : 0;
+  return `color-mix(in oklab, var(--t-accent) ${t}%, var(--t-primary))`;
+}
+
+/**
+ * stack 변형 — level 0 항목이 계층 이름, 뒤따르는 level 1 항목이 그 계층의 구성요소.
+ * 시스템 구성도를 블록 8타입을 늘리지 않고 bullets 데이터로 표현하기 위한 규약이다.
+ */
+const stackLayers = computed(() => {
+  const layers = [];
+  for (const item of props.block?.items ?? []) {
+    if ((item.level ?? 0) === 0 || layers.length === 0) {
+      layers.push({ title: item.text, parts: [] });
+    } else {
+      layers[layers.length - 1].parts.push(item.text);
+    }
+  }
+  return layers;
+});
 </script>
 
 <template>
@@ -200,6 +222,132 @@ function teamParts(text) {
           </span>
         </li>
       </ol>
+
+      <!-- process — 셰브론 화살표로 이어지는 단계 흐름 (제안서·보고서의 프로세스 도식) -->
+      <ol
+        v-else-if="bulletVariant === 'process'"
+        :style="{ display: 'flex', alignItems: 'stretch', height: '100%', gap: 0 }"
+      >
+        <li
+          v-for="(item, i) in block?.items ?? []"
+          :key="i"
+          :style="{
+            flex: 1,
+            minWidth: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: `${fontSize * 0.4}px`,
+            padding: `${fontSize * 0.5}px ${fontSize * 0.9}px`,
+            marginLeft: i === 0 ? 0 : `-${fontSize * 0.75}px`,
+            background: stepColor(i, (block?.items ?? []).length),
+            color: 'var(--t-bg)',
+            clipPath:
+              i === 0
+                ? `polygon(0 0, calc(100% - ${fontSize * 0.75}px) 0, 100% 50%, calc(100% - ${fontSize * 0.75}px) 100%, 0 100%)`
+                : `polygon(0 0, calc(100% - ${fontSize * 0.75}px) 0, 100% 50%, calc(100% - ${fontSize * 0.75}px) 100%, 0 100%, ${fontSize * 0.75}px 50%)`,
+          }"
+        >
+          <span
+            :style="{
+              flexShrink: 0,
+              fontSize: `${fontSize * 0.72}px`,
+              fontWeight: 700,
+              opacity: 0.75,
+              fontFamily: 'var(--t-font-heading)',
+            }"
+            aria-hidden="true"
+          >
+            {{ String(i + 1).padStart(2, '0') }}
+          </span>
+          <span
+            :style="{
+              fontSize: `${fontSize * 0.86}px`,
+              fontWeight: 600,
+              lineHeight: 1.35,
+              textAlign: 'center',
+              wordBreak: 'keep-all',
+            }"
+          >
+            {{ item.text }}
+          </span>
+        </li>
+      </ol>
+
+      <!-- stack — 계층 구조도. level 0 = 계층 이름, level 1 = 그 계층의 구성요소 -->
+      <div
+        v-else-if="bulletVariant === 'stack'"
+        :style="{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: `${fontSize * 0.4}px`,
+          height: '100%',
+          justifyContent: 'center',
+        }"
+      >
+        <div
+          v-for="(layer, i) in stackLayers"
+          :key="i"
+          :style="{
+            display: 'flex',
+            alignItems: 'stretch',
+            borderRadius: '6px',
+            overflow: 'hidden',
+            border: '1px solid color-mix(in oklab, var(--t-muted) 35%, var(--t-bg))',
+          }"
+        >
+          <span
+            :style="{
+              flexShrink: 0,
+              width: '26%',
+              display: 'flex',
+              alignItems: 'center',
+              padding: `${fontSize * 0.5}px ${fontSize * 0.6}px`,
+              background: stepColor(i, stackLayers.length),
+              color: 'var(--t-bg)',
+              fontSize: `${fontSize * 0.88}px`,
+              fontWeight: 700,
+              lineHeight: 1.3,
+              wordBreak: 'keep-all',
+            }"
+          >
+            {{ layer.title }}
+          </span>
+          <span
+            :style="{
+              flex: 1,
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: `${fontSize * 0.35}px`,
+              padding: `${fontSize * 0.45}px ${fontSize * 0.6}px`,
+              background: 'color-mix(in oklab, var(--t-accent) 7%, var(--t-bg))',
+            }"
+          >
+            <span
+              v-for="(part, j) in layer.parts"
+              :key="j"
+              :style="{
+                padding: `${fontSize * 0.22}px ${fontSize * 0.5}px`,
+                borderRadius: '4px',
+                background: 'var(--t-bg)',
+                border: '1px solid color-mix(in oklab, var(--t-muted) 30%, var(--t-bg))',
+                fontSize: `${fontSize * 0.76}px`,
+                color: 'var(--t-text)',
+                wordBreak: 'keep-all',
+              }"
+            >
+              {{ part }}
+            </span>
+            <span
+              v-if="!layer.parts.length"
+              :style="{ fontSize: `${fontSize * 0.76}px`, color: 'var(--t-muted)' }"
+            >
+              구성요소를 하위 항목으로 추가하세요
+            </span>
+          </span>
+        </div>
+      </div>
 
       <!-- 그리드 — 이니셜 아바타 + 이름/역할 2줄 (team-grid 등 "이름 — 역할" 관례) -->
       <div

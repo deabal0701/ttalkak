@@ -284,6 +284,37 @@ function buildLayouts(S) {
       constraints: { heading: { maxChars: 26 }, bullets: { maxItems: 6, maxCharsPerItem: 30 } },
     },
 
+    // 다이어그램 2종 — 같은 bullets 데이터를 variant가 다른 도형으로 그린다
+    'process-flow': {
+      slots: [
+        { name: 'heading', type: 'heading' },
+        { name: 'bullets', type: 'bullets' },
+      ],
+      boxes: {
+        heading: H.headingBox,
+        bullets: box(BX, bodyY + 0.08, BW, 0.22, {
+          fontScale: 1, variant: 'process', valign: 'middle',
+        }),
+      },
+      decor: [...header(), ...card(bodyY + 0.03, 0.32)],
+      constraints: { heading: { maxChars: 26 }, bullets: { maxItems: 5, maxCharsPerItem: 14 } },
+    },
+
+    architecture: {
+      slots: [
+        { name: 'heading', type: 'heading' },
+        { name: 'bullets', type: 'bullets' },
+      ],
+      boxes: {
+        heading: H.headingBox,
+        bullets: box(BX, bodyY, BW, bodyH - 0.02, {
+          fontScale: 1, variant: 'stack', valign: 'middle',
+        }),
+      },
+      decor: header(),
+      constraints: { heading: { maxChars: 26 }, bullets: { maxItems: 12, maxCharsPerItem: 16 } },
+    },
+
     closing: S.closing(),
   };
   return layouts;
@@ -569,6 +600,32 @@ function buildSidebarLayouts() {
       constraints: { heading: { maxChars: 26 }, bullets: { maxItems: 6, maxCharsPerItem: 30 } },
     },
 
+    'process-flow': {
+      slots: [
+        { name: 'heading', type: 'heading' },
+        { name: 'bullets', type: 'bullets' },
+      ],
+      boxes: {
+        heading: sbHeading,
+        bullets: box(0.36, 0.38, 0.58, 0.24, { fontScale: 0.95, variant: 'process', valign: 'middle' }),
+      },
+      decor: sidebar(),
+      constraints: { heading: { maxChars: 26 }, bullets: { maxItems: 4, maxCharsPerItem: 14 } },
+    },
+
+    architecture: {
+      slots: [
+        { name: 'heading', type: 'heading' },
+        { name: 'bullets', type: 'bullets' },
+      ],
+      boxes: {
+        heading: sbHeading,
+        bullets: box(X, 0.14, W, 0.72, { fontScale: 0.95, variant: 'stack', valign: 'middle' }),
+      },
+      decor: sidebar(),
+      constraints: { heading: { maxChars: 26 }, bullets: { maxItems: 12, maxCharsPerItem: 16 } },
+    },
+
     closing: fullBleed(coverSlots, 'heading', {
       slab: 'primary', scale: 2.4, subScale: 1,
       extra: [circle(0.74, 0.42, 0.34, 0.6, 'accent', 0.14)],
@@ -834,6 +891,29 @@ function buildProposalLayouts() {
       },
       decor: [...headerDecor, bar(0.075, BY, 0.85, BH, 'accent', 0.06, 6)],
       constraints: { ...HEAD_RULES, bullets: { maxItems: 6, maxCharsPerItem: 30 } },
+    },
+
+    // 제안서에서 가장 많이 쓰이는 두 장 — 추진 절차와 시스템 구성도
+    'process-flow': {
+      slots: HEAD_SLOTS.concat({ name: 'bullets', type: 'bullets' }),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.075, BY + 0.16, 0.85, 0.22, {
+          fontScale: 0.95, variant: 'process', valign: 'middle',
+        }),
+      },
+      decor: [...headerDecor, bar(0.075, BY + 0.08, 0.85, 0.38, 'accent', 0.06, 6)],
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 5, maxCharsPerItem: 14 } },
+    },
+
+    architecture: {
+      slots: HEAD_SLOTS.concat({ name: 'bullets', type: 'bullets' }),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.075, BY, 0.85, BH, { fontScale: 0.92, variant: 'stack', valign: 'middle' }),
+      },
+      decor: headerDecor,
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 12, maxCharsPerItem: 16 } },
     },
 
     closing: {

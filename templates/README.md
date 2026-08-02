@@ -28,9 +28,12 @@
 | `timeline` | heading, bullets | 단계·일정. 불릿 ≤5개 ≤30자, box variant `timeline` |
 | `comparison` | heading, label-left:subheading, bullets-left:bullets, label-right:subheading, bullets-right:bullets | 비교. 라벨 ≤16자 |
 | `team-grid` | heading, bullets | 팀·항목 그리드. variant `grid`, ≤6개 ≤30자 |
+| `process-flow` | heading, bullets | 단계 흐름. variant `process` — 셰브론 화살표. ≤5개 ≤14자 |
+| `architecture` | heading, bullets | 계층 구조도. variant `stack` — level 0=계층 이름, level 1=그 계층 구성요소. ≤12개 ≤16자 |
 | `closing` | heading, subheading | 마무리. heading ≤20자 |
 
-- `variant`(box 선택 필드)는 렌더러가 목록형 데이터를 타임라인/그리드로 그리기 위한 힌트다. 데이터 모델은 여전히 `bullets`.
+- `variant`(box 선택 필드)는 렌더러가 같은 `bullets` 데이터를 다른 도형으로 그리기 위한 힌트다 — 블록 타입을 늘리지 않고 표현만 넓힌다.
+  `process`·`stack`은 PPTX에서도 평범한 불릿으로 떨어지지 않고 셰브론·계층 도형으로 나간다(render-pptx.js).
 - 모든 슬롯은 필수다 — LLM 출력 스키마가 슬롯 순서대로 블록을 강제한다(§6.3).
 
 ## 표현 수단 (box · decor)
@@ -48,7 +51,7 @@
 | `valign` | top·middle·bottom | **세로 정렬**. 글자 수가 달라도 기준선이 안 흔들린다 |
 | `color` | primary·accent·text·muted·**bg** | `bg`는 배경색으로 글자를 찍는다 — 어두운 면 위 반전 텍스트 |
 | `fit` `radius` | image 전용 | 채움 방식·모서리 |
-| `variant` | timeline·grid | bullets 렌더 힌트 |
+| `variant` | timeline·grid·process·stack | bullets 렌더 힌트 |
 
 **decor** (장식 도형 — 슬롯 뒤에 깔린다)
 

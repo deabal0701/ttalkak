@@ -1076,6 +1076,142 @@
         }
       }
     },
+    "process-flow": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.055,
+          "y": 0.15,
+          "w": 0.195,
+          "h": 0.45,
+          "fontScale": 1.4,
+          "color": "bg",
+          "valign": "top"
+        },
+        "bullets": {
+          "x": 0.36,
+          "y": 0.38,
+          "w": 0.58,
+          "h": 0.24,
+          "fontScale": 0.95,
+          "variant": "process",
+          "valign": "middle"
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0,
+          "y": 0,
+          "w": 0.3,
+          "h": 1,
+          "color": "primary"
+        },
+        {
+          "kind": "circle",
+          "x": 0.02,
+          "y": 0.72,
+          "w": 0.2,
+          "h": 0.36,
+          "color": "bg",
+          "opacity": 0.08
+        },
+        {
+          "kind": "bar",
+          "x": 0.055,
+          "y": 0.115,
+          "w": 0.055,
+          "h": 0.008,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 4,
+          "maxCharsPerItem": 14
+        }
+      }
+    },
+    "architecture": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.055,
+          "y": 0.15,
+          "w": 0.195,
+          "h": 0.45,
+          "fontScale": 1.4,
+          "color": "bg",
+          "valign": "top"
+        },
+        "bullets": {
+          "x": 0.375,
+          "y": 0.14,
+          "w": 0.555,
+          "h": 0.72,
+          "fontScale": 0.95,
+          "variant": "stack",
+          "valign": "middle"
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0,
+          "y": 0,
+          "w": 0.3,
+          "h": 1,
+          "color": "primary"
+        },
+        {
+          "kind": "circle",
+          "x": 0.02,
+          "y": 0.72,
+          "w": 0.2,
+          "h": 0.36,
+          "color": "bg",
+          "opacity": 0.08
+        },
+        {
+          "kind": "bar",
+          "x": 0.055,
+          "y": 0.115,
+          "w": 0.055,
+          "h": 0.008,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 12,
+          "maxCharsPerItem": 16
+        }
+      }
+    },
     "closing": {
       "slots": [
         {

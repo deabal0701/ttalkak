@@ -955,6 +955,124 @@
         }
       }
     },
+    "process-flow": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.07,
+          "y": 0.03,
+          "w": 0.86,
+          "h": 0.09,
+          "fontScale": 1.35,
+          "valign": "middle",
+          "color": "bg"
+        },
+        "bullets": {
+          "x": 0.092,
+          "y": 0.32,
+          "w": 0.83,
+          "h": 0.22,
+          "fontScale": 1,
+          "variant": "process",
+          "valign": "middle"
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 0.15,
+          "color": "primary"
+        },
+        {
+          "kind": "bar",
+          "x": 0,
+          "y": 0.15,
+          "w": 1,
+          "h": 0.006,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 5,
+          "maxCharsPerItem": 14
+        }
+      }
+    },
+    "architecture": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.07,
+          "y": 0.03,
+          "w": 0.86,
+          "h": 0.09,
+          "fontScale": 1.35,
+          "valign": "middle",
+          "color": "bg"
+        },
+        "bullets": {
+          "x": 0.092,
+          "y": 0.24,
+          "w": 0.83,
+          "h": 0.62,
+          "fontScale": 1,
+          "variant": "stack",
+          "valign": "middle"
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 0.15,
+          "color": "primary"
+        },
+        {
+          "kind": "bar",
+          "x": 0,
+          "y": 0.15,
+          "w": 1,
+          "h": 0.006,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 12,
+          "maxCharsPerItem": 16
+        }
+      }
+    },
     "closing": {
       "slots": [
         {

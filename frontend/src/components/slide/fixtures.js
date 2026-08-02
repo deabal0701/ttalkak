@@ -177,6 +177,43 @@ export const SAMPLE_SLIDES = {
       },
     ],
   },
+  'process-flow': {
+    layout: 'process-flow',
+    blocks: [
+      { type: 'heading', text: '서비스 개시 절차' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '요건 확정', level: 0 },
+          { text: '설계·개발', level: 0 },
+          { text: '통합 시험', level: 0 },
+          { text: '이행·오픈', level: 0 },
+        ],
+      },
+    ],
+  },
+  architecture: {
+    layout: 'architecture',
+    blocks: [
+      { type: 'heading', text: '시스템 구성' },
+      {
+        type: 'bullets',
+        items: [
+          { text: '표현 계층', level: 0 },
+          { text: '스마트웹', level: 1 },
+          { text: '모바일 앱', level: 1 },
+          { text: '관리자 포털', level: 1 },
+          { text: '응용 계층', level: 0 },
+          { text: '인증·SSO', level: 1 },
+          { text: '상품 관리', level: 1 },
+          { text: '거래 처리', level: 1 },
+          { text: '데이터 계층', level: 0 },
+          { text: '계정계 DB', level: 1 },
+          { text: '로그·감사', level: 1 },
+        ],
+      },
+    ],
+  },
   closing: {
     layout: 'closing',
     blocks: [
@@ -204,6 +241,8 @@ export const LAYOUT_LABELS = {
   timeline: '타임라인',
   comparison: '비교',
   'team-grid': '팀 소개',
+  'process-flow': '프로세스 흐름',
+  architecture: '시스템 구성도',
   closing: '클로징',
 };
 

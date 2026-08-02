@@ -17,6 +17,10 @@ export const STANDARD_LAYOUT_IDS = [
   'team-grid',
   'closing',
   'agenda',
+  // 다이어그램 계열 (S18) — 제안서·보고서에서 사진보다 도형이 필요한 자리를 채운다.
+  // 데이터는 bullets 그대로 쓰고 box.variant가 그리는 방식을 정한다(렌더러 1벌 원칙 유지).
+  'process-flow', // 단계 흐름 (셰브론 화살표)
+  'architecture', // 계층 구조도 (level 0 = 계층 이름, level 1 = 그 계층의 구성요소)
 ];
 
 export const CATEGORIES = ['보고서', '제안서', 'IR', '강의', '회사소개', '기타'];
@@ -48,7 +52,8 @@ const boxSchema = z.object({
   // 템플릿 토큰 참조. `bg`는 배경색으로 글자를 찍는다 —
   // primary decor 위에 텍스트를 얹는 반전 구성(표지·섹션 구분)에 필요하다.
   color: z.enum(['primary', 'accent', 'text', 'muted', 'bg']).optional(),
-  variant: z.enum(['timeline', 'grid']).optional(), // 렌더 힌트 (templates/README.md)
+  // 렌더 힌트 (templates/README.md) — 같은 bullets 데이터를 다른 도형으로 그린다
+  variant: z.enum(['timeline', 'grid', 'process', 'stack']).optional(),
 });
 
 const slotSchema = z.object({

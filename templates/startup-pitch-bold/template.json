@@ -879,6 +879,106 @@
         }
       }
     },
+    "process-flow": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.07,
+          "y": 0.08,
+          "w": 0.86,
+          "h": 0.16,
+          "fontScale": 1.8,
+          "valign": "middle"
+        },
+        "bullets": {
+          "x": 0.09,
+          "y": 0.42000000000000004,
+          "w": 0.7,
+          "h": 0.22,
+          "fontScale": 1,
+          "variant": "process",
+          "valign": "middle"
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.27,
+          "w": 0.12,
+          "h": 0.012,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 5,
+          "maxCharsPerItem": 14
+        }
+      }
+    },
+    "architecture": {
+      "slots": [
+        {
+          "name": "heading",
+          "type": "heading"
+        },
+        {
+          "name": "bullets",
+          "type": "bullets"
+        }
+      ],
+      "boxes": {
+        "heading": {
+          "x": 0.07,
+          "y": 0.08,
+          "w": 0.86,
+          "h": 0.16,
+          "fontScale": 1.8,
+          "valign": "middle"
+        },
+        "bullets": {
+          "x": 0.09,
+          "y": 0.34,
+          "w": 0.7,
+          "h": 0.52,
+          "fontScale": 1,
+          "variant": "stack",
+          "valign": "middle"
+        }
+      },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.27,
+          "w": 0.12,
+          "h": 0.012,
+          "color": "accent"
+        }
+      ],
+      "constraints": {
+        "heading": {
+          "maxChars": 26
+        },
+        "bullets": {
+          "maxItems": 12,
+          "maxCharsPerItem": 16
+        }
+      }
+    },
     "closing": {
       "slots": [
         {
