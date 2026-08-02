@@ -323,6 +323,45 @@ describe('참고자료 API', () => {
       }
     });
 
+    it('텍스트 붙여넣기 → 요약된 참고자료 (파일·user_assets 기록 없음)', async () => {
+      const text =
+        '스마트 물류 자동화 플랫폼 구축 계획. 현재 수작업 분류로 출고 지연이 잦고 오배송률이 1.8%다. ' +
+        'AGV 12대와 자동 분류기를 도입해 시간당 처리량을 3배로 올리고, 오배송률을 0.5% 이하로 낮춘다. ' +
+        '1단계는 수도권 허브, 2단계는 전국 5개 거점으로 확대한다.';
+      const before = await app.prisma.userAsset.count({ where: { userId: user.id } });
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/documents/from-text',
+        ...auth(),
+        payload: { text },
+      });
+      expect(res.statusCode).toBe(200);
+      const { source } = res.json().data;
+      expect(source.origin).toBe('text');
+      expect(source.kind).toBe('text');
+      expect(source.chars).toBe(text.length);
+      expect(source.topic).toBeTruthy();
+      expect(source.keyPoints.length).toBeGreaterThan(0);
+      expect(source.sourceText).toBeTruthy();
+
+      // 디스크 실체가 없으므로 파기 대상 기록도 없어야 한다 (URL과 같은 원칙)
+      const after = await app.prisma.userAsset.count({ where: { userId: user.id } });
+      expect(after).toBe(before);
+    });
+
+    it('텍스트 길이 제한 — 50자 미만·2,000자 초과는 400', async () => {
+      for (const text of ['너무 짧은 내용', '가'.repeat(2001)]) {
+        const res = await app.inject({
+          method: 'POST',
+          url: '/api/documents/from-text',
+          ...auth(),
+          payload: { text },
+        });
+        expect(res.statusCode, `길이 ${text.length}`).toBe(400);
+      }
+    });
+
     it('참고자료가 아웃라인·덱 생성까지 이어진다', async () => {
       const upload = await uploadTxt();
       const { source } = upload.json().data;

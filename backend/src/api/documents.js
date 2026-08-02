@@ -8,6 +8,9 @@ import { assertDocumentPlan } from '../services/documents.js';
 // 응답은 요약 결과만 담는다: 원문은 서버 디스크에만 남고 클라이언트로 나가지 않는다.
 
 const urlSchema = z.object({ url: z.string().trim().min(8).max(2000) });
+// 붙여넣기 상한 2000자 — 그 이상은 파일 업로드가 맞다(추출·페이지 정보가 살아 있는 경로).
+// 하한 50자 — 요약할 거리가 없는 입력은 주제란(300자)에 쓰는 편이 낫다.
+const textSchema = z.object({ text: z.string().trim().min(50).max(2000) });
 
 /** 클라이언트에 노출할 형태 — 파일 경로 등 서버 내부 정보는 제외 */
 function publicSource(source) {
@@ -65,5 +68,12 @@ export async function documentRoutes(app) {
     const { url } = parseBody(urlSchema, req.body);
     const source = await app.documentService.ingestUrl({ userId: req.user.id, url });
     return { data: { source: { ...publicSource(source), url: source.url } } };
+  });
+
+  app.post('/api/documents/from-text', { preHandler: app.requireAuth }, async (req) => {
+    await guard(req);
+    const { text } = parseBody(textSchema, req.body);
+    const source = await app.documentService.ingestText({ userId: req.user.id, text });
+    return { data: { source: publicSource(source) } };
   });
 }

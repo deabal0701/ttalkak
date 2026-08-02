@@ -1,6 +1,7 @@
 <script setup>
 // 참고자료 dropzone (디자인시스템 §12.2 — "접힌 dropzone, 선택 사항임을 명시").
-// PDF·DOCX·TXT 업로드 또는 URL 붙여넣기 → 서버가 요약 → 위저드가 그 요약을 아웃라인에 넘긴다.
+// PDF·DOCX·TXT 업로드, URL, 또는 텍스트 직접 붙여넣기(2,000자) → 서버가 요약 →
+// 위저드가 그 요약을 아웃라인에 넘긴다. 주제란(300자)에 안 들어가는 긴 정리는 여기로.
 import { ref, computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { api, upload, ApiError } from '@/api/client.js';
@@ -16,12 +17,20 @@ const emit = defineEmits(['update:modelValue']);
 
 const ACCEPT = '.pdf,.docx,.txt,.md';
 
+const TEXT_MAX = 2000; // 서버 zod와 동일 — 그 이상은 파일 업로드 경로가 맞다
+const TEXT_MIN = 50;
+
 const open = ref(Boolean(props.modelValue));
 const dragging = ref(false);
 const loading = ref(false);
 const error = ref('');
 const url = ref('');
 const fileInput = ref(null);
+const pasteOpen = ref(false);
+const pasteText = ref('');
+
+const pasteLength = computed(() => pasteText.value.trim().length);
+const pasteReady = computed(() => pasteLength.value >= TEXT_MIN && pasteLength.value <= TEXT_MAX);
 
 const source = computed(() => props.modelValue);
 const locked = computed(() => Boolean(props.lock));
@@ -74,6 +83,19 @@ function submitUrl() {
   });
 }
 
+function submitText() {
+  if (!pasteReady.value) return;
+  run(async () => {
+    const data = await api('/api/documents/from-text', {
+      method: 'POST',
+      body: { text: pasteText.value.trim() },
+    });
+    pasteText.value = '';
+    pasteOpen.value = false;
+    return data;
+  });
+}
+
 function clear() {
   emit('update:modelValue', null);
   error.value = '';
@@ -118,8 +140,8 @@ function clear() {
         <p class="text-sm text-muted-foreground">
           {{
             lock === 'guest'
-              ? '로그인하면 문서·URL을 참고자료로 쓸 수 있어요.'
-              : '문서·URL을 참고자료로 쓰는 기능은 Pro 플랜에서 사용할 수 있어요.'
+              ? '로그인하면 문서·URL·텍스트를 참고자료로 쓸 수 있어요.'
+              : '문서·URL·텍스트를 참고자료로 쓰는 기능은 Pro 플랜에서 사용할 수 있어요.'
           }}
         </p>
         <RouterLink :to="lock === 'guest' ? '/auth' : '/pricing'">
@@ -200,6 +222,42 @@ function clear() {
             가져오기
           </Button>
         </form>
+
+        <!-- 텍스트 직접 붙여넣기 — 주제란(300자)에 안 들어가는 긴 정리를 파일 저장 없이 -->
+        <button
+          v-if="!pasteOpen"
+          type="button"
+          class="self-start text-sm text-muted-foreground underline underline-offset-2 outline-none transition-colors duration-120 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          @click="pasteOpen = true"
+        >
+          또는 정리한 내용을 직접 붙여넣기
+        </button>
+        <div v-else class="flex flex-col gap-2">
+          <textarea
+            v-model="pasteText"
+            rows="6"
+            class="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-120 placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            :placeholder="`발표에 담을 내용을 붙여넣으세요 (${TEXT_MIN}~${TEXT_MAX.toLocaleString()}자). AI가 요약해 아웃라인에 반영해요.`"
+            :disabled="loading"
+          />
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="text-xs tabular-nums"
+              :class="pasteLength > TEXT_MAX ? 'text-danger-text' : 'text-muted-foreground'"
+            >
+              {{ pasteLength.toLocaleString() }} / {{ TEXT_MAX.toLocaleString() }}자
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              :loading="loading"
+              :disabled="!pasteReady"
+              @click="submitText"
+            >
+              이 내용으로 정리
+            </Button>
+          </div>
+        </div>
       </div>
 
       <p v-if="error" class="mt-3 text-sm text-danger-text">{{ error }}</p>

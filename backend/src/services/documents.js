@@ -105,5 +105,27 @@ export function createDocumentService({ prisma, config, summarizeSource, logger 
     };
   }
 
-  return { ingestFile, ingestUrl };
+  /**
+   * 붙여넣은 텍스트 → 요약된 참고자료. 파일이 없으므로 user_assets 기록은 남기지 않는다(URL과 동일).
+   * 요약을 거치는 이유: ① 아웃라인 프리필 형태(topic/summary/keyPoints)를 다른 출처와 통일
+   * ② wrapSource 격리가 항상 적용된다 — 붙여넣은 텍스트도 주입 방어 대상이다(§14).
+   */
+  async function ingestText({ userId, text }) {
+    const cleaned = text.trim();
+    const label = '붙여넣은 텍스트';
+    const summary = await summarizeSource({ text: cleaned, label });
+    logger.info({ userId, chars: cleaned.length }, '참고자료 텍스트 처리 완료');
+
+    return {
+      id: null,
+      origin: 'text',
+      label,
+      kind: 'text',
+      chars: cleaned.length,
+      pageCount: null,
+      ...summary,
+    };
+  }
+
+  return { ingestFile, ingestUrl, ingestText };
 }
