@@ -33,6 +33,7 @@ import { createGenerationService } from './services/generation.js';
 import { createOutlineGenerator } from './generation/outline.js';
 import { createComposer } from './generation/compose.js';
 import { createAssetMatcher } from './generation/match-assets.js';
+import { createPexels } from './lib/pexels.js';
 import { createBlockEditor } from './generation/edit.js';
 import { createSlideRegenerator } from './generation/regenerate.js';
 import { createWebRenderer } from './generation/render-web.js';
@@ -140,7 +141,9 @@ export async function buildApp(config, { prisma, mailer } = {}) {
   const progress = createProgressBus();
   app.decorate('progress', progress);
 
-  const matchAssets = createAssetMatcher({ prisma: app.prisma, logger: app.log });
+  const pexels = createPexels({ config, prisma: app.prisma, logger: app.log });
+  if (pexels) app.log.info({ mode: pexels.mode }, 'Pexels 사진 소스 활성');
+  const matchAssets = createAssetMatcher({ prisma: app.prisma, logger: app.log, pexels });
   app.decorate('matchAssets', matchAssets);
   app.decorate('editBlock', createBlockEditor({ claude, logger: app.log }));
   app.decorate(

@@ -17,6 +17,9 @@ const envSchema = z
     RENDER_BASE_URL: z.string().default(''),
 
     AI_MODE: z.enum(['mock', 'live']).default('mock'),
+    // Pexels 사진 소스 — off면 로컬 시드 자산만 사용 (src/lib/pexels.js)
+    PEXELS_MODE: z.enum(['off', 'mock', 'live']).default('off'),
+    PEXELS_API_KEY: z.string().default(''),
     TOSS_MODE: z.enum(['mock', 'live']).default('mock'),
     MAIL_MODE: z.enum(['console', 'live']).default('console'),
     QUEUE_MODE: z.enum(['redis', 'inline']).default('inline'),
@@ -55,6 +58,14 @@ const envSchema = z
     OAUTH_NAVER_CLIENT_SECRET: z.string().default(''),
   })
   .superRefine((env, ctx) => {
+    // 모드가 live인데 키가 없으면 조용히 실패하는 대신 기동을 막는다
+    if (env.PEXELS_MODE === 'live' && !env.PEXELS_API_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['PEXELS_API_KEY'],
+        message: 'PEXELS_MODE=live에서는 PEXELS_API_KEY가 필요합니다 (docs/INTEGRATIONS.md)',
+      });
+    }
     // 운영 환경에서는 보안 필수값을 강제한다 — 개발·테스트는 안전한 기본값으로 동작.
     if (env.NODE_ENV === 'production') {
       if (env.SESSION_SECRET.length < 32) {

@@ -15,7 +15,8 @@
     "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\"",
     "test": "vitest run",
     "check:primary": "node src/scripts/check-primary-cta.js",
-    "e2e": "node src/scripts/e2e-smoke.js"
+    "e2e": "node src/scripts/e2e-smoke.js",
+    "fixtures:pexels": "node test/fixtures/pexels/generate.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

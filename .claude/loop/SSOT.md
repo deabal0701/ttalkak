@@ -87,6 +87,7 @@
 | 토스페이먼츠 | `TOSS_SECRET_KEY`, `TOSS_CLIENT_KEY` | 결제 전 사이클 시뮬레이션 | 가맹 심사, 테스트→라이브 키 발급, 실 카드 검증(설계서 M6 기준), 웹훅 URL 등록 |
 | 소셜 로그인 3종 | `OAUTH_GOOGLE_*`, `OAUTH_KAKAO_*`, `OAUTH_NAVER_*` | 미설정 프로바이더 버튼 비활성 + 안내 | 각 플랫폼 OAuth 앱 등록, redirect URI 설정 |
 | Claude API | `ANTHROPIC_API_KEY` | `AI_MODE=mock` 픽스처 | 키 발급·요금 한도 설정, live 생성 품질 확인 |
+| Pexels 사진 | `PEXELS_MODE`, `PEXELS_API_KEY` | `off`=로컬 자산만 / `mock`=픽스처 사진 | 키 발급(무료·즉시), 크레딧 표기 위치 확정 (INTEGRATIONS §7-1) |
 | 이메일 발송 | `RESEND_API_KEY`(또는 SES) | 콘솔 출력 | Resend/SES 계정·발신 도메인 인증 |
 | Sentry / PostHog | `SENTRY_DSN`, `POSTHOG_KEY` | no-op 어댑터 | 프로젝트 생성·키 등록 |
 | 텔레그램 알림 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | 콘솔 출력 | 봇 생성 |
