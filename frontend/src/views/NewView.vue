@@ -16,7 +16,7 @@ import StageProgress from '@/components/ds/StageProgress.vue';
 import CreditBadge from '@/components/ds/CreditBadge.vue';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
 import SourceDropzone from '@/components/wizard/SourceDropzone.vue';
-import { sampleSlide } from '@/components/slide/fixtures.js';
+import { sampleSlide, sampleSlideFor } from '@/components/slide/fixtures.js';
 import { cn } from '@/lib/utils.js';
 
 const route = useRoute();
@@ -68,6 +68,35 @@ const previewDate = `${now.getFullYear()}. ${String(now.getMonth() + 1).padStart
 const previewTemplateDef = computed(
   () => templateDetails.value[wizard.templateId] ?? Object.values(templateDetails.value)[0] ?? null
 );
+/**
+ * 3단계 "내 아웃라인 미리보기" — 선택한 템플릿의 슬롯 구성에 사용자 내용을 얹는다.
+ * 슬롯 수는 템플릿마다 다르므로(제안서 프리미엄은 summary가 더 있다) 블록을 직접 나열하지 않고
+ * 샘플 슬라이드를 뼈대로 받아 타입별로 값을 갈아 끼운다.
+ */
+function outlinePreview(layoutId) {
+  const tpl = templateDetails.value[wizard.templateId];
+  if (!tpl) return sampleSlide(layoutId);
+  const slide = sampleSlideFor(tpl, layoutId);
+  const topic = wizard.topic.trim() || '2027년 신제품 출시 전략 보고';
+  const bodyTitle = wizard.outline[2]?.title ?? wizard.outline[0]?.title ?? '핵심 전략 방향';
+  let headingUsed = false;
+
+  const blocks = slide.blocks.map((b) => {
+    if (b.type === 'heading' && !headingUsed) {
+      headingUsed = true;
+      return { ...b, text: (layoutId === 'title-cover' ? topic : bodyTitle).slice(0, 30) };
+    }
+    if (b.type === 'bullets' && wizard.outline.length) {
+      return {
+        ...b,
+        items: wizard.outline.slice(0, 4).map((o) => ({ text: o.title.slice(0, 48), level: 0 })),
+      };
+    }
+    return b;
+  });
+  return { layout: layoutId, blocks };
+}
+
 const previewCover = computed(() => ({
   layout: 'title-cover',
   blocks: [
@@ -378,7 +407,7 @@ function openDeck() {
             <SlideThumbnail
               v-if="templateDetails[t.id]"
               :template="templateDetails[t.id]"
-              :slide="sampleSlide('title-cover')"
+              :slide="sampleSlideFor(templateDetails[t.id], 'title-cover')"
             />
             <div v-else class="aspect-video" :style="{ background: t.colors.bg }" />
             <span class="block px-3 py-2 text-sm font-medium text-foreground">{{ t.name }}</span>
@@ -394,28 +423,13 @@ function openDeck() {
             <div class="overflow-hidden rounded-md border border-border">
               <SlideThumbnail
                 :template="templateDetails[wizard.templateId]"
-                :slide="{
-                  layout: 'title-cover',
-                  blocks: [
-                    { type: 'heading', text: wizard.topic.slice(0, 30) },
-                    { type: 'subheading', text: '전략기획팀 · 2027' },
-                  ],
-                }"
+                :slide="outlinePreview('title-cover')"
               />
             </div>
             <div class="overflow-hidden rounded-md border border-border">
               <SlideThumbnail
                 :template="templateDetails[wizard.templateId]"
-                :slide="{
-                  layout: 'bullets-full',
-                  blocks: [
-                    { type: 'heading', text: (wizard.outline[2]?.title ?? wizard.outline[0]?.title ?? '목차').slice(0, 26) },
-                    {
-                      type: 'bullets',
-                      items: wizard.outline.slice(0, 4).map((o) => ({ text: o.title.slice(0, 48), level: 0 })),
-                    },
-                  ],
-                }"
+                :slide="outlinePreview('bullets-full')"
               />
             </div>
           </div>

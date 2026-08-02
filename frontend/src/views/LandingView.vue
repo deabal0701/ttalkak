@@ -9,7 +9,7 @@ import Card from '@/components/ui/Card.vue';
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
-import { sampleSlide } from '@/components/slide/fixtures.js';
+import { sampleSlideFor } from '@/components/slide/fixtures.js';
 import { api } from '@/api/client.js';
 import { useUiStore } from '@/stores/ui.js';
 
@@ -64,7 +64,7 @@ const CAROUSEL_LAYOUTS = [
 const carouselItems = computed(() =>
   templates.value.map((t, i) => ({
     template: t,
-    slide: sampleSlide(CAROUSEL_LAYOUTS[i % CAROUSEL_LAYOUTS.length]),
+    slide: sampleSlideFor(t, CAROUSEL_LAYOUTS[i % CAROUSEL_LAYOUTS.length]),
   }))
 );
 
@@ -95,13 +95,13 @@ const galleryTemplates = computed(() => templates.value.slice(0, 6));
           aria-hidden="true"
         >
           <div class="z-0 -mr-[7%] w-[44%] -rotate-2 translate-y-3 overflow-hidden rounded-lg border border-border bg-card shadow-lg">
-            <SlideThumbnail :template="heroTemplates[1]" :slide="sampleSlide('bullets-image-right')" />
+            <SlideThumbnail :template="heroTemplates[1]" :slide="sampleSlideFor(heroTemplates[1], 'bullets-image-right')" />
           </div>
           <div class="z-10 w-[52%] overflow-hidden rounded-lg border border-border bg-card shadow-xl">
-            <SlideThumbnail :template="heroTemplates[0]" :slide="sampleSlide('title-cover')" />
+            <SlideThumbnail :template="heroTemplates[0]" :slide="sampleSlideFor(heroTemplates[0], 'title-cover')" />
           </div>
           <div class="z-0 -ml-[7%] w-[44%] rotate-2 translate-y-3 overflow-hidden rounded-lg border border-border bg-card shadow-lg">
-            <SlideThumbnail :template="heroTemplates[2]" :slide="sampleSlide('big-number')" />
+            <SlideThumbnail :template="heroTemplates[2]" :slide="sampleSlideFor(heroTemplates[2], 'big-number')" />
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ const galleryTemplates = computed(() => templates.value.slice(0, 6));
             to="/templates"
             class="group overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow duration-120 hover:shadow-md"
           >
-            <SlideThumbnail :template="t" :slide="sampleSlide('title-cover')" />
+            <SlideThumbnail :template="t" :slide="sampleSlideFor(t, 'title-cover')" />
             <span class="flex items-center justify-between px-4 py-3">
               <span class="text-sm font-medium text-foreground">{{ t.name }}</span>
               <Badge variant="secondary">{{ t.category }}</Badge>

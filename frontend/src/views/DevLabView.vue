@@ -4,7 +4,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/api/client.js';
 import SlideCanvas from '@/components/slide/SlideCanvas.vue';
-import { SAMPLE_SLIDES } from '@/components/slide/fixtures.js';
+import { sampleSlideFor } from '@/components/slide/fixtures.js';
 import { cn } from '@/lib/utils.js';
 
 const templates = ref([]);
@@ -15,7 +15,7 @@ const slides = computed(() =>
   detail.value
     ? Object.keys(detail.value.layouts).map((layoutId) => ({
         layoutId,
-        slide: SAMPLE_SLIDES[layoutId],
+        slide: sampleSlideFor(detail.value, layoutId),
       }))
     : []
 );

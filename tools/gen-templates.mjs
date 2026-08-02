@@ -576,8 +576,291 @@ function buildSidebarLayouts() {
   };
 }
 
+// ---------- SI 제안서 골격 (국내 공공·금융 제안서 관용 포맷) ----------
+// 특징 ① 상단 헤더 밴드 + 챕터 배지 ② **핵심 요약 띠**(이 한 줄이 제안서를 제안서로 만든다)
+// ③ 컬러 헤더가 붙은 패널 ④ 하단 푸터 라인. 슬롯에 summary(paragraph)를 넣으면
+// 생성 엔진이 레이아웃 슬롯 정의를 그대로 프롬프트에 싣기 때문에(schema.js describeLayouts)
+// 엔진 수정 없이 요약문이 채워진다.
+function buildProposalLayouts() {
+  const BAND = 0.155; // 헤더 밴드 높이
+  const SUM = 0.115; // 요약 띠 높이
+  const BY = 0.325; // 본문 시작
+  const BH = 0.555; // 본문 높이
+
+  const headerDecor = [
+    bar(0, 0, 1, BAND, 'primary'),
+    bar(0.045, 0, 0.075, BAND, 'accent'), // 챕터 배지
+    circle(0.845, 0.012, 0.105, 0.13, 'bg', 0.08), // 밴드 우측 결
+    bar(0, BAND, 1, SUM, 'accent', 0.1), // 요약 띠
+    bar(0.045, BAND, 0.004, SUM, 'accent'), // 요약 띠 좌측 강조
+    bar(0.045, 0.93, 0.91, 0.0022, 'muted', 0.35), // 푸터 라인
+  ];
+  const headingBox = box(0.15, 0.03, 0.66, 0.095, {
+    fontScale: 1.45, color: 'bg', valign: 'middle',
+  });
+  const summaryBox = box(0.065, BAND + 0.012, 0.87, SUM - 0.024, {
+    fontScale: 0.82, valign: 'middle',
+  });
+  const HEAD_SLOTS = [
+    { name: 'heading', type: 'heading' },
+    { name: 'summary', type: 'paragraph' },
+  ];
+  const HEAD_BOXES = { heading: headingBox, summary: summaryBox };
+  const HEAD_RULES = { heading: { maxChars: 30 }, summary: { maxChars: 90 } };
+
+  /** 컬러 헤더가 붙은 패널 — 제안서 특유의 '카드 위 라벨' 구성 */
+  const panel = (x, w, color) => [
+    bar(x, BY, w, 0.062, color),
+    frame(x, BY + 0.062, w, BH - 0.062, 'muted', 0.45),
+  ];
+
+  return {
+    'title-cover': {
+      slots: coverSlots,
+      boxes: {
+        heading: box(0.075, 0.3, 0.55, 0.28, { fontScale: 2.5, color: 'primary', valign: 'bottom' }),
+        subheading: box(0.09, 0.63, 0.4, 0.06, { fontScale: 0.9, color: 'bg', valign: 'middle' }),
+      },
+      decor: [
+        bar(0, 0, 1, 1, 'accent', 0.12),
+        circle(0.54, 0, 0.62, 1, 'accent', 0.22),
+        circle(0.72, 0.45, 0.45, 0.8, 'primary', 0.14),
+        bar(0.075, 0.63, 0.24, 0.06, 'primary', undefined, 30), // 날짜 배지
+        bar(0.075, 0.245, 0.1, 0.011, 'primary'),
+      ],
+      constraints: COVER_CONSTRAINTS,
+    },
+
+    agenda: {
+      slots: HEAD_SLOTS.concat({ name: 'bullets', type: 'bullets' }),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.1, BY, 0.8, BH, { fontScale: 1.15, valign: 'middle' }),
+      },
+      decor: headerDecor,
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 6, maxCharsPerItem: 30 } },
+    },
+
+    // 챕터 간지 — 상단 흰 면에 챕터 번호 자리, 하단은 연한 색면 (예시 3쪽 구성)
+    'section-divider': {
+      slots: dividerSlots,
+      boxes: {
+        'divider-title': box(0.09, 0.62, 0.6, 0.14, { fontScale: 2.2, color: 'primary', valign: 'bottom' }),
+        subheading: box(0.09, 0.52, 0.5, 0.06, { fontScale: 0.9, color: 'muted', valign: 'bottom' }),
+      },
+      decor: [
+        bar(0, 0.42, 1, 0.58, 'accent', 0.14),
+        circle(0.68, 0.02, 0.34, 0.6, 'accent', 0.2),
+        bar(0.09, 0.1, 0.012, 0.24, 'primary'),
+        bar(0.09, 0.79, 0.1, 0.011, 'primary'),
+      ],
+      constraints: DIVIDER_CONSTRAINTS,
+    },
+
+    'bullets-full': {
+      slots: HEAD_SLOTS.concat({ name: 'bullets', type: 'bullets' }),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.1, BY, 0.8, BH, { fontScale: 1.12, valign: 'middle' }),
+      },
+      decor: headerDecor,
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 5, maxCharsPerItem: 48 } },
+    },
+
+    'bullets-image-right': {
+      slots: HEAD_SLOTS.concat(
+        { name: 'bullets', type: 'bullets' },
+        { name: 'image', type: 'image' }
+      ),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.075, BY + 0.02, 0.42, BH - 0.04, { fontScale: 0.98, valign: 'middle' }),
+        image: box(0.545, BY, 0.38, BH, { fit: 'cover', radius: 6 }),
+      },
+      decor: [...headerDecor, ...panel(0.545, 0.38, 'primary').slice(1, 1)],
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 4, maxCharsPerItem: 40 } },
+    },
+
+    'bullets-image-left': {
+      slots: HEAD_SLOTS.concat(
+        { name: 'bullets', type: 'bullets' },
+        { name: 'image', type: 'image' }
+      ),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.505, BY + 0.02, 0.42, BH - 0.04, { fontScale: 0.98, valign: 'middle' }),
+        image: box(0.075, BY, 0.38, BH, { fit: 'cover', radius: 6 }),
+      },
+      decor: headerDecor,
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 4, maxCharsPerItem: 40 } },
+    },
+
+    // 2단 — 각 단이 컬러 헤더를 가진 패널 (제안서의 기본 문법)
+    'two-column-bullets': {
+      slots: HEAD_SLOTS.concat(
+        { name: 'bullets-left', type: 'bullets' },
+        { name: 'bullets-right', type: 'bullets' }
+      ),
+      boxes: {
+        ...HEAD_BOXES,
+        'bullets-left': box(0.095, BY + 0.03, 0.36, BH - 0.06, { fontScale: 0.95, valign: 'middle' }),
+        'bullets-right': box(0.545, BY + 0.03, 0.36, BH - 0.06, { fontScale: 0.95, valign: 'middle' }),
+      },
+      // 2단은 라벨 슬롯이 없다 — 빈 색 헤더를 두면 '채우다 만 칸'으로 보이므로 틴트 패널만 쓴다
+      decor: [
+        ...headerDecor,
+        bar(0.075, BY, 0.4, BH, 'primary', 0.05, 6),
+        bar(0.525, BY, 0.4, BH, 'accent', 0.08, 6),
+        bar(0.075, BY, 0.4, 0.006, 'primary'),
+        bar(0.525, BY, 0.4, 0.006, 'accent'),
+      ],
+      constraints: {
+        ...HEAD_RULES,
+        'bullets-left': { maxItems: 4, maxCharsPerItem: 36 },
+        'bullets-right': { maxItems: 4, maxCharsPerItem: 36 },
+      },
+    },
+
+    'image-full-caption': {
+      slots: [
+        { name: 'heading', type: 'heading' },
+        { name: 'image', type: 'image' },
+        { name: 'caption', type: 'paragraph' },
+      ],
+      boxes: {
+        heading: headingBox,
+        image: box(0.075, 0.21, 0.85, 0.6, { fit: 'cover', radius: 6 }),
+        caption: box(0.075, 0.84, 0.85, 0.07, { fontScale: 0.95, valign: 'middle' }),
+      },
+      decor: [
+        bar(0, 0, 1, BAND, 'primary'),
+        bar(0.045, 0, 0.075, BAND, 'accent'),
+        circle(0.845, 0.012, 0.105, 0.13, 'bg', 0.08),
+        bar(0.075, 0.825, 0.05, 0.006, 'accent'),
+        bar(0.045, 0.93, 0.91, 0.0022, 'muted', 0.35),
+      ],
+      constraints: { heading: { maxChars: 30 }, caption: { maxChars: 60 } },
+    },
+
+    quote: {
+      slots: [
+        { name: 'heading', type: 'heading' },
+        { name: 'quote', type: 'quote' },
+      ],
+      boxes: {
+        heading: headingBox,
+        quote: box(0.17, 0.4, 0.66, 0.3, { fontScale: 1.4, valign: 'middle' }),
+      },
+      decor: [
+        bar(0, 0, 1, BAND, 'primary'),
+        bar(0.045, 0, 0.075, BAND, 'accent'),
+        circle(0.845, 0.012, 0.105, 0.13, 'bg', 0.08),
+        bar(0.12, 0.33, 0.76, 0.44, 'accent', 0.08, 6),
+        bar(0.12, 0.33, 0.005, 0.44, 'accent'),
+        bar(0.045, 0.93, 0.91, 0.0022, 'muted', 0.35),
+      ],
+      constraints: { heading: { maxChars: 30 }, quote: { maxChars: 80, maxCiteChars: 24 } },
+    },
+
+    'big-number': {
+      slots: HEAD_SLOTS.concat(
+        { name: 'number', type: 'heading' },
+        { name: 'caption', type: 'paragraph' }
+      ),
+      boxes: {
+        ...HEAD_BOXES,
+        number: box(0.1, BY + 0.1, 0.36, 0.26, { fontScale: 3.4, color: 'accent', valign: 'middle' }),
+        caption: box(0.53, BY + 0.11, 0.37, 0.24, { fontScale: 1.05, valign: 'middle' }),
+      },
+      decor: [
+        ...headerDecor,
+        bar(0.075, BY + 0.05, 0.85, 0.4, 'accent', 0.07, 6),
+        bar(0.5, BY + 0.12, 0.0022, 0.22, 'muted', 0.45),
+      ],
+      constraints: { ...HEAD_RULES, number: { maxChars: 12 }, caption: { maxChars: 60 } },
+    },
+
+    timeline: {
+      slots: HEAD_SLOTS.concat({ name: 'bullets', type: 'bullets' }),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.075, BY + 0.03, 0.85, BH - 0.06, {
+          fontScale: 0.95, variant: 'timeline', valign: 'middle',
+        }),
+      },
+      decor: [...headerDecor, bar(0.075, BY, 0.85, 0.5, 'accent', 0.06, 6)],
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 5, maxCharsPerItem: 30 } },
+    },
+
+    comparison: {
+      slots: HEAD_SLOTS.concat(
+        { name: 'label-left', type: 'subheading' },
+        { name: 'bullets-left', type: 'bullets' },
+        { name: 'label-right', type: 'subheading' },
+        { name: 'bullets-right', type: 'bullets' }
+      ),
+      boxes: {
+        ...HEAD_BOXES,
+        'label-left': box(0.075, BY, 0.4, 0.062, {
+          fontScale: 0.95, color: 'bg', align: 'center', valign: 'middle',
+        }),
+        'bullets-left': box(0.095, BY + 0.085, 0.36, BH - 0.11, { fontScale: 0.92, valign: 'top' }),
+        'label-right': box(0.525, BY, 0.4, 0.062, {
+          fontScale: 0.95, color: 'bg', align: 'center', valign: 'middle',
+        }),
+        'bullets-right': box(0.545, BY + 0.085, 0.36, BH - 0.11, { fontScale: 0.92, valign: 'top' }),
+      },
+      decor: [
+        ...headerDecor,
+        ...panel(0.075, 0.4, 'primary'),
+        ...panel(0.525, 0.4, 'accent'),
+      ],
+      constraints: {
+        ...HEAD_RULES,
+        'label-left': { maxChars: 16 },
+        'label-right': { maxChars: 16 },
+        'bullets-left': { maxItems: 4, maxCharsPerItem: 32 },
+        'bullets-right': { maxItems: 4, maxCharsPerItem: 32 },
+      },
+    },
+
+    'team-grid': {
+      slots: HEAD_SLOTS.concat({ name: 'bullets', type: 'bullets' }),
+      boxes: {
+        ...HEAD_BOXES,
+        bullets: box(0.09, BY + 0.02, 0.82, BH - 0.04, {
+          fontScale: 0.92, variant: 'grid', valign: 'middle',
+        }),
+      },
+      decor: [...headerDecor, bar(0.075, BY, 0.85, BH, 'accent', 0.06, 6)],
+      constraints: { ...HEAD_RULES, bullets: { maxItems: 6, maxCharsPerItem: 30 } },
+    },
+
+    closing: {
+      slots: coverSlots,
+      boxes: {
+        heading: box(0.09, 0.42, 0.5, 0.16, { fontScale: 2.4, color: 'primary', valign: 'bottom' }),
+        subheading: box(0.09, 0.62, 0.5, 0.07, { fontScale: 1, color: 'muted', valign: 'top' }),
+      },
+      decor: [
+        bar(0, 0, 1, 1, 'accent', 0.12),
+        circle(0.56, 0, 0.58, 1, 'accent', 0.2),
+        circle(0.74, 0.42, 0.4, 0.72, 'primary', 0.12),
+        bar(0.09, 0.365, 0.1, 0.011, 'primary'),
+      ],
+      constraints: CLOSING_CONSTRAINTS,
+    },
+  };
+}
+
 // ---------- 템플릿별 정의 ----------
 const TEMPLATES = {
+  // ⑩ 제안서 — 프리미엄: SI 제안서 골격 (헤더 밴드 + 핵심 요약 띠 + 컬러 헤더 패널)
+  'proposal-premium': {
+    version: 1,
+    build: buildProposalLayouts,
+  },
+
   // ① 회사소개 — 모던 블루 v3: 사이드바 골격 파일럿 — 콘텐츠 슬라이드 구성 자체가 다르다
   'company-intro-modern': {
     version: 3,
@@ -1186,6 +1469,7 @@ for (const [id, def] of Object.entries(TEMPLATES)) {
     tokens: current.tokens,
     assetTags: current.assetTags,
     promptHints: current.promptHints,
+    ...(current.guide ? { guide: current.guide } : {}),
     // build가 있으면 전용 골격(사이드바 등), 없으면 공용 골격 + 스타일 변주.
     // overrides는 그 위에 특정 레이아웃만 갈아 끼운다(IR의 풀블리드 수치·비교).
     layouts: {

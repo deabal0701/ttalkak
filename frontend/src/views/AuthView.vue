@@ -9,7 +9,7 @@ import Card from '@/components/ui/Card.vue';
 import Input from '@/components/ui/Input.vue';
 import Button from '@/components/ui/Button.vue';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
-import { sampleSlide } from '@/components/slide/fixtures.js';
+import { sampleSlideFor } from '@/components/slide/fixtures.js';
 import { api, ApiError } from '@/api/client.js';
 import { useAuthStore } from '@/stores/auth.js';
 
@@ -91,13 +91,13 @@ async function submit() {
         </p>
         <div class="relative mt-8 h-[300px]">
           <div class="absolute left-0 top-8 w-[58%] -rotate-2 overflow-hidden rounded-lg border border-border bg-card shadow-md">
-            <SlideThumbnail :template="showcase[1]" :slide="sampleSlide('big-number')" />
+            <SlideThumbnail :template="showcase[1]" :slide="sampleSlideFor(showcase[1], 'big-number')" />
           </div>
           <div class="absolute right-0 top-24 w-[58%] rotate-2 overflow-hidden rounded-lg border border-border bg-card shadow-md">
-            <SlideThumbnail :template="showcase[2]" :slide="sampleSlide('bullets-image-right')" />
+            <SlideThumbnail :template="showcase[2]" :slide="sampleSlideFor(showcase[2], 'bullets-image-right')" />
           </div>
           <div class="absolute left-[12%] top-0 w-[62%] overflow-hidden rounded-lg border border-border bg-card shadow-lg">
-            <SlideThumbnail :template="showcase[0]" :slide="sampleSlide('title-cover')" />
+            <SlideThumbnail :template="showcase[0]" :slide="sampleSlideFor(showcase[0], 'title-cover')" />
           </div>
         </div>
       </aside>

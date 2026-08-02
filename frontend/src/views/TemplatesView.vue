@@ -9,7 +9,7 @@ import Button from '@/components/ui/Button.vue';
 import Badge from '@/components/ui/Badge.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
 import SlideThumbnail from '@/components/slide/SlideThumbnail.vue';
-import { sampleSlide, PREVIEW_LAYOUTS } from '@/components/slide/fixtures.js';
+import { sampleSlideFor, PREVIEW_LAYOUTS } from '@/components/slide/fixtures.js';
 import { api } from '@/api/client.js';
 import { cn } from '@/lib/utils.js';
 
@@ -95,7 +95,7 @@ function startWith(template) {
             <SlideThumbnail
               v-if="details[t.id]"
               :template="details[t.id]"
-              :slide="sampleSlide('title-cover')"
+              :slide="sampleSlideFor(details[t.id], 'title-cover')"
             />
             <div v-else class="aspect-video" :style="{ background: t.colors.bg }" />
             <div
@@ -123,7 +123,7 @@ function startWith(template) {
         <!-- 대표 슬라이드 3장 (§12.6) — 슬라이드 렌더러 프리뷰 -->
         <div v-if="details[preview.id]" class="flex flex-col gap-3">
           <div class="overflow-hidden rounded-lg border border-border shadow-sm">
-            <SlideThumbnail :template="details[preview.id]" :slide="sampleSlide(PREVIEW_LAYOUTS[0])" />
+            <SlideThumbnail :template="details[preview.id]" :slide="sampleSlideFor(details[preview.id], PREVIEW_LAYOUTS[0])" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div
@@ -131,7 +131,7 @@ function startWith(template) {
               :key="layoutId"
               class="overflow-hidden rounded-md border border-border"
             >
-              <SlideThumbnail :template="details[preview.id]" :slide="sampleSlide(layoutId)" />
+              <SlideThumbnail :template="details[preview.id]" :slide="sampleSlideFor(details[preview.id], layoutId)" />
             </div>
           </div>
         </div>
@@ -139,6 +139,42 @@ function startWith(template) {
           <Badge>{{ preview.category }}</Badge>
           <span class="text-sm text-muted-foreground">{{ preview.layoutIds.length }}개 레이아웃 구성</span>
         </div>
+
+        <!-- 작성 가이드 — 템플릿이 스스로 "어떻게 쓰는 문서인지" 설명한다 (template.json guide) -->
+        <section v-if="preview.guide" class="mt-6 rounded-lg bg-muted p-5">
+          <p class="text-base text-foreground">{{ preview.guide.summary }}</p>
+          <p v-if="preview.guide.audience" class="mt-2 text-sm text-muted-foreground">
+            읽는 사람 — {{ preview.guide.audience }}
+          </p>
+
+          <div v-if="preview.guide.structure?.length" class="mt-5">
+            <h3 class="text-sm font-semibold text-foreground">권장 구성</h3>
+            <ol class="mt-2 flex flex-col gap-1.5">
+              <li
+                v-for="(step, i) in preview.guide.structure"
+                :key="step"
+                class="flex gap-2 text-sm text-muted-foreground"
+              >
+                <span class="w-4 shrink-0 text-right tabular-nums text-foreground">{{ i + 1 }}</span>
+                <span>{{ step }}</span>
+              </li>
+            </ol>
+          </div>
+
+          <div v-if="preview.guide.tips?.length" class="mt-5">
+            <h3 class="text-sm font-semibold text-foreground">작성 요령</h3>
+            <ul class="mt-2 flex flex-col gap-1.5">
+              <li
+                v-for="tip in preview.guide.tips"
+                :key="tip"
+                class="flex gap-2 text-sm text-muted-foreground"
+              >
+                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                <span>{{ tip }}</span>
+              </li>
+            </ul>
+          </div>
+        </section>
       </template>
       <template #footer>
         <Button variant="ghost" @click="preview = null">닫기</Button>

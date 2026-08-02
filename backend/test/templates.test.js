@@ -8,8 +8,9 @@ import { buildApp } from '../src/app.js';
 describe('템플릿 레지스트리', () => {
   const registry = loadTemplateRegistry();
 
-  it('출시 10종이 전부 로드·검증된다', () => {
-    expect(registry.size).toBe(10);
+  // 템플릿은 계속 늘어난다(장기 100종) — 출시 기준 10종을 하한으로 본다
+  it('출시 기준 10종 이상이 전부 로드·검증된다', () => {
+    expect(registry.size).toBeGreaterThanOrEqual(10);
     expect(registry.has('biz-report-navy')).toBe(true);
   });
 
@@ -78,12 +79,12 @@ describe('템플릿 API', () => {
     await app.close();
   });
 
-  it('GET /api/templates — 10건 + 카테고리 목록 + 캐시 헤더', async () => {
+  it('GET /api/templates — 10건 이상 + 카테고리 목록 + 캐시 헤더', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/templates' });
     expect(res.statusCode).toBe(200);
     expect(res.headers['cache-control']).toContain('max-age');
     const { data } = res.json();
-    expect(data.templates).toHaveLength(10);
+    expect(data.templates.length).toBeGreaterThanOrEqual(10);
     expect(data.categories).toContain('보고서');
   });
 

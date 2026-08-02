@@ -17,7 +17,7 @@ import Skeleton from '@/components/ui/Skeleton.vue';
 import CreditBadge from '@/components/ds/CreditBadge.vue';
 import { api, ApiError } from '@/api/client.js';
 import { useAuthStore } from '@/stores/auth.js';
-import { sampleSlide, layoutLabel } from '@/components/slide/fixtures.js';
+import { sampleSlideFor, layoutLabel } from '@/components/slide/fixtures.js';
 import { cn } from '@/lib/utils.js';
 
 const route = useRoute();
@@ -106,7 +106,7 @@ watch(templateModalOpen, async (open) => {
 
 /** 대상 템플릿이 아는 레이아웃의 슬라이드를 골라 프리뷰한다 — 없으면 표지 샘플 */
 function previewSlideFor(tpl) {
-  return deck.slides.find((s) => tpl.layouts?.[s.layout]) ?? sampleSlide('title-cover');
+  return deck.slides.find((s) => tpl.layouts?.[s.layout]) ?? sampleSlideFor(tpl, 'title-cover');
 }
 
 /** 템플릿 전환 — 블록 불변, templateId만 교체 (설계서 §6.4) */
@@ -400,7 +400,7 @@ async function goPresent() {
                 @click="deck.changeLayout(id)"
               >
                 <span class="pointer-events-none block border-b border-border">
-                  <SlideThumbnail :template="deck.template" :slide="sampleSlide(id)" />
+                  <SlideThumbnail :template="deck.template" :slide="sampleSlideFor(deck.template, id)" />
                 </span>
                 <span
                   :class="
@@ -461,7 +461,7 @@ async function goPresent() {
           @click="addSlide(id)"
         >
           <span class="pointer-events-none block border-b border-border">
-            <SlideThumbnail :template="deck.template" :slide="sampleSlide(id)" />
+            <SlideThumbnail :template="deck.template" :slide="sampleSlideFor(deck.template, id)" />
           </span>
           <span class="block px-2 py-1.5 text-xs text-foreground">{{ layoutLabel(id) }}</span>
         </button>

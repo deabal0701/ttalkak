@@ -88,6 +88,7 @@ export function loadTemplateRegistry(templatesDir = DEFAULT_DIR, { dataDir = '' 
           version: t.version,
           colors: t.tokens.colors,
           layoutIds: Object.keys(t.layouts),
+          guide: t.guide ?? null, // 갤러리 카드에서 바로 "어떻게 쓰는 템플릿인지" 보여준다
         }));
     },
 

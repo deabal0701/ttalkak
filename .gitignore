@@ -35,3 +35,6 @@ Thumbs.db
 
 # Claude Code local settings (개인 설정 — 메모리는 커밋 대상)
 .claude/settings.local.json
+
+# 참고용 실제 제안서 PPT (고객사 자산 포함 — 저장소에 넣지 않는다)
+/example/

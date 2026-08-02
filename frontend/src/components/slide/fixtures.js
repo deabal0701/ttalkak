@@ -214,3 +214,45 @@ export function layoutLabel(id) {
 export function sampleSlide(layoutId) {
   return SAMPLE_SLIDES[layoutId] ?? SAMPLE_SLIDES['title-cover'];
 }
+
+// 슬롯이 없을 때 만들어 쓰는 기본 내용 — 템플릿이 표준 레이아웃에 슬롯을 더 두는 경우
+// (예: 제안서 프리미엄의 summary)에도 미리보기가 비지 않게 한다.
+const FALLBACK_BY_TYPE = {
+  heading: { type: 'heading', text: '핵심 전략 방향' },
+  subheading: { type: 'subheading', text: '전략기획팀 · 2027. 01' },
+  'divider-title': { type: 'divider-title', text: '1. 시장 환경 분석' },
+  paragraph: {
+    type: 'paragraph',
+    text: '온라인 직판 비중을 40%까지 확대해 첫 분기 매출 127억 원을 달성합니다.',
+  },
+  bullets: {
+    type: 'bullets',
+    items: [
+      { text: '프리미엄 라인 중심으로 브랜드 재정립', level: 0 },
+      { text: '온라인 직판 채널 비중 40%까지 확대', level: 0 },
+    ],
+  },
+  image: { type: 'image', alt: '이미지', tags: ['business'] },
+  icon: { type: 'icon', alt: '아이콘' },
+  quote: { type: 'quote', text: '고객이 원하는 것은 더 확실한 경험이다.', cite: '고객 인터뷰 중' },
+};
+
+/**
+ * 템플릿의 슬롯 구성에 맞춘 샘플 슬라이드.
+ * 블록은 슬롯 순서대로 매핑되므로(설계서 §5) 슬롯이 다른 템플릿에 고정 픽스처를 쓰면
+ * 자리가 밀려 빈 슬라이드로 보인다. 같은 타입의 픽스처 블록을 순서대로 배정하고,
+ * 남는 슬롯은 타입별 기본값으로 채운다.
+ */
+export function sampleSlideFor(template, layoutId) {
+  const base = sampleSlide(layoutId);
+  const slots = template?.layouts?.[layoutId]?.slots;
+  if (!slots) return base;
+
+  const pool = [...(base.blocks ?? [])];
+  const blocks = slots.map((slot) => {
+    const i = pool.findIndex((b) => b.type === slot.type);
+    if (i > -1) return pool.splice(i, 1)[0];
+    return FALLBACK_BY_TYPE[slot.type] ?? { type: slot.type, text: '' };
+  });
+  return { layout: layoutId, blocks };
+}

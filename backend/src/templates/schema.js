@@ -119,6 +119,17 @@ export const templateSchema = z
     }),
     assetTags: z.array(z.string().min(1)).min(1),
     promptHints: z.string().min(1).max(600), // 여기가 커지면 데이터가 로직이 되는 신호 (§8.3)
+    // 사람이 읽는 작성 가이드 — 이 템플릿으로 문서를 쓸 때의 요령. 갤러리·위저드가 그대로 보여준다.
+    // promptHints(모델용)와 분리한 이유: 대상이 다르면 문장도 다르고, 모델 프롬프트에 사람용
+    // 설명이 섞이면 토큰만 늘고 지시가 흐려진다.
+    guide: z
+      .object({
+        summary: z.string().min(1).max(200), // 한 줄 소개
+        audience: z.string().min(1).max(120).optional(), // 누구에게 내는 문서인가
+        structure: z.array(z.string().min(1)).max(12).optional(), // 권장 목차 흐름
+        tips: z.array(z.string().min(1)).max(10).optional(), // 작성 요령
+      })
+      .optional(),
     layouts: z.record(z.enum(STANDARD_LAYOUT_IDS), layoutSchema),
     enabled: z.boolean().default(true),
   })
