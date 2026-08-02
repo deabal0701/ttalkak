@@ -3,6 +3,7 @@
 // 렌더러 1벌 원칙: 좌표·토큰 계산은 SlideCanvas와 동일한 규칙을 따르고, 여기서는 상호작용만 더한다.
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import BlockRenderer from './BlockRenderer.vue';
+import { decorStyle } from './decor.js';
 import { cn } from '@/lib/utils.js';
 
 const LOGICAL_W = 1280;
@@ -84,15 +85,7 @@ function px(ratio, base) {
         <div
           v-for="(d, i) in layoutDef.decor ?? []"
           :key="`decor-${i}`"
-          :style="{
-            position: 'absolute',
-            left: px(d.x, LOGICAL_W),
-            top: px(d.y, LOGICAL_H),
-            width: px(d.w, LOGICAL_W),
-            height: px(d.h, LOGICAL_H),
-            background: `var(--t-${d.color})`,
-            borderRadius: d.kind === 'circle' ? '9999px' : '2px',
-          }"
+          :style="decorStyle(d, LOGICAL_W, LOGICAL_H)"
           aria-hidden="true"
         />
         <!-- 블록 + 선택 아웃라인. 리사이즈 핸들 없음 — 크기는 레이아웃이 결정한다 (§12.4) -->

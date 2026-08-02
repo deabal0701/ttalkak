@@ -3,6 +3,7 @@
 // 경계 규칙(디자인시스템 §2.2): 이 컴포넌트 트리 내부는 템플릿 토큰(--t-*)만 사용한다. 앱 토큰 참조 금지.
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import BlockRenderer from './BlockRenderer.vue';
+import { decorStyle } from './decor.js';
 
 const LOGICAL_W = 1280;
 const LOGICAL_H = 720;
@@ -57,30 +58,6 @@ const placed = computed(() => {
   }));
 });
 
-function px(ratio, base) {
-  return `${ratio * base}px`;
-}
-
-function tokenColor(name) {
-  return `var(--t-${name})`;
-}
-
-// 장식 도형 스타일. frame은 채우지 않고 테두리만 그린다 — 인용·강조 구획용.
-// opacity는 요소 전체에 걸어 PPTX의 도형 투명도와 같은 결과를 낸다.
-function decorStyle(d) {
-  const base = {
-    position: 'absolute',
-    left: px(d.x, LOGICAL_W),
-    top: px(d.y, LOGICAL_H),
-    width: px(d.w, LOGICAL_W),
-    height: px(d.h, LOGICAL_H),
-    opacity: d.opacity ?? 1,
-    borderRadius: d.kind === 'circle' ? '9999px' : `${d.radius ?? 2}px`,
-  };
-  return d.kind === 'frame'
-    ? { ...base, border: `2px solid ${tokenColor(d.color)}` }
-    : { ...base, background: tokenColor(d.color) };
-}
 </script>
 
 <template>
@@ -101,7 +78,7 @@ function decorStyle(d) {
         <div
           v-for="(d, i) in layoutDef.decor ?? []"
           :key="`decor-${i}`"
-          :style="decorStyle(d)"
+          :style="decorStyle(d, LOGICAL_W, LOGICAL_H)"
           aria-hidden="true"
         />
         <!-- 슬롯 블록 -->
