@@ -23,6 +23,11 @@ build/
 
 # 광고 영상 산출물 (녹화본·음성·완성 mp4 — 대본인 scenes.json만 커밋한다)
 /tools/ad-video/out/
+# 직접 촬영한 인물 클립·녹음 (용량이 크고 개인 소재라 저장소에 넣지 않는다)
+/tools/ad-video/presenter/
+# 개인 영상 작업 (제품과 무관한 개인 콘텐츠 — 통째로 제외)
+/tools/life-video/
+/tools/sea-video/
 
 # OS
 Thumbs.db

@@ -1,12 +1,27 @@
-// 씬 내레이션 → 음성 파일. 제공자 3종을 같은 인터페이스로 감싼다.
+// 씬 내레이션 → 음성 파일. 제공자 4종을 같은 인터페이스로 감싼다.
 //   edge  : Edge 읽어주기 엔드포인트 (키 불필요, Azure 뉴럴 음성과 동일 — 기본값)
 //   sapi  : 윈도 내장 System.Speech (완전 오프라인, 네트워크 차단 환경 폴백)
 //   azure : Azure Speech REST (정식 키 필요 — 운영·상용 납품용)
+//   file  : 직접 녹음/촬영한 파일을 그대로 쓴다 (합성하지 않고 길이만 잰다)
+//
+// file 제공자가 이 파이프라인의 핵심 확장점이다. 씬마다 한 컷씩 찍은 영상을 넣으면
+// 음성은 그 파일에서 나오고, 같은 파일이 인물 PiP 영상으로도 쓰인다 (compose.js의 presenter).
 // 대본이 바뀌지 않은 씬은 manifest 해시로 건너뛴다 (반복 실행이 잦은 작업이라 캐시가 중요하다).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ensureDir, mediaDuration, readJson, run, tryRun, writeJson } from './util.js';
+import { AD_DIR, ensureDir, mediaDuration, readJson, run, tryRun, writeJson } from './util.js';
+
+// 녹음 파일로 받아들이는 확장자 — 영상 파일도 오디오 트랙만 뽑아 쓴다.
+const VOICE_EXTS = ['wav', 'mp3', 'm4a', 'aac', 'flac', 'mp4', 'mov', 'mkv'];
+
+export function findVoiceFile(dir, id) {
+  for (const ext of VOICE_EXTS) {
+    const file = path.join(dir, `${id}.${ext}`);
+    if (fs.existsSync(file)) return file;
+  }
+  return null;
+}
 
 const AUDIO_SUBDIR = 'audio';
 
@@ -106,16 +121,46 @@ const PROVIDERS = {
  * 영상은 이 길이에 맞춰 촬영되므로 이 단계가 파이프라인의 기준선이다.
  */
 export async function synthesizeScenes(scenes, voiceConfig, outDir, { force = false } = {}) {
-  const provider = PROVIDERS[voiceConfig.provider];
-  if (!provider) {
-    throw new Error(`알 수 없는 TTS 제공자: ${voiceConfig.provider} (edge|sapi|azure)`);
+  const useFile = voiceConfig.provider === 'file';
+  const synthName = useFile ? voiceConfig.fallback : voiceConfig.provider;
+  const provider = synthName ? PROVIDERS[synthName] : null;
+  if (synthName && !provider) {
+    throw new Error(`알 수 없는 TTS 제공자: ${synthName} (edge|sapi|azure|file)`);
+  }
+  if (!useFile && !provider) {
+    throw new Error(`알 수 없는 TTS 제공자: ${voiceConfig.provider} (edge|sapi|azure|file)`);
   }
   const dir = ensureDir(path.join(outDir, AUDIO_SUBDIR));
   const manifestFile = path.join(dir, 'manifest.json');
   const manifest = !force && fs.existsSync(manifestFile) ? readJson(manifestFile) : {};
 
+  // file 제공자: 직접 녹음/촬영한 파일을 그대로 쓴다. 없는 씬은 fallback으로 합성해
+  // 일부만 먼저 찍어 두고 나머지는 TTS로 메우는 식의 제작이 가능하다.
+  const voiceDir = voiceConfig.dir
+    ? path.resolve(AD_DIR, voiceConfig.dir)
+    : path.join(AD_DIR, 'presenter');
+
   const results = [];
   for (const scene of scenes) {
+    if (useFile) {
+      const recorded = findVoiceFile(voiceDir, scene.id);
+      if (recorded) {
+        results.push({
+          ...scene,
+          audioFile: recorded,
+          audioDuration: await mediaDuration(recorded),
+          recorded: true,
+        });
+        continue;
+      }
+      if (!voiceConfig.fallback) {
+        throw new Error(
+          `녹음 파일이 없습니다: ${path.join(voiceDir, scene.id)}.{${VOICE_EXTS.join('|')}}\n` +
+            `일부만 찍었다면 voice.fallback을 "edge"로 두면 나머지는 TTS로 채웁니다.`
+        );
+      }
+    }
+
     const file = path.join(dir, `${scene.id}.${provider.ext}`);
     const hash = crypto
       .createHash('sha1')

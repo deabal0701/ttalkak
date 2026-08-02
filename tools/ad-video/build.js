@@ -35,8 +35,36 @@ const scenes = await synthesizeScenes(config.scenes, voice, outDir, { force: Boo
 for (const s of scenes) {
   process.stdout.write(`  · ${s.id.padEnd(6)} ${secs(s.audioDuration).padStart(7)}${s.cached ? '  (캐시)' : ''}  ${s.narration}\n`);
 }
-const narrationTotal = scenes.reduce((sum, s) => sum + s.audioDuration + (s.hold ?? 0.6), 0);
-process.stdout.write(`  합계 ${secs(narrationTotal)} (hold 포함)\n`);
+// 엔드카드는 촬영 대상이 아니라 합성 단계에서 만드는 화면이라 음성만 따로 만든다.
+let endCard = render.endCard ?? null;
+if (endCard?.narration) {
+  const [spoken] = await synthesizeScenes([{ id: 'endcard', narration: endCard.narration }], voice, outDir, {
+    force: Boolean(args.force),
+  });
+  endCard = {
+    ...endCard,
+    audioFile: spoken.audioFile,
+    duration: Math.max(endCard.duration ?? 0, spoken.audioDuration + 0.8),
+  };
+  process.stdout.write(`  · 엔드카드 ${secs(endCard.duration).padStart(7)}  ${endCard.narration}\n`);
+}
+
+// 모션 구간도 대사가 있으면 미리 만들어 두고, 그 길이만큼 구간을 늘린다.
+for (const clip of render.motion?.clips ?? []) {
+  if (!clip.narration) continue;
+  const [spoken] = await synthesizeScenes([{ id: `motion-${clip.id}`, narration: clip.narration }], voice, outDir, {
+    force: Boolean(args.force),
+  });
+  clip.audioFile = spoken.audioFile;
+  clip.duration = Math.max(clip.duration ?? 0, spoken.audioDuration + 0.5);
+  process.stdout.write(`  · 모션 ${clip.id.padEnd(8)} ${secs(clip.duration).padStart(7)}  ${clip.narration}\n`);
+}
+
+const narrationTotal =
+  scenes.reduce((sum, s) => sum + s.audioDuration + (s.hold ?? 0.6), 0) +
+  (render.motion?.clips ?? []).reduce((sum, c) => sum + (c.duration ?? 0), 0) +
+  (endCard?.duration ?? 0);
+process.stdout.write(`  합계 ${secs(narrationTotal)} (hold·엔드카드 포함)\n`);
 if (only === 'tts') process.exit(0);
 
 // ── 2. 녹화 ───────────────────────────────────────────────────────────────────
@@ -61,7 +89,7 @@ if (only === 'record') process.exit(0);
 // ── 3. 합성 ───────────────────────────────────────────────────────────────────
 step(3, `합성 (${variants.length}개 변형)`);
 for (const variant of variants) {
-  const result = await composeVariant({ variant, take, scenes, config: render, outDir });
+  const result = await composeVariant({ variant, take, scenes, endCard, config: render, outDir });
   process.stdout.write(
     `  ✓ ${path.relative(process.cwd(), result.file)}  ${secs(result.duration)}  ${variant.label ?? ''}\n`
   );
