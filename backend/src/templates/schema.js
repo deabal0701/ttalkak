@@ -64,7 +64,8 @@ const decorSchema = z.object({
   y: ratio,
   w: ratio,
   h: ratio,
-  color: z.enum(['primary', 'accent', 'muted', 'text']),
+  // `bg`는 어두운 면 위에 밝은 도형을 얹을 때 쓴다 (색면에 결을 주는 용도)
+  color: z.enum(['primary', 'accent', 'muted', 'text', 'bg']),
   opacity: z.number().min(0).max(1).optional(), // 미지정 = 1 (불투명)
   radius: z.number().min(0).max(64).optional(), // bar 모서리 굴림
 });

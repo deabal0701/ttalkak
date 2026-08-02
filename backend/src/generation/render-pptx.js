@@ -103,12 +103,24 @@ function addImageBlock(slide, { block, box, colors, dataDir, logger }) {
     return;
   }
 
-  // 이미지가 없으면 톤에 맞는 사각형을 둔다 — 빈 자리로 남기지 않는다
-  if (abs) logger?.warn({ src: block.src }, 'PPTX: 자산 파일을 찾을 수 없어 자리 도형으로 대체');
-  slide.addShape('roundRect', {
-    ...frame,
-    fill: { color: hex(colors.accent), transparency: 88 },
-    line: { color: hex(colors.accent), width: 0.5, transparency: 60 },
+  // 이미지가 없으면 템플릿 색으로 만든 면을 둔다 — 웹 렌더의 폴백과 같은 인상을 준다.
+  // 옅은 회색 자리표시로 두면 내려받은 파일이 '미완성'으로 보인다.
+  if (abs) logger?.warn({ src: block.src }, 'PPTX: 자산 파일을 찾을 수 없어 색면으로 대체');
+  slide.addShape('rect', { ...frame, fill: { color: hex(colors.primary) } });
+  // 결을 주는 원 두 개 (웹 렌더와 같은 구성) — 프레임 밖은 슬라이드가 잘라 준다
+  slide.addShape('ellipse', {
+    x: frame.x + frame.w * 0.42,
+    y: frame.y - frame.h * 0.18,
+    w: frame.w * 0.62,
+    h: frame.w * 0.62,
+    fill: { color: hex(colors.accent), transparency: 55 },
+  });
+  slide.addShape('ellipse', {
+    x: frame.x - frame.w * 0.12,
+    y: frame.y + frame.h * 0.55,
+    w: frame.w * 0.54,
+    h: frame.w * 0.54,
+    fill: { color: hex(colors.bg), transparency: 92 },
   });
 }
 

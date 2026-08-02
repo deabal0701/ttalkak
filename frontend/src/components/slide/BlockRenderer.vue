@@ -204,6 +204,12 @@ const gridCols = computed(() => {
           borderRadius: `${box.radius ?? 0}px`,
         }"
       />
+      <!--
+        사진이 없을 때. 예전에는 회색 상자 + 아이콘 + "이미지" 라벨을 그렸는데, 그게 슬라이드를
+        '미완성'으로 보이게 하는 가장 큰 원인이었다(자산 라이브러리에 사진이 0장이라 대부분 여기로 온다).
+        템플릿 색으로 만든 면으로 바꿔 '의도한 색면'으로 읽히게 한다.
+        안내 아이콘은 편집 중에만 띄운다 — 뷰어·발표·PDF·썸네일에는 나가지 않는다.
+      -->
       <div
         v-else
         :style="{
@@ -211,23 +217,63 @@ const gridCols = computed(() => {
           height: '100%',
           borderRadius: `${box.radius ?? 0}px`,
           background:
-            'color-mix(in oklab, var(--t-accent) 12%, var(--t-bg))',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px',
-          color: 'var(--t-muted)',
+            'linear-gradient(135deg,' +
+            ' color-mix(in oklab, var(--t-primary) 92%, var(--t-bg)) 0%,' +
+            ' color-mix(in oklab, var(--t-accent) 72%, var(--t-primary)) 100%)',
+          position: 'relative',
+          overflow: 'hidden',
         }"
         role="img"
         :aria-label="block?.alt ?? '이미지 자리'"
       >
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--t-accent)" stroke-width="1.5" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <circle cx="9" cy="10" r="1.8" />
-          <path d="m5 19 5.2-5.2a1.4 1.4 0 0 1 2 0L19 20M14 15l2.3-2.3a1.4 1.4 0 0 1 2 0L21 15.4" />
-        </svg>
-        <span :style="{ fontSize: '15px' }">{{ block?.alt ?? '이미지' }}</span>
+        <!-- 색면에 결을 준다 — 완전한 단색은 '빈 칸'으로 보인다 -->
+        <span
+          :style="{
+            position: 'absolute',
+            right: '-12%',
+            top: '-18%',
+            width: '62%',
+            aspectRatio: '1',
+            borderRadius: '9999px',
+            background: 'var(--t-bg)',
+            opacity: 0.1,
+          }"
+          aria-hidden="true"
+        />
+        <span
+          :style="{
+            position: 'absolute',
+            left: '-16%',
+            bottom: '-24%',
+            width: '54%',
+            aspectRatio: '1',
+            borderRadius: '9999px',
+            background: 'var(--t-bg)',
+            opacity: 0.07,
+          }"
+          aria-hidden="true"
+        />
+        <span
+          v-if="editable"
+          :style="{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+            color: 'var(--t-bg)',
+            opacity: 0.75,
+            fontSize: '14px',
+          }"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="1.8" />
+            <path d="m5 19 5.2-5.2a1.4 1.4 0 0 1 2 0L19 20" />
+          </svg>
+          이미지 교체
+        </span>
       </div>
     </template>
 
