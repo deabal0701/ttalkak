@@ -27,7 +27,13 @@ const envSchema = z
     PEXELS_MODE: z.enum(['off', 'mock', 'live']).default('off'),
     PEXELS_API_KEY: z.string().default(''),
     TOSS_MODE: z.enum(['mock', 'live']).default('mock'),
-    MAIL_MODE: z.enum(['console', 'live']).default('console'),
+    MAIL_MODE: z.enum(['console', 'smtp', 'live']).default('console'),
+    // MAIL_MODE=smtp — Gmail(앱 비밀번호)·사내 SMTP 등 표준 SMTP 발송
+    SMTP_HOST: z.string().default(''),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_USER: z.string().default(''),
+    SMTP_PASS: z.string().default(''),
+    MAIL_FROM: z.string().default(''), // 미지정 시 "딸깍 슬라이드 <SMTP_USER>"
     QUEUE_MODE: z.enum(['redis', 'inline']).default('inline'),
     TELEGRAM_MODE: z.enum(['console', 'live']).default('console'),
 
@@ -79,6 +85,18 @@ const envSchema = z
           path: ['ANTHROPIC_API_KEY'],
           message: 'AI_MODE=live + LLM_PROVIDER=anthropic에서는 ANTHROPIC_API_KEY가 필요합니다',
         });
+      }
+    }
+    // SMTP 발송인데 접속 정보가 비면 첫 로그인 시도에서야 터진다 — 기동 시점에 막는다
+    if (env.MAIL_MODE === 'smtp') {
+      for (const key of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS']) {
+        if (!env[key]) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: `MAIL_MODE=smtp에서는 ${key}가 필요합니다`,
+          });
+        }
       }
     }
     // 모드가 live인데 키가 없으면 조용히 실패하는 대신 기동을 막는다

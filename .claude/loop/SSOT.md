@@ -88,7 +88,7 @@
 | 소셜 로그인 3종 | `OAUTH_GOOGLE_*`, `OAUTH_KAKAO_*`, `OAUTH_NAVER_*` | 미설정 프로바이더 버튼 비활성 + 안내 | 각 플랫폼 OAuth 앱 등록, redirect URI 설정 |
 | LLM (Claude/OpenAI) | `LLM_PROVIDER`, `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | `AI_MODE=mock` 픽스처 | 키 발급·요금 한도 설정, live 생성 품질 확인. 기준은 anthropic(§8.2), openai는 대체 경로 |
 | Pexels 사진 | `PEXELS_MODE`, `PEXELS_API_KEY` | `off`=로컬 자산만 / `mock`=픽스처 사진 | 키 발급(무료·즉시), 크레딧 표기 위치 확정 (INTEGRATIONS §7-1) |
-| 이메일 발송 | `RESEND_API_KEY`(또는 SES) | 콘솔 출력 | Resend/SES 계정·발신 도메인 인증 |
+| 이메일 발송 | `MAIL_MODE`, `SMTP_*` / `RESEND_API_KEY` | 콘솔 출력. **smtp 모드 구현 완료**(Gmail 앱 비밀번호 등) | Gmail 앱 비밀번호 또는 Resend/SES 계정·발신 도메인 인증 |
 | Sentry / PostHog | `SENTRY_DSN`, `POSTHOG_KEY` | no-op 어댑터 | 프로젝트 생성·키 등록 |
 | 텔레그램 알림 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | 콘솔 출력 | 봇 생성 |
 | 자산 라이브러리 대량 구축 | — | 개발용 시드(아이콘·일러스트·폴백 그래픽)로 동작 | 사진 2,000장 등 대량 구축·라이선스 확인 (§7.3 원칙) |

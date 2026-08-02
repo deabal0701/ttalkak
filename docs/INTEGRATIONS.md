@@ -30,14 +30,20 @@
 - [ ] 운영 도메인 확정 후 3사 Redirect URI에 운영 URL 추가
 - [ ] 실 계정으로 3사 로그인 → 가입 → `/api/me` 확인
 
-## 2. 이메일 발송 (S02 — console 모드 동작 중)
+## 2. 이메일 발송 (S02 — console·smtp 동작, live(Resend)는 자리만)
 
-현재 `MAIL_MODE=console`: 매직링크가 서버 로그로 출력된다. 실 발송 전환:
+`MAIL_MODE`: `console`(로그 출력) | `smtp`(표준 SMTP — **구현 완료**) | `live`(Resend — 스텁).
 
+**SMTP (Gmail 등 — 개발·소규모 운영)**
+- [ ] Gmail: 2단계 인증 켜기 → [앱 비밀번호](https://myaccount.google.com/apppasswords) 발급 (일반 비밀번호 아님)
+- [ ] `.env`: `MAIL_MODE="smtp"` + `SMTP_HOST/PORT/USER/PASS` (`587`=STARTTLS·`465`=TLS 자동 판별)
+- [ ] 발송 테스트 + 스팸함 미분류 확인
+- 한계: Gmail 일 ~500통, 발신 주소는 계정으로 고정, 대량 발송 시 계정 제재 위험 — 운영 규모가 되면 아래로 전환
+
+**Resend/SES (운영 대량 발송)**
 - [ ] Resend(권장) 또는 SES 계정 생성, 발신 도메인 인증(SPF/DKIM)
 - [ ] `RESEND_API_KEY` 발급 → `.env` 기입, `MAIL_MODE=live`
 - [ ] `backend/src/lib/mailer.js`의 live 구현 채우기(현재 안내 오류 발생) — 템플릿: 매직링크, (M6+) 결제 실패 안내
-- [ ] 발송 테스트: 스팸함 미분류 확인
 
 ## 3. LLM API (Claude 기본 · OpenAI 대체)
 
