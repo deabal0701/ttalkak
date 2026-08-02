@@ -285,7 +285,16 @@ const TEMPLATES = [
   },
 ];
 
+// 손으로 다듬은 템플릿은 재생성 대상에서 제외한다.
+// BASE_LAYOUTS는 "새 템플릿의 출발점"일 뿐이다 — 완성도를 올리는 순간 그 템플릿은 base를
+// 벗어나고, 재생성이 그 작업을 통째로 지운다. 한 종씩 다듬어 올라갈 때마다 여기에 추가한다.
+const HAND_AUTHORED = new Set(['biz-report-navy']);
+
 for (const t of TEMPLATES) {
+  if (HAND_AUTHORED.has(t.id)) {
+    console.log(`건너뜀(손으로 다듬음): templates/${t.id}/template.json`);
+    continue;
+  }
   const def = {
     id: t.id,
     name: t.name,

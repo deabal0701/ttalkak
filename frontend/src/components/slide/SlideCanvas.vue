@@ -64,6 +64,23 @@ function px(ratio, base) {
 function tokenColor(name) {
   return `var(--t-${name})`;
 }
+
+// 장식 도형 스타일. frame은 채우지 않고 테두리만 그린다 — 인용·강조 구획용.
+// opacity는 요소 전체에 걸어 PPTX의 도형 투명도와 같은 결과를 낸다.
+function decorStyle(d) {
+  const base = {
+    position: 'absolute',
+    left: px(d.x, LOGICAL_W),
+    top: px(d.y, LOGICAL_H),
+    width: px(d.w, LOGICAL_W),
+    height: px(d.h, LOGICAL_H),
+    opacity: d.opacity ?? 1,
+    borderRadius: d.kind === 'circle' ? '9999px' : `${d.radius ?? 2}px`,
+  };
+  return d.kind === 'frame'
+    ? { ...base, border: `2px solid ${tokenColor(d.color)}` }
+    : { ...base, background: tokenColor(d.color) };
+}
 </script>
 
 <template>
@@ -80,19 +97,11 @@ function tokenColor(name) {
       }"
     >
       <template v-if="layoutDef">
-        <!-- decor -->
+        <!-- decor — bar/circle은 채움, frame은 외곽선만 (templates/README.md) -->
         <div
           v-for="(d, i) in layoutDef.decor ?? []"
           :key="`decor-${i}`"
-          :style="{
-            position: 'absolute',
-            left: px(d.x, LOGICAL_W),
-            top: px(d.y, LOGICAL_H),
-            width: px(d.w, LOGICAL_W),
-            height: px(d.h, LOGICAL_H),
-            background: tokenColor(d.color),
-            borderRadius: d.kind === 'circle' ? '9999px' : '2px',
-          }"
+          :style="decorStyle(d)"
           aria-hidden="true"
         />
         <!-- 슬롯 블록 -->

@@ -33,9 +33,46 @@
 - `variant`(box 선택 필드)는 렌더러가 목록형 데이터를 타임라인/그리드로 그리기 위한 힌트다. 데이터 모델은 여전히 `bullets`.
 - 모든 슬롯은 필수다 — LLM 출력 스키마가 슬롯 순서대로 블록을 강제한다(§6.3).
 
+## 표현 수단 (box · decor)
+
+레이아웃 ID와 슬롯은 고정이지만, **같은 슬롯을 어떻게 배치·장식하느냐는 템플릿의 자유**다.
+여기가 템플릿의 개성이 나오는 유일한 자리이므로 아래 필드를 적극적으로 쓴다.
+
+**box** (슬롯 상자)
+
+| 필드 | 값 | 쓰임 |
+|---|---|---|
+| `x·y·w·h` | 0~1 비율 | 위치·크기 |
+| `fontScale` | ~6 | 본문 24px 기준 배수 |
+| `align` | left·center·right | 가로 정렬 |
+| `valign` | top·middle·bottom | **세로 정렬**. 글자 수가 달라도 기준선이 안 흔들린다 |
+| `color` | primary·accent·text·muted·**bg** | `bg`는 배경색으로 글자를 찍는다 — 어두운 면 위 반전 텍스트 |
+| `fit` `radius` | image 전용 | 채움 방식·모서리 |
+| `variant` | timeline·grid | bullets 렌더 힌트 |
+
+**decor** (장식 도형 — 슬롯 뒤에 깔린다)
+
+| 필드 | 값 | 쓰임 |
+|---|---|---|
+| `kind` | `bar` 채운 사각 / `circle` 원 / **`frame` 외곽선만** | |
+| `color` | primary·accent·muted·text | |
+| `opacity` | 0~1 (기본 1) | **옅은 면**을 깔아 구획을 나눈다. 단색 슬래브만 쓰면 템플릿이 다 비슷해진다 |
+| `radius` | 0~64 | bar 모서리 |
+
+세 가지 조합이 실제로 만드는 것들 — 전면 색 배경 + 반전 텍스트(`bar` 전체 크기 + `color:bg`),
+이미지 뒤 어긋난 강조판(`bar` + `opacity` + 오프셋), 인용 테두리(`frame`), 비교 패널(`bar` + 낮은 `opacity`).
+
+**웹 렌더러와 PPTX 렌더러가 같은 규칙을 구현한다** — `opacity`는 PPTX 도형 투명도로, `frame`은
+`noFill + line`으로 나간다. 한쪽만 고치면 화면과 내려받은 파일이 갈라진다.
+
 ## 제작 방법
 
 - 신규 템플릿: `tools/generate-templates.js`의 스타일 표에 항목 추가 → `node tools/generate-templates.js` → 생성된 `templates/<id>/template.json` 검토·커밋.
-- 기하(좌표) 공통 수정: 같은 파일의 base 정의 수정 후 재생성 — 전 템플릿에 일괄 반영된다.
+- 기하(좌표) 공통 수정: 같은 파일의 base 정의 수정 후 재생성 — 아직 손대지 않은 템플릿에만 반영된다.
+- **템플릿을 한 종씩 다듬는다**: base 기하는 출발점일 뿐이라 그대로 두면 10종이 "색만 다른 같은 덱"이 된다.
+  한 종을 위 표현 수단으로 제대로 설계한 뒤 `generate-templates.js`의 `HAND_AUTHORED`에 id를 추가한다 —
+  그래야 재생성이 그 작업을 지우지 않는다. 완성 예시는 `biz-report-navy`(v2).
+- **템플릿 정의는 앱 기동 시 한 번 로드된다** — 고친 뒤에는 백엔드를 재기동해야 반영된다.
+  `/api/templates`는 `max-age=300`이라 브라우저 캐시도 함께 비워야 한다.
 - 검증: `cd backend && npm test` (템플릿 검증 테스트 포함), 또는 앱 기동 시 자동 검증.
 - 갤러리 미리보기 이미지는 S10 썸네일 파이프라인에서 빌드 타임 생성 예정 (`preview/`).

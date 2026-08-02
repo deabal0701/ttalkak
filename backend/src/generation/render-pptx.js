@@ -48,7 +48,7 @@ function addTextBlock(slide, { block, box, slotType, colors, fonts }) {
     bold: isHeading,
     color: textColorFor(slotType, box, colors),
     align: box.align ?? 'left',
-    valign: 'top',
+    valign: box.valign ?? 'top',
     // 텍스트가 상자를 넘치면 축소 — 웹 렌더와 달리 PPT는 잘리지 않고 넘쳐 보이므로
     fit: 'shrink',
     wrap: true,
@@ -159,15 +159,30 @@ export async function renderPptx({ doc, template, dataDir, watermark = false, ti
       continue;
     }
 
-    // decor 먼저 (배경 위, 콘텐츠 아래)
+    // decor 먼저 (배경 위, 콘텐츠 아래).
+    // 웹 렌더(SlideCanvas.decorStyle)와 규칙을 맞춘다 — frame은 외곽선만, opacity는 투명도.
     for (const d of layout.decor ?? []) {
-      slide.addShape(d.kind === 'circle' ? 'ellipse' : 'rect', {
+      const color = resolveTokenColor(d.color, colors);
+      // pptxgenjs의 transparency는 백분율이고 opacity와 방향이 반대다
+      const transparency = Math.round((1 - (d.opacity ?? 1)) * 100);
+      const geometry = {
         x: d.x * SLIDE_W,
         y: d.y * SLIDE_H,
         w: d.w * SLIDE_W,
         h: d.h * SLIDE_H,
-        fill: { color: resolveTokenColor(d.color, colors) },
-      });
+      };
+      if (d.kind === 'frame') {
+        slide.addShape('rect', {
+          ...geometry,
+          fill: { type: 'none' },
+          line: { color, width: 1.5, transparency },
+        });
+      } else {
+        slide.addShape(d.kind === 'circle' ? 'ellipse' : 'rect', {
+          ...geometry,
+          fill: { color, transparency },
+        });
+      }
     }
 
     layout.slots.forEach((slot, i) => {

@@ -44,7 +44,10 @@ const boxSchema = z.object({
   fit: z.enum(['cover', 'contain']).optional(),
   radius: z.number().min(0).max(64).optional(),
   align: z.enum(['left', 'center', 'right']).optional(),
-  color: z.enum(['primary', 'accent', 'text', 'muted']).optional(), // 템플릿 토큰 참조
+  valign: z.enum(['top', 'middle', 'bottom']).optional(),
+  // 템플릿 토큰 참조. `bg`는 배경색으로 글자를 찍는다 —
+  // primary decor 위에 텍스트를 얹는 반전 구성(표지·섹션 구분)에 필요하다.
+  color: z.enum(['primary', 'accent', 'text', 'muted', 'bg']).optional(),
   variant: z.enum(['timeline', 'grid']).optional(), // 렌더 힌트 (templates/README.md)
 });
 
@@ -53,13 +56,17 @@ const slotSchema = z.object({
   type: z.enum(BLOCK_TYPES),
 });
 
+// 장식 도형. `bar`·`circle`은 채움, `frame`은 외곽선만 그린다(인용·강조 테두리용).
+// opacity로 같은 색을 옅게 깔 수 있어야 단색 슬래브 말고 '면'을 만들 수 있다.
 const decorSchema = z.object({
   kind: z.enum(['bar', 'circle', 'frame']),
   x: ratio,
   y: ratio,
   w: ratio,
   h: ratio,
-  color: z.enum(['primary', 'accent', 'muted']),
+  color: z.enum(['primary', 'accent', 'muted', 'text']),
+  opacity: z.number().min(0).max(1).optional(), // 미지정 = 1 (불투명)
+  radius: z.number().min(0).max(64).optional(), // bar 모서리 굴림
 });
 
 const constraintSchema = z.object({

@@ -20,6 +20,11 @@ const emit = defineEmits(['edit-text', 'edit-bullet', 'bullet-enter', 'bullet-re
 
 const fontSize = computed(() => BASE_FONT * (props.box.fontScale ?? 1));
 
+// box.valign은 상자 안에서 내용을 위/가운데/아래로 민다.
+// 표지처럼 상자를 크게 잡고 글을 아래에 붙이는 구성에 필요하다 — 없으면 좌표로 흉내내야 해서
+// 글자 수가 달라질 때마다 위치가 틀어진다.
+const VALIGN = { top: 'flex-start', middle: 'center', bottom: 'flex-end' };
+
 const frameStyle = computed(() => ({
   position: 'absolute',
   left: `${props.box.x * props.logicalW}px`,
@@ -28,6 +33,9 @@ const frameStyle = computed(() => ({
   height: `${props.box.h * props.logicalH}px`,
   overflow: 'hidden',
   textAlign: props.box.align ?? 'left',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: VALIGN[props.box.valign ?? 'top'],
   cursor: props.interactive ? 'pointer' : undefined,
 }));
 
