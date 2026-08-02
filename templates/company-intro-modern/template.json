@@ -2,7 +2,7 @@
   "id": "company-intro-modern",
   "name": "회사소개 — 모던 블루",
   "category": "회사소개",
-  "version": 1,
+  "version": 2,
   "tokens": {
     "colors": {
       "bg": "#FFFFFF",
@@ -37,27 +37,56 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.08,
-          "y": 0.38,
-          "w": 0.84,
-          "h": 0.18,
-          "fontScale": 2.6
+          "x": 0.49,
+          "y": 0.3,
+          "w": 0.44,
+          "h": 0.32,
+          "fontScale": 2.4,
+          "valign": "bottom"
         },
         "subheading": {
-          "x": 0.08,
-          "y": 0.58,
-          "w": 0.84,
+          "x": 0.49,
+          "y": 0.655,
+          "w": 0.44,
           "h": 0.08,
-          "fontScale": 1
+          "fontScale": 0.95,
+          "color": "muted",
+          "valign": "top"
         }
       },
       "decor": [
         {
           "kind": "bar",
-          "x": 0.08,
-          "y": 0.34,
-          "w": 0.12,
-          "h": 0.008,
+          "x": 0,
+          "y": 0,
+          "w": 0.42,
+          "h": 1,
+          "color": "primary"
+        },
+        {
+          "kind": "circle",
+          "x": 0.04,
+          "y": 0.09,
+          "w": 0.3,
+          "h": 0.53,
+          "color": "accent",
+          "opacity": 0.28
+        },
+        {
+          "kind": "circle",
+          "x": 0.16,
+          "y": 0.55,
+          "w": 0.26,
+          "h": 0.46,
+          "color": "bg",
+          "opacity": 0.1
+        },
+        {
+          "kind": "bar",
+          "x": 0.49,
+          "y": 0.245,
+          "w": 0.1,
+          "h": 0.01,
           "color": "accent"
         }
       ],
@@ -83,20 +112,41 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.83,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "bullets": {
-          "x": 0.06,
-          "y": 0.26,
-          "w": 0.88,
-          "h": 0.64,
-          "fontScale": 1.2
+          "x": 0.092,
+          "y": 0.27,
+          "w": 0.83,
+          "h": 0.59,
+          "fontScale": 1.2,
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.86,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -120,27 +170,57 @@
       ],
       "boxes": {
         "divider-title": {
-          "x": 0.08,
-          "y": 0.42,
-          "w": 0.84,
-          "h": 0.14,
-          "fontScale": 2.2
+          "x": 0.07,
+          "y": 0.4,
+          "w": 0.78,
+          "h": 0.16,
+          "fontScale": 2.2,
+          "color": "bg",
+          "valign": "bottom"
         },
         "subheading": {
-          "x": 0.08,
-          "y": 0.58,
-          "w": 0.84,
-          "h": 0.06,
-          "fontScale": 0.9
+          "x": 0.07,
+          "y": 0.585,
+          "w": 0.78,
+          "h": 0.08,
+          "fontScale": 0.95,
+          "color": "bg",
+          "valign": "top"
         }
       },
       "decor": [
         {
           "kind": "bar",
-          "x": 0.08,
-          "y": 0.38,
-          "w": 0.06,
-          "h": 0.008,
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1,
+          "color": "primary"
+        },
+        {
+          "kind": "circle",
+          "x": 0.7,
+          "y": 0.05,
+          "w": 0.36,
+          "h": 0.62,
+          "color": "accent",
+          "opacity": 0.16
+        },
+        {
+          "kind": "circle",
+          "x": 0,
+          "y": 0.62,
+          "w": 0.26,
+          "h": 0.45,
+          "color": "bg",
+          "opacity": 0.08
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.345,
+          "w": 0.09,
+          "h": 0.01,
           "color": "accent"
         }
       ],
@@ -149,7 +229,7 @@
           "maxChars": 24
         },
         "subheading": {
-          "maxChars": 30
+          "maxChars": 40
         }
       }
     },
@@ -166,20 +246,41 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.83,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "bullets": {
-          "x": 0.06,
-          "y": 0.24,
-          "w": 0.88,
-          "h": 0.66,
-          "fontScale": 1
+          "x": 0.092,
+          "y": 0.27,
+          "w": 0.83,
+          "h": 0.59,
+          "fontScale": 1.22,
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.86,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -207,28 +308,48 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.47,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "bullets": {
-          "x": 0.06,
-          "y": 0.24,
-          "w": 0.5,
-          "h": 0.66,
-          "fontScale": 1
+          "x": 0.07,
+          "y": 0.27,
+          "w": 0.44,
+          "h": 0.6,
+          "fontScale": 1.05,
+          "valign": "middle"
         },
         "image": {
-          "x": 0.6,
-          "y": 0.24,
-          "w": 0.34,
-          "h": 0.66,
-          "fit": "cover",
-          "radius": 12
+          "x": 0.58,
+          "y": 0,
+          "w": 0.42,
+          "h": 1,
+          "fit": "cover"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.44,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -256,28 +377,48 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
-        },
-        "image": {
-          "x": 0.06,
-          "y": 0.24,
-          "w": 0.34,
-          "h": 0.66,
-          "fit": "cover",
-          "radius": 12
+          "x": 0.512,
+          "y": 0.075,
+          "w": 0.42,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "bullets": {
-          "x": 0.44,
-          "y": 0.24,
-          "w": 0.5,
-          "h": 0.66,
-          "fontScale": 1
+          "x": 0.49,
+          "y": 0.27,
+          "w": 0.44,
+          "h": 0.6,
+          "fontScale": 1.05,
+          "valign": "middle"
+        },
+        "image": {
+          "x": 0,
+          "y": 0,
+          "w": 0.42,
+          "h": 1,
+          "fit": "cover"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.49,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.49,
+          "y": 0.195,
+          "w": 0.44,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -305,27 +446,58 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.83,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "bullets-left": {
-          "x": 0.06,
-          "y": 0.24,
-          "w": 0.42,
-          "h": 0.66,
-          "fontScale": 1
+          "x": 0.092,
+          "y": 0.27,
+          "w": 0.385,
+          "h": 0.6,
+          "fontScale": 1.05,
+          "valign": "middle"
         },
         "bullets-right": {
-          "x": 0.52,
-          "y": 0.24,
-          "w": 0.42,
-          "h": 0.66,
-          "fontScale": 1
+          "x": 0.545,
+          "y": 0.27,
+          "w": 0.385,
+          "h": 0.6,
+          "fontScale": 1.05,
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.86,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        },
+        {
+          "kind": "bar",
+          "x": 0.499,
+          "y": 0.28,
+          "w": 0.0022,
+          "h": 0.56,
+          "color": "muted",
+          "opacity": 0.4
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -356,18 +528,37 @@
           "x": 0,
           "y": 0,
           "w": 1,
-          "h": 0.82,
-          "fit": "cover",
-          "radius": 0
+          "h": 0.78,
+          "fit": "cover"
         },
         "caption": {
-          "x": 0.06,
-          "y": 0.86,
-          "w": 0.88,
-          "h": 0.1,
-          "fontScale": 1
+          "x": 0.07,
+          "y": 0.8,
+          "w": 0.86,
+          "h": 0.15,
+          "fontScale": 1,
+          "color": "bg",
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0,
+          "y": 0.78,
+          "w": 1,
+          "h": 0.22,
+          "color": "primary"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.815,
+          "w": 0.05,
+          "h": 0.007,
+          "color": "accent"
+        }
+      ],
       "constraints": {
         "caption": {
           "maxChars": 60
@@ -383,20 +574,30 @@
       ],
       "boxes": {
         "quote": {
-          "x": 0.1,
-          "y": 0.34,
-          "w": 0.8,
-          "h": 0.28,
-          "fontScale": 1.8
+          "x": 0.175,
+          "y": 0.31,
+          "w": 0.65,
+          "h": 0.38,
+          "fontScale": 1.55,
+          "valign": "middle"
         }
       },
       "decor": [
         {
+          "kind": "frame",
+          "x": 0.125,
+          "y": 0.245,
+          "w": 0.75,
+          "h": 0.51,
+          "color": "accent",
+          "opacity": 0.5
+        },
+        {
           "kind": "bar",
-          "x": 0.1,
-          "y": 0.3,
-          "w": 0.06,
-          "h": 0.008,
+          "x": 0.125,
+          "y": 0.24,
+          "w": 0.11,
+          "h": 0.011,
           "color": "accent"
         }
       ],
@@ -424,30 +625,68 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.1,
-          "w": 0.88,
-          "h": 0.1,
-          "fontScale": 1.4
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.83,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "number": {
-          "x": 0.06,
-          "y": 0.3,
-          "w": 0.88,
-          "h": 0.28,
-          "fontScale": 4.2,
-          "align": "center",
-          "color": "accent"
+          "x": 0.092,
+          "y": 0.32,
+          "w": 0.38,
+          "h": 0.3,
+          "fontScale": 3.6,
+          "color": "accent",
+          "valign": "middle"
         },
         "caption": {
-          "x": 0.06,
-          "y": 0.62,
-          "w": 0.88,
-          "h": 0.16,
+          "x": 0.545,
+          "y": 0.33,
+          "w": 0.38,
+          "h": 0.28,
           "fontScale": 1.1,
-          "align": "center"
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.86,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        },
+        {
+          "kind": "circle",
+          "x": 0.072,
+          "y": 0.27,
+          "w": 0.115,
+          "h": 0.205,
+          "color": "accent",
+          "opacity": 0.16
+        },
+        {
+          "kind": "bar",
+          "x": 0.508,
+          "y": 0.34500000000000003,
+          "w": 0.0022,
+          "h": 0.25,
+          "color": "muted",
+          "opacity": 0.45
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -456,7 +695,7 @@
           "maxChars": 12
         },
         "caption": {
-          "maxChars": 70
+          "maxChars": 60
         }
       }
     },
@@ -473,21 +712,42 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.83,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "bullets": {
-          "x": 0.06,
-          "y": 0.3,
-          "w": 0.88,
-          "h": 0.55,
-          "fontScale": 1,
-          "variant": "timeline"
+          "x": 0.092,
+          "y": 0.28,
+          "w": 0.83,
+          "h": 0.6,
+          "fontScale": 1.05,
+          "variant": "timeline",
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.86,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -523,43 +783,103 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.83,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "label-left": {
-          "x": 0.06,
-          "y": 0.24,
-          "w": 0.42,
-          "h": 0.07,
-          "fontScale": 1.1,
-          "color": "accent"
+          "x": 0.107,
+          "y": 0.275,
+          "w": 0.35,
+          "h": 0.075,
+          "fontScale": 1,
+          "color": "primary",
+          "valign": "middle"
         },
         "bullets-left": {
-          "x": 0.06,
-          "y": 0.34,
-          "w": 0.42,
-          "h": 0.56,
-          "fontScale": 1
+          "x": 0.107,
+          "y": 0.375,
+          "w": 0.35,
+          "h": 0.48,
+          "fontScale": 0.95,
+          "valign": "middle"
         },
         "label-right": {
-          "x": 0.52,
-          "y": 0.24,
-          "w": 0.42,
-          "h": 0.07,
-          "fontScale": 1.1,
-          "color": "accent"
+          "x": 0.537,
+          "y": 0.275,
+          "w": 0.35,
+          "h": 0.075,
+          "fontScale": 1,
+          "color": "primary",
+          "valign": "middle"
         },
         "bullets-right": {
-          "x": 0.52,
-          "y": 0.34,
-          "w": 0.42,
-          "h": 0.56,
-          "fontScale": 1
+          "x": 0.537,
+          "y": 0.375,
+          "w": 0.35,
+          "h": 0.48,
+          "fontScale": 0.95,
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.86,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        },
+        {
+          "kind": "bar",
+          "x": 0.085,
+          "y": 0.25,
+          "w": 0.395,
+          "h": 0.63,
+          "color": "primary",
+          "opacity": 0.06,
+          "radius": 4
+        },
+        {
+          "kind": "bar",
+          "x": 0.515,
+          "y": 0.25,
+          "w": 0.395,
+          "h": 0.63,
+          "color": "accent",
+          "opacity": 0.09,
+          "radius": 4
+        },
+        {
+          "kind": "bar",
+          "x": 0.107,
+          "y": 0.358,
+          "w": 0.06,
+          "h": 0.006,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.537,
+          "y": 0.358,
+          "w": 0.06,
+          "h": 0.006,
+          "color": "accent"
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -572,11 +892,11 @@
         },
         "bullets-left": {
           "maxItems": 4,
-          "maxCharsPerItem": 34
+          "maxCharsPerItem": 32
         },
         "bullets-right": {
           "maxItems": 4,
-          "maxCharsPerItem": 34
+          "maxCharsPerItem": 32
         }
       }
     },
@@ -593,21 +913,42 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.06,
-          "y": 0.07,
-          "w": 0.88,
-          "h": 0.12,
-          "fontScale": 1.6
+          "x": 0.092,
+          "y": 0.075,
+          "w": 0.83,
+          "h": 0.095,
+          "fontScale": 1.5,
+          "valign": "middle"
         },
         "bullets": {
-          "x": 0.06,
-          "y": 0.26,
-          "w": 0.88,
-          "h": 0.64,
+          "x": 0.092,
+          "y": 0.28,
+          "w": 0.83,
+          "h": 0.58,
           "fontScale": 1,
-          "variant": "grid"
+          "variant": "grid",
+          "valign": "middle"
         }
       },
+      "decor": [
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.088,
+          "w": 0.005,
+          "h": 0.068,
+          "color": "accent"
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.195,
+          "w": 0.86,
+          "h": 0.0025,
+          "color": "muted",
+          "opacity": 0.35
+        }
+      ],
       "constraints": {
         "heading": {
           "maxChars": 26
@@ -631,29 +972,48 @@
       ],
       "boxes": {
         "heading": {
-          "x": 0.1,
+          "x": 0.07,
           "y": 0.4,
-          "w": 0.8,
-          "h": 0.14,
-          "fontScale": 2.2,
-          "align": "center"
+          "w": 0.78,
+          "h": 0.17,
+          "fontScale": 2.4,
+          "color": "bg",
+          "valign": "bottom"
         },
         "subheading": {
-          "x": 0.1,
-          "y": 0.56,
-          "w": 0.8,
+          "x": 0.07,
+          "y": 0.6,
+          "w": 0.78,
           "h": 0.08,
           "fontScale": 1,
-          "align": "center"
+          "color": "bg",
+          "valign": "top"
         }
       },
       "decor": [
         {
           "kind": "bar",
-          "x": 0.44,
-          "y": 0.36,
-          "w": 0.12,
-          "h": 0.008,
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1,
+          "color": "primary"
+        },
+        {
+          "kind": "circle",
+          "x": 0.74,
+          "y": 0.42,
+          "w": 0.34,
+          "h": 0.6,
+          "color": "accent",
+          "opacity": 0.14
+        },
+        {
+          "kind": "bar",
+          "x": 0.07,
+          "y": 0.345,
+          "w": 0.09,
+          "h": 0.01,
           "color": "accent"
         }
       ],
@@ -662,7 +1022,7 @@
           "maxChars": 20
         },
         "subheading": {
-          "maxChars": 50
+          "maxChars": 40
         }
       }
     }

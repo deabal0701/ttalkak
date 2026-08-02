@@ -11,6 +11,7 @@
     "start": "node src/server.js",
     "lint": "eslint src test prisma/seed.js",
     "assets:import": "node src/scripts/import-assets.js",
+    "assets:preload-pexels": "node src/scripts/preload-pexels.js",
     "fixtures:docs": "node test/fixtures/docs/generate.js",
     "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\"",
     "test": "vitest run",
