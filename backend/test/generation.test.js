@@ -3,7 +3,12 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { loadConfig } from '../src/config/index.js';
 import { buildApp } from '../src/app.js';
 import { loadTemplateRegistry } from '../src/templates/registry.js';
-import { buildDeckOutputSchema, normalizeDeck, describeLayouts } from '../src/generation/schema.js';
+import {
+  buildDeckOutputSchema,
+  deckResponseSchema,
+  normalizeDeck,
+  describeLayouts,
+} from '../src/generation/schema.js';
 import { createSlideExtractor } from '../src/generation/outline.js';
 import { mockDeck, mockOutline } from '../src/generation/mock.js';
 import { creditCostFor } from '../src/services/generation.js';
@@ -43,6 +48,41 @@ describe('동적 출력 스키마 합성 (§6.3)', () => {
 });
 
 describe('덱 정규화·리페어', () => {
+  it('구조화 출력의 복구 가능한 하위 필드 누락은 덱 전체를 폐기하지 않는다', () => {
+    const parsed = deckResponseSchema.parse({
+      slides: [
+        {
+          layout: 'bullets-image-right',
+          blocks: [
+            { type: 'heading', text: 'AI 도입 우선순위' },
+            { type: 'bullets', items: [{ text: '반복 문서 자동화' }] },
+            { type: 'image', alt: '업무 자동화 이미지' },
+          ],
+          notes: '우선 적용 영역을 설명한다.',
+        },
+      ],
+    });
+
+    const { slides } = normalizeDeck(parsed, template);
+    expect(slides[0].blocks[1].items).toEqual([{ text: '반복 문서 자동화', level: 0 }]);
+    expect(slides[0].blocks[2].tags).toEqual([]);
+  });
+
+  it('블록 type과 슬라이드 필드 누락도 템플릿 슬롯 기준으로 복구한다', () => {
+    const parsed = deckResponseSchema.parse({
+      slides: [
+        {
+          blocks: [{ text: '타입이 누락된 응답' }],
+        },
+      ],
+    });
+
+    const { slides, repairs } = normalizeDeck(parsed, template);
+    expect(slides[0].layout).toBe('bullets-full');
+    expect(slides[0].blocks.map((block) => block.type)).toEqual(['heading', 'bullets']);
+    expect(repairs.some((repair) => repair.includes('알 수 없는 레이아웃'))).toBe(true);
+  });
+
   it('mock 덱은 리페어 없이 통과한다', () => {
     const outline = mockOutline({ topic: '2027 신제품 출시 전략', slideCount: 12 });
     const deck = mockDeck({ outline, template, topic: '2027 신제품 출시 전략' });

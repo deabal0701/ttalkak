@@ -163,26 +163,21 @@ export function buildOutlineSchema() {
 
 // ---- 응답 검증·리페어 (스키마가 막지 못하는 길이 제약을 여기서 강제) ----
 
-const blockSchema = z.discriminatedUnion('type', [
-  ...BLOCK_TEXT_TYPES.map((t) =>
-    z.object({ type: z.literal(t), text: z.string() })
-  ),
-  z.object({
-    type: z.literal('bullets'),
-    items: z.array(z.object({ text: z.string(), level: z.number().int().min(0).max(2) })),
-  }),
-  z.object({ type: z.literal('image'), alt: z.string(), tags: z.array(z.string()) }),
-  z.object({ type: z.literal('icon'), alt: z.string(), tags: z.array(z.string()) }),
-  z.object({ type: z.literal('quote'), text: z.string(), cite: z.string().optional() }),
-]);
+// OpenAI 구조화 출력은 strict:false다. 따라서 모델이 불릿 level이나 이미지 tags처럼
+// 복구 가능한 하위 필드를 간헐적으로 생략할 수 있다. 여기서 블록 전체를 엄격 검증하면
+// normalizeDeck의 리페어 단계에 도달하기도 전에 덱 전체가 폐기된다.
+// 외부 입력의 안전한 골격(객체)만 확인하고, type을 포함한 슬롯별 필드 검증·기본값·절삭은
+// 아래 normalizeDeck에서 템플릿 정의를 기준으로 수행한다. type이 없는 블록도 해당 슬롯의
+// 빈 블록으로 복구할 수 있으므로 덱 전체 실패 사유로 삼지 않는다.
+const blockSchema = z.record(z.string(), z.unknown());
 
 export const deckResponseSchema = z.object({
   slides: z
     .array(
       z.object({
-        layout: z.string(),
-        blocks: z.array(blockSchema),
-        notes: z.string().optional().default(''),
+        layout: z.string().catch(''),
+        blocks: z.array(blockSchema).catch([]),
+        notes: z.string().catch(''),
       })
     )
     .min(1),
@@ -195,8 +190,9 @@ export const outlineResponseSchema = z.object({
 });
 
 function clamp(text, max) {
-  if (!max || text.length <= max) return text;
-  return `${text.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
+  const value = typeof text === 'string' ? text : '';
+  if (!max || value.length <= max) return value;
+  return `${value.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
 }
 
 /**
@@ -236,22 +232,26 @@ export function normalizeDeck(raw, template) {
         return { type: slot.type, text };
       }
       if (slot.type === 'bullets') {
-        let items = matched?.items ?? [];
+        let items = Array.isArray(matched?.items) ? matched.items : [];
         if (rule?.maxItems && items.length > rule.maxItems) {
           repairs.push(`slide[${si}].${slot.name}: 항목 ${items.length}→${rule.maxItems}`);
           items = items.slice(0, rule.maxItems);
         }
-        items = items.map((item) => ({
-          text: clamp(item.text, rule?.maxCharsPerItem),
-          level: Math.min(2, Math.max(0, item.level ?? 0)),
-        }));
+        items = items
+          .filter((item) => item && typeof item === 'object')
+          .map((item) => ({
+            text: clamp(item.text, rule?.maxCharsPerItem),
+            level: Number.isInteger(item.level) ? Math.min(2, Math.max(0, item.level)) : 0,
+          }));
         return { type: 'bullets', items };
       }
       if (slot.type === 'image' || slot.type === 'icon') {
         return {
           type: slot.type,
-          alt: matched?.alt ?? '',
-          tags: (matched?.tags ?? []).slice(0, 6).map((t) => String(t).toLowerCase()),
+          alt: typeof matched?.alt === 'string' ? matched.alt : '',
+          tags: (Array.isArray(matched?.tags) ? matched.tags : [])
+            .slice(0, 6)
+            .map((t) => String(t).toLowerCase()),
           source: 'library',
         };
       }
