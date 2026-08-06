@@ -21,7 +21,7 @@
     "captionMargin": 0.04,
 
     "watermark": { "text": "[제품 이름] 사용 안내" },
-    "watermarkAlign": 1,
+    "watermarkAlign": 9,
 
     "motion": {
       "dir": "motion",

@@ -31,6 +31,64 @@ export function wrap(text, maxUnits = DEFAULT_UNITS, maxLines = 3) {
   return lines.slice(0, maxLines); // 넘치면 광고 화면을 가린다
 }
 
+// 예산을 넘는 한 문장을 단어 단위로 다시 끊는다(문장 부호가 없는 긴 문장 대비).
+function splitByWords(text, budget) {
+  const parts = [];
+  let cur = '';
+  for (const word of text.split(' ')) {
+    if (cur && visualWidth(`${cur} ${word}`) > budget) {
+      parts.push(cur);
+      cur = word;
+    } else {
+      cur = cur ? `${cur} ${word}` : word;
+    }
+  }
+  if (cur) parts.push(cur);
+  return parts;
+}
+
+/**
+ * 화면 한 장(maxLines 줄)에 안 들어가는 자막을 여러 장으로 쪼갠다.
+ * wrap()은 넘치는 줄을 **버리므로**, 쪼개지 않으면 긴 내레이션의 뒷문장이 화면에도 .srt에도
+ * 영영 나오지 않는다. 자막을 항상 띄우기로 한 이상 잘라 버리는 경로는 없어야 한다.
+ */
+export function splitCue(text, maxUnits = DEFAULT_UNITS, maxLines = 3) {
+  const budget = Math.max(1, maxUnits * maxLines);
+  const source = String(text ?? '').trim();
+  if (!source) return [];
+  if (visualWidth(source) <= budget) return [source];
+
+  // 문장 경계에서 먼저 끊는다 — 말의 단위와 자막 전환이 맞아야 읽힌다.
+  const chunks = [];
+  let cur = '';
+  for (const sentence of source.split(/(?<=[.!?…])\s+/).filter(Boolean)) {
+    for (const part of visualWidth(sentence) > budget ? splitByWords(sentence, budget) : [sentence]) {
+      if (cur && visualWidth(`${cur} ${part}`) > budget) {
+        chunks.push(cur);
+        cur = part;
+      } else {
+        cur = cur ? `${cur} ${part}` : part;
+      }
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+/** 자막 한 덩어리를 화면에 들어가는 크기로 쪼개고, 말한 시간을 글자 수에 비례해 나눈다. */
+export function timedCues(text, start, end, maxUnits = DEFAULT_UNITS, maxLines = 3) {
+  const chunks = splitCue(text, maxUnits, maxLines);
+  if (chunks.length <= 1) return chunks.map((t) => ({ start, end, text: t }));
+  const widths = chunks.map(visualWidth);
+  const total = widths.reduce((a, b) => a + b, 0) || 1;
+  let cursor = start;
+  return chunks.map((text_, i) => {
+    const from = cursor;
+    cursor = i === chunks.length - 1 ? end : from + (end - start) * (widths[i] / total);
+    return { start: from, end: cursor, text: text_ };
+  });
+}
+
 const srtStamp = (seconds) => {
   const ms = Math.max(0, Math.round(seconds * 1000));
   const pad = (n, w = 2) => String(n).padStart(w, '0');

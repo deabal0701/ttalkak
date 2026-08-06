@@ -22,7 +22,7 @@
     "badgeScale": 0.036,
 
     "watermark": { "text": "[제품 이름]" },
-    "watermarkAlign": 1,
+    "watermarkAlign": 9,
 
     "motion": {
       "dir": "motion",
@@ -80,7 +80,7 @@
       "subtitleMargin": 0.185,
       "captionScale": 0.064,
       "captionMargin": 0.025,
-      "watermarkAlign": 7,
+      "watermarkMargin": 0.075,
       "presenterX": 642,
       "presenterY": 1060
     }

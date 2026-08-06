@@ -59,7 +59,13 @@ scenes.json → ① TTS 음성 → ② Playwright 화면 녹화 → ③ ffmpeg �
 mkdir -p tools/video
 cp -r <skill>/scripts/build.js <skill>/scripts/lib tools/video/
 cp -r <skill>/templates/motion tools/video/
+cp <skill>/templates/package.json tools/video/          # "type": "module" — 없으면 구형 Node에서 import가 안 돈다
+npm --prefix tools/video i -D playwright && npx playwright install chromium   # 저장소에 이미 있으면 생략
 ```
+
+**이 스킬은 프로젝트에 묶여 있지 않다.** 스크립트는 저장소 이름·경로를 하나도 모르고, 필요한 것은
+ffmpeg · Playwright · edge-tts뿐이다. 다른 저장소에 그대로 복사해 위 세 줄만 실행하면 동작한다
+(단, 기본값이 한국어다 — 다른 언어는 `--lang`, 자막 글꼴은 `render.subtitleFont`로 바꾼다).
 
 `.gitignore`에 산출물을 추가한다.
 
@@ -85,10 +91,18 @@ cp -r <skill>/templates/motion tools/video/
 **혼자서는 정할 수 없는 수치**(`zoom`·`focusX`·`focusY`·`padY`·`crop`·`subtitleMargin`·`rate`)는
 예제 값에서 출발한다. 기본값은 대개 틀리고, 예제 값은 최소한 한 번은 눈으로 확인된 값이다.
 
+**화면에 항상 있는 것 두 가지** — 어떤 용도·어떤 변형이든 예외 없다.
+
+- **자막**: 말이 있는 모든 구간(씬·모션)에 항상 굽는다. 끄는 스위치는 없다. 길어서 한 화면에
+  안 들어가면 잘리지 않고 여러 장으로 나뉜다. `.srt` 사이드카도 같은 내용으로 함께 나간다.
+- **워터마크**: 첫 프레임부터 끝 프레임까지, 기본 **오른쪽 위**. 반투명 판 없이 글자만 얹는다.
+  `render.watermark.text`를 **반드시 채운다**(비면 합성 때 경고가 뜨고 표기가 빠진다).
+  세로 변형은 `watermarkMargin: 0.075`로 내려 유튜브 상단 UI를 피한다.
+
 용도별 연출 차이는 이렇다.
 
 **홍보** — 첫 5초에 결과물이 보여야 한다(스킵 버튼이 뜨는 시점). 씬은 짧게, 수치는 뱃지로 강조.
-16:9는 `captions: false`(자막과 중복되고 앱 헤더를 가린다), 세로는 caption 유지.
+16:9는 `captions: false`(상단 헤드라인만 끈다 — 자막과 중복되고 앱 헤더를 가린다), 세로는 caption 유지.
 
 **매뉴얼** — 단계마다 `chapter.html` 카드를 넣어 "지금 몇 번째"를 계속 알린다. `hold`를 길게 잡아
 따라 할 시간을 준다. 클릭 전에 `highlight`로 어디를 누르는지 먼저 보여준다. 인물 PiP·BGM은 끈다.
@@ -122,6 +136,9 @@ ffmpeg -v error -y -ss <초> -i out/<변형>.mp4 -frames:v 1 -vf scale=960:-1 <�
 
 확인할 것: 셀렉터가 맞아 의도한 화면이 찍혔는가 · 문구가 UI를 가리지 않는가 · 세로 변형에서
 자막이 유튜브 UI 영역(하단 330px·우측 160px)을 벗어났는가 · 로딩 스켈레톤이 찍히지 않았는가.
+
+**밝은 화면 한 장·어두운 화면 한 장을 반드시 뽑아 오른쪽 위를 본다.** 워터마크가 두 배경 모두에서
+읽히고, 회색 판때기 없이 글자만 얹혀 있어야 한다. 말이 있는 구간이면 자막도 함께 보여야 한다.
 
 **무엇을 보고 판단하는지는 `examples/`의 프레임 두 장이 그대로 보여 준다** — 같은 시각을 16:9와
 9:16에서 뽑아 놓았고, 16:9 쪽은 실제로 헤드라인이 앱 UI를 덮은 상태다. 뽑은 프레임을 그것과 견준다.

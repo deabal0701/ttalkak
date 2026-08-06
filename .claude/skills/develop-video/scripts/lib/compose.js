@@ -4,15 +4,15 @@
 // 오디오는 씬 길이에 맞춰 무음을 덧댄(apad) 뒤 이어 붙이므로 영상과 프레임 단위로 맞는다.
 //
 // 화면에 얹는 글자는 5종이고 전부 하나의 ASS 파일에 스타일만 달리해 들어간다.
-//   Sub   자막(CC)            하단 중앙
+//   Sub   자막(CC)            하단 중앙 — 내레이션이 있으면 **항상** 굽는다(끄는 스위치 없음)
 //   Cap   상단 헤드라인        상단 중앙 — 소리 없이 보는 시청자용
 //   Badge 강조 뱃지            헤드라인 바로 아래
-//   Mark  로고 워터마크        구석 (변형별 위치 — 쇼츠는 유튜브 UI를 피해야 한다)
+//   Mark  로고 워터마크        기본 오른쪽 위 — 판때기 없이, 첫 프레임부터 끝까지 계속
 //   End*  엔드카드 문구         마지막에 붙는 브랜드 화면
 import fs from 'node:fs';
 import path from 'node:path';
 import { defaultSubtitleFont, ensureDir, mediaDuration, run } from './util.js';
-import { assColour, writeAss, writeSrt } from './overlay.js';
+import { assColour, timedCues, writeAss, writeSrt } from './overlay.js';
 import { buildPresenterTrack } from './presenter.js';
 import { motionClipsFor, renderMotionClip } from './motion.js';
 import { renderMediaClip } from './media.js';
@@ -50,7 +50,8 @@ async function makeSilence(seconds, file) {
 }
 
 // 문구 종류별 스타일. 크기는 전부 '짧은 변' 기준 — 세로 영상에서 높이에 비례시키면 폭을 넘어간다.
-function buildStyles(width, height, config, variant, presenterTrack) {
+// (export 는 검증용 — 스틸 프레임에 자막·워터마크만 얹어 눈으로 보려면 이 함수가 필요하다.)
+export function buildStyles(width, height, config, variant, presenterTrack) {
   const base = Math.min(width, height);
   const font = String(config.subtitleFont ?? defaultSubtitleFont()).replace(/[,\n]/g, '');
   const marginH = Math.round(width * 0.06);
@@ -93,6 +94,7 @@ function buildStyles(width, height, config, variant, presenterTrack) {
       box: config.subtitleBoxColour ?? assColour(config.background ?? '#0B1020', 0x8c),
       outline: Math.round(base * 0.008),
       maxUnits: fit(subSize, subMarginL, subMarginR),
+      maxLines: 3, // 넘치는 분량은 잘리지 않는다 — timedCues가 여러 장으로 나눈다
     },
     // 캡션은 두 가지 결. box는 어두운 여백 띠(쇼츠) 위에서, plain은 밝은 앱 화면 위에서 낫다.
     // 흰 앱 화면에 반투명 회색 판을 얹으면 판때기처럼 보인다.
@@ -132,14 +134,22 @@ function buildStyles(width, height, config, variant, presenterTrack) {
     Mark: {
       font,
       size: markSize,
-      alignment: variant.watermarkAlign ?? config.watermarkAlign ?? 3,
-      marginH: Math.round(width * 0.035),
-      marginV: Math.round(height * 0.03),
-      // 워터마크는 흰 앱 화면 위에도, 어두운 여백 띠 위에도 얹힌다. 글자만 흰색으로 두면
-      // 앱 화면에서 사라지므로 옅은 박스를 깔아 어느 배경에서든 읽히게 한다.
-      primary: assColour('#FFFFFF', 0x1a),
-      box: assColour(config.background ?? '#0B1020', 0x59),
-      outline: Math.round(base * 0.005),
+      // 기본 자리는 오른쪽 위. 자막대(하단)·헤드라인(상단 중앙)과 겹치지 않고, 앱 화면에서도
+      // 보통 이 구석이 가장 비어 있다.
+      alignment: variant.watermarkAlign ?? config.watermarkAlign ?? 9,
+      marginH: Math.round(width * (variant.watermarkMarginH ?? config.watermarkMarginH ?? 0.035)),
+      // 세로 변형은 유튜브 UI가 상단 약 90px을 덮으므로 watermarkMargin으로 더 내려 준다.
+      marginV: Math.round(height * (variant.watermarkMargin ?? config.watermarkMargin ?? 0.03)),
+      // 워터마크는 흰 앱 화면 위에도, 어두운 여백 띠 위에도 얹힌다. 예전처럼 반투명 판(BorderStyle 3)을
+      // 깔면 밝은 화면에서 회색 판때기가 그대로 드러난다. 판 없이 글자 테두리와 그림자만으로
+      // 읽히게 해서, 어두운 배경에서는 글자만 떠 있는 것처럼 보이게 한다.
+      // 테두리는 얇게(1px 안팎) — 굵으면 글자를 갉아먹어 어두운 배경에서 지저분해진다.
+      // 밝은 배경에서의 가독성은 테두리보다 그림자가 벌어 준다.
+      primary: assColour(config.watermarkColour ?? '#FFFFFF', 0x1a),
+      box: assColour(config.watermarkEdge ?? config.background ?? '#0B1020'), // 판이 아니라 글자 테두리 색
+      borderStyle: 1,
+      outline: Math.max(1, Math.round(base * 0.001)),
+      shadow: Math.max(2, Math.round(base * 0.002)),
       bold: false,
       maxUnits: units(markSize),
       maxLines: 1,
@@ -225,7 +235,7 @@ export async function composeVariant({ variant, take, scenes, endCard, config, o
     kind: 'motion',
     id: clip.id,
     duration: clip.duration,
-    narration: clip.subtitle === false ? '' : (clip.narration ?? ''),
+    narration: clip.narration ?? '', // 모션 구간의 말도 자막으로 나간다(구간별 끄기 없음)
     audioFile: clip.audioFile,
     // 소스 두 갈래 — video는 내려받은 스톡 클립(ffmpeg 정규화), file은 HTML 템플릿(프레임 굽기).
     // 어느 쪽이든 "그 구간 길이의 mp4"가 나오므로 뒤 단계는 차이를 모른다.
@@ -294,17 +304,24 @@ export async function composeVariant({ variant, take, scenes, endCard, config, o
   const events = [];
   let cursor = 0;
   let endCardStart = 0;
-  let firstSceneStart = 0;
   for (const s of pieces) {
     const start = cursor;
     const end = cursor + s.duration;
     if (s.kind === 'endcard') endCardStart = start;
-    if (s.kind === 'scene' && !firstSceneStart) firstSceneStart = start;
     if (s.narration) {
-      // 사이드카 .srt는 항상 만든다(유튜브 업로드용). 화면에 굽는 것만 변형별로 끈다.
-      cues.push({ start: start + 0.08, end: end - 0.05, text: s.narration });
-      if (variant.subtitles !== false) {
-        events.push({ style: 'Sub', start: start + 0.08, end: end - 0.05, text: s.narration });
+      // 자막은 말이 있는 곳이면 어디서나 **항상** 굽는다 — 씬이든 모션 구간이든, 변형이 무엇이든.
+      // 끄는 스위치를 두지 않는 이유: 소리를 켜지 않고 보는 시청자가 다수이고, 자막이 있다 없다
+      // 하면 그 구간만 정보가 사라진다. 사이드카 .srt는 같은 내용으로 함께 나간다.
+      const parts = timedCues(
+        s.narration,
+        start + 0.08,
+        end - 0.05,
+        styles.Sub.maxUnits,
+        styles.Sub.maxLines
+      );
+      for (const part of parts) {
+        cues.push(part);
+        events.push({ style: 'Sub', ...part });
       }
     }
     if (s.caption && variant.captions !== false) {
@@ -322,12 +339,16 @@ export async function composeVariant({ variant, take, scenes, endCard, config, o
     cursor = end;
   }
   const totalDuration = cursor;
-  const bodyDuration = useEndCard ? endCardStart : totalDuration;
 
-  if (config.watermark?.text) {
-    // 인트로에는 이미 브랜드가 크게 나오므로 본편(첫 실화면 씬)부터 얹는다.
-    const from = firstSceneStart + 0.3;
-    events.push({ style: 'Mark', start: from, end: bodyDuration, text: config.watermark.text });
+  // 워터마크는 첫 프레임부터 마지막 프레임까지 끊기지 않는다 — 인트로·모션 구간·엔드카드에도
+  // 그대로 남는다. 어디를 잘라 공유해도 누가 만든 영상인지 남아 있어야 한다.
+  const markText = typeof config.watermark === 'string' ? config.watermark : config.watermark?.text;
+  if (markText?.trim()) {
+    events.push({ style: 'Mark', start: 0, end: totalDuration, text: markText.trim() });
+  } else {
+    console.warn(
+      `  ! ${variant.id}: render.watermark.text 가 비어 있어 워터마크를 넣지 못했습니다.`
+    );
   }
   if (useEndCard) {
     const from = endCardStart + 0.15;

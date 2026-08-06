@@ -32,7 +32,7 @@
       "text": "딸깍 슬라이드"
     },
     "watermarkScale": 0.028,
-    "watermarkAlign": 1,
+    "watermarkAlign": 9,
     "presenter": {
       "enabled": true,
       "dir": "presenter",
@@ -145,7 +145,7 @@
     },
     {
       "id": "hybrid-clean-30s-16x9",
-      "label": "하이브리드 30초 (클린) — 자막·인물 없이 화면만",
+      "label": "하이브리드 30초 (클린) — 헤드라인·인물 없이 화면만",
       "width": 1920,
       "height": 1080,
       "scenes": [
@@ -154,7 +154,6 @@
         "s5"
       ],
       "captions": false,
-      "subtitles": false,
       "presenter": false,
       "endCard": false
     },
@@ -187,7 +186,7 @@
       "subtitleMargin": 0.185,
       "captionScale": 0.064,
       "captionMargin": 0.025,
-      "watermarkAlign": 7,
+      "watermarkMargin": 0.075,
       "presenterX": 642,
       "presenterY": 1060
     }
